@@ -77,7 +77,7 @@ logs/                         # logs por etapa, metrics_baseline.txt, metrics_ed
 reportes/                     # resultados en JSON y CSV, y figuras
 models/                       # modelos .joblib de la semana 8, fuera de git (SHA-256 en reportes/hp_pruning_resultados.json)
 slides/                       # presentación de resultados del sprint
-entregables/                  # entregables por semana (diseño del pipeline de la semana 2, matrices de consistencia de las semanas 3 y 7, roadmap y guion de la demo)
+entregables/                  # entregables por semana (diseño del pipeline de la semana 2, matrices de consistencia de las semanas 3, 7 y 12, esta última con la generalización fuera de la muestra, roadmap y guion de la demo)
 docs/                         # GitHub Pages
 README.md
 requirements.txt
