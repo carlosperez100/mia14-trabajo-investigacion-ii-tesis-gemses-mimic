@@ -1,0 +1,160 @@
+# metrics_he1.txt · 2026-11-26T20:12:51 · versión 1.4 (25-11-2026)
+commit del cálculo: dc43b22a2cdcedb5c533c0f4285013eac19d763b
+partición del proyecto: {'entrenamiento': 55915, 'filas_d2': 48998, 'prueba': 14085, 'prueba_sin_dudosa': 12321}
+criterio (he1_enmienda_1): diferencia de al menos 0.05, límite inferior del IC 95 % mayor que 0.0 y lo mismo en las semillas [43, 44, 45, 46, 47]; IC por percentiles, 2000 remuestreos de pacientes pareados
+
+ACTUAL (análisis principal)
+  control de reproducción de A+B+C: {'sin_dudosa': {'roc_auc': 0.870601, 'pr_auc': 0.867131}, 'original': {'roc_auc': 0.839838, 'pr_auc': 0.858015}}
+  semilla 42 · sin_dudosa n  12321 · ROC-AUC A+B+C 0.8706 · C 0.7853 · diferencia 0.0853 [0.0785, 0.0923]
+  semilla 42 · original   n  14085 · ROC-AUC A+B+C 0.8398 · C 0.7528 · diferencia 0.0871 [0.0804, 0.0935]
+  semilla 43 · sin_dudosa n  12428 · ROC-AUC A+B+C 0.8657 · C 0.7770 · diferencia 0.0887 [0.0822, 0.0949]
+  semilla 44 · sin_dudosa n  12177 · ROC-AUC A+B+C 0.8575 · C 0.7684 · diferencia 0.0891 [0.0830, 0.0955]
+  semilla 45 · sin_dudosa n  12247 · ROC-AUC A+B+C 0.8625 · C 0.7760 · diferencia 0.0865 [0.0804, 0.0926]
+  semilla 46 · sin_dudosa n  12270 · ROC-AUC A+B+C 0.8645 · C 0.7776 · diferencia 0.0869 [0.0808, 0.0932]
+  semilla 47 · sin_dudosa n  12122 · ROC-AUC A+B+C 0.8562 · C 0.7609 · diferencia 0.0952 [0.0887, 0.1017]
+  condición 1 True · condición 2 True · condición 3 True · se cumplen las tres: True
+  criterio por estrato (sin_dudosa, sensibilidad): 25 evaluables · límite inferior no mayor que cero en: ninguno · se cumple: True
+  criterio por estrato (original, sensibilidad): 26 evaluables · límite inferior no mayor que cero en: ninguno · se cumple: True
+  estratos_sin_dudosa (semilla 42):
+    servicio_ingreso = CMED: n 1112 · diferencia 0.1053 [0.0819, 0.1305]
+    servicio_ingreso = CSURG: n 344 · diferencia 0.1495 [0.0929, 0.2107]
+    servicio_ingreso = GU: n 192 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = GYN: n 221 · diferencia 0.0766 [0.0324, 0.1220]
+    servicio_ingreso = MED: n 5280 · diferencia 0.1082 [0.0950, 0.1220]
+    servicio_ingreso = NMED: n 587 · diferencia 0.0736 [0.0428, 0.1056]
+    servicio_ingreso = NSURG: n 363 · diferencia 0.0764 [0.0398, 0.1140]
+    servicio_ingreso = OBS: n 123 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = OMED: n 1080 · diferencia 0.0784 [0.0503, 0.1061]
+    servicio_ingreso = ORTHO: n 557 · diferencia 0.0800 [0.0502, 0.1124]
+    servicio_ingreso = PSURG: n 129 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = PSYCH: n 264 · diferencia 0.0874 [0.0082, 0.1661]
+    servicio_ingreso = SURG: n 1349 · diferencia 0.0835 [0.0639, 0.1037]
+    servicio_ingreso = TRAUM: n 135 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = TSURG: n 150 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = VSURG: n 389 · diferencia 0.1055 [0.0690, 0.1427]
+    servicio_ingreso = Otros no evaluables: n 46 · no evaluable (estratos de menos de 50 epicrisis cada uno, agrupados)
+    grupo_edad = 18 a 44: n 2243 · diferencia 0.0872 [0.0671, 0.1106]
+    grupo_edad = 45 a 64: n 4449 · diferencia 0.0941 [0.0836, 0.1061]
+    grupo_edad = 65 a 79: n 3611 · diferencia 0.0756 [0.0637, 0.0870]
+    grupo_edad = 80 o más: n 2018 · diferencia 0.0995 [0.0823, 0.1161]
+    decil_largo = 1: n 1234 · diferencia 0.1250 [0.0982, 0.1532]
+    decil_largo = 2: n 1231 · diferencia 0.1104 [0.0861, 0.1355]
+    decil_largo = 3: n 1235 · diferencia 0.1111 [0.0873, 0.1350]
+    decil_largo = 4: n 1229 · diferencia 0.1057 [0.0817, 0.1295]
+    decil_largo = 5: n 1233 · diferencia 0.0915 [0.0688, 0.1146]
+    decil_largo = 6: n 1232 · diferencia 0.1144 [0.0919, 0.1361]
+    decil_largo = 7: n 1232 · diferencia 0.0973 [0.0763, 0.1200]
+    decil_largo = 8: n 1231 · diferencia 0.0986 [0.0768, 0.1219]
+    decil_largo = 9: n 1232 · diferencia 0.0905 [0.0692, 0.1113]
+    decil_largo = 10: n 1232 · diferencia 0.0745 [0.0546, 0.0957]
+  estratos_original (semilla 42):
+    servicio_ingreso = CMED: n 1190 · diferencia 0.0966 [0.0729, 0.1192]
+    servicio_ingreso = CSURG: n 351 · diferencia 0.1447 [0.0874, 0.1992]
+    servicio_ingreso = GU: n 194 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = GYN: n 223 · diferencia 0.0826 [0.0403, 0.1267]
+    servicio_ingreso = MED: n 6010 · diferencia 0.1111 [0.0997, 0.1241]
+    servicio_ingreso = NMED: n 631 · diferencia 0.0875 [0.0564, 0.1194]
+    servicio_ingreso = NSURG: n 528 · diferencia 0.0824 [0.0532, 0.1131]
+    servicio_ingreso = OBS: n 125 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = OMED: n 1112 · diferencia 0.0729 [0.0444, 0.1015]
+    servicio_ingreso = ORTHO: n 886 · diferencia 0.1053 [0.0781, 0.1325]
+    servicio_ingreso = PSURG: n 138 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = PSYCH: n 269 · diferencia 0.0876 [0.0104, 0.1636]
+    servicio_ingreso = SURG: n 1459 · diferencia 0.0767 [0.0575, 0.0955]
+    servicio_ingreso = TRAUM: n 282 · diferencia 0.0617 [0.0258, 0.1009]
+    servicio_ingreso = TSURG: n 152 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = VSURG: n 489 · diferencia 0.0924 [0.0575, 0.1291]
+    servicio_ingreso = Otros no evaluables: n 46 · no evaluable (estratos de menos de 50 epicrisis cada uno, agrupados)
+    grupo_edad = 18 a 44: n 2427 · diferencia 0.0856 [0.0670, 0.1074]
+    grupo_edad = 45 a 64: n 4950 · diferencia 0.0924 [0.0820, 0.1028]
+    grupo_edad = 65 a 79: n 4095 · diferencia 0.0762 [0.0650, 0.0869]
+    grupo_edad = 80 o más: n 2613 · diferencia 0.1201 [0.1039, 0.1369]
+    decil_largo = 1: n 1409 · diferencia 0.1068 [0.0849, 0.1295]
+    decil_largo = 2: n 1409 · diferencia 0.1039 [0.0818, 0.1240]
+    decil_largo = 3: n 1409 · diferencia 0.1037 [0.0830, 0.1250]
+    decil_largo = 4: n 1407 · diferencia 0.1005 [0.0779, 0.1231]
+    decil_largo = 5: n 1411 · diferencia 0.0958 [0.0749, 0.1165]
+    decil_largo = 6: n 1409 · diferencia 0.1162 [0.0960, 0.1367]
+    decil_largo = 7: n 1405 · diferencia 0.0934 [0.0737, 0.1128]
+    decil_largo = 8: n 1409 · diferencia 0.1048 [0.0847, 0.1268]
+    decil_largo = 9: n 1408 · diferencia 0.0908 [0.0707, 0.1119]
+    decil_largo = 10: n 1409 · diferencia 0.0736 [0.0530, 0.0939]
+
+CANDIDATA (sensibilidad)
+  control de reproducción de A+B+C: {'sin_dudosa': {'roc_auc': 0.869898, 'pr_auc': 0.866961}, 'original': {'roc_auc': 0.839718, 'pr_auc': 0.858143}}
+  semilla 42 · sin_dudosa n  12321 · ROC-AUC A+B+C 0.8699 · C 0.7853 · diferencia 0.0846 [0.0776, 0.0919]
+  semilla 42 · original   n  14085 · ROC-AUC A+B+C 0.8397 · C 0.7527 · diferencia 0.0870 [0.0800, 0.0938]
+  semilla 43 · sin_dudosa n  12428 · ROC-AUC A+B+C 0.8655 · C 0.7770 · diferencia 0.0885 [0.0818, 0.0949]
+  semilla 44 · sin_dudosa n  12177 · ROC-AUC A+B+C 0.8574 · C 0.7683 · diferencia 0.0891 [0.0827, 0.0957]
+  semilla 45 · sin_dudosa n  12247 · ROC-AUC A+B+C 0.8622 · C 0.7759 · diferencia 0.0862 [0.0799, 0.0927]
+  semilla 46 · sin_dudosa n  12270 · ROC-AUC A+B+C 0.8644 · C 0.7776 · diferencia 0.0869 [0.0804, 0.0934]
+  semilla 47 · sin_dudosa n  12122 · ROC-AUC A+B+C 0.8565 · C 0.7609 · diferencia 0.0956 [0.0890, 0.1025]
+  condición 1 True · condición 2 True · condición 3 True · se cumplen las tres: True
+  criterio por estrato (sin_dudosa, sensibilidad): 25 evaluables · límite inferior no mayor que cero en: ninguno · se cumple: True
+  criterio por estrato (original, sensibilidad): 26 evaluables · límite inferior no mayor que cero en: ninguno · se cumple: True
+  estratos_sin_dudosa (semilla 42):
+    servicio_ingreso = CMED: n 1112 · diferencia 0.1050 [0.0800, 0.1310]
+    servicio_ingreso = CSURG: n 344 · diferencia 0.1535 [0.0933, 0.2177]
+    servicio_ingreso = GU: n 192 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = GYN: n 221 · diferencia 0.0683 [0.0200, 0.1194]
+    servicio_ingreso = MED: n 5280 · diferencia 0.1072 [0.0934, 0.1214]
+    servicio_ingreso = NMED: n 587 · diferencia 0.0701 [0.0388, 0.1024]
+    servicio_ingreso = NSURG: n 363 · diferencia 0.0822 [0.0444, 0.1204]
+    servicio_ingreso = OBS: n 123 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = OMED: n 1080 · diferencia 0.0764 [0.0472, 0.1045]
+    servicio_ingreso = ORTHO: n 557 · diferencia 0.0779 [0.0473, 0.1111]
+    servicio_ingreso = PSURG: n 129 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = PSYCH: n 264 · diferencia 0.0867 [0.0012, 0.1708]
+    servicio_ingreso = SURG: n 1349 · diferencia 0.0849 [0.0642, 0.1054]
+    servicio_ingreso = TRAUM: n 135 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = TSURG: n 150 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = VSURG: n 389 · diferencia 0.1064 [0.0676, 0.1457]
+    servicio_ingreso = Otros no evaluables: n 46 · no evaluable (estratos de menos de 50 epicrisis cada uno, agrupados)
+    grupo_edad = 18 a 44: n 2243 · diferencia 0.0875 [0.0671, 0.1116]
+    grupo_edad = 45 a 64: n 4449 · diferencia 0.0930 [0.0818, 0.1054]
+    grupo_edad = 65 a 79: n 3611 · diferencia 0.0756 [0.0633, 0.0878]
+    grupo_edad = 80 o más: n 2018 · diferencia 0.0976 [0.0790, 0.1151]
+    decil_largo = 1: n 1234 · diferencia 0.1271 [0.0989, 0.1560]
+    decil_largo = 2: n 1231 · diferencia 0.1117 [0.0863, 0.1377]
+    decil_largo = 3: n 1235 · diferencia 0.1114 [0.0869, 0.1364]
+    decil_largo = 4: n 1229 · diferencia 0.1065 [0.0809, 0.1314]
+    decil_largo = 5: n 1233 · diferencia 0.0879 [0.0636, 0.1122]
+    decil_largo = 6: n 1232 · diferencia 0.1130 [0.0896, 0.1353]
+    decil_largo = 7: n 1232 · diferencia 0.0971 [0.0746, 0.1215]
+    decil_largo = 8: n 1231 · diferencia 0.0975 [0.0750, 0.1217]
+    decil_largo = 9: n 1232 · diferencia 0.0876 [0.0655, 0.1097]
+    decil_largo = 10: n 1232 · diferencia 0.0725 [0.0514, 0.0943]
+  estratos_original (semilla 42):
+    servicio_ingreso = CMED: n 1190 · diferencia 0.0950 [0.0701, 0.1199]
+    servicio_ingreso = CSURG: n 351 · diferencia 0.1503 [0.0908, 0.2063]
+    servicio_ingreso = GU: n 194 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = GYN: n 223 · diferencia 0.0754 [0.0286, 0.1249]
+    servicio_ingreso = MED: n 6010 · diferencia 0.1103 [0.0984, 0.1237]
+    servicio_ingreso = NMED: n 631 · diferencia 0.0868 [0.0550, 0.1196]
+    servicio_ingreso = NSURG: n 528 · diferencia 0.0930 [0.0629, 0.1253]
+    servicio_ingreso = OBS: n 125 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = OMED: n 1112 · diferencia 0.0712 [0.0416, 0.1016]
+    servicio_ingreso = ORTHO: n 886 · diferencia 0.1030 [0.0744, 0.1313]
+    servicio_ingreso = PSURG: n 138 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = PSYCH: n 269 · diferencia 0.0836 [0.0036, 0.1616]
+    servicio_ingreso = SURG: n 1459 · diferencia 0.0778 [0.0576, 0.0978]
+    servicio_ingreso = TRAUM: n 282 · diferencia 0.0653 [0.0270, 0.1076]
+    servicio_ingreso = TSURG: n 152 · no evaluable (menos de 200 epicrisis)
+    servicio_ingreso = VSURG: n 489 · diferencia 0.0953 [0.0575, 0.1348]
+    servicio_ingreso = Otros no evaluables: n 46 · no evaluable (estratos de menos de 50 epicrisis cada uno, agrupados)
+    grupo_edad = 18 a 44: n 2427 · diferencia 0.0862 [0.0669, 0.1084]
+    grupo_edad = 45 a 64: n 4950 · diferencia 0.0909 [0.0798, 0.1020]
+    grupo_edad = 65 a 79: n 4095 · diferencia 0.0774 [0.0656, 0.0888]
+    grupo_edad = 80 o más: n 2613 · diferencia 0.1202 [0.1030, 0.1383]
+    decil_largo = 1: n 1409 · diferencia 0.1073 [0.0844, 0.1307]
+    decil_largo = 2: n 1409 · diferencia 0.1070 [0.0836, 0.1284]
+    decil_largo = 3: n 1409 · diferencia 0.1048 [0.0829, 0.1271]
+    decil_largo = 4: n 1407 · diferencia 0.1007 [0.0768, 0.1247]
+    decil_largo = 5: n 1411 · diferencia 0.0941 [0.0722, 0.1161]
+    decil_largo = 6: n 1409 · diferencia 0.1147 [0.0937, 0.1368]
+    decil_largo = 7: n 1405 · diferencia 0.0937 [0.0730, 0.1146]
+    decil_largo = 8: n 1409 · diferencia 0.1038 [0.0824, 0.1270]
+    decil_largo = 9: n 1408 · diferencia 0.0893 [0.0683, 0.1109]
+    decil_largo = 10: n 1409 · diferencia 0.0703 [0.0486, 0.0922]
+
+HE1 (configuración actual): SE CUMPLE
