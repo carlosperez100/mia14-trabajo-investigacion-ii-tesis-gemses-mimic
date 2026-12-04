@@ -23,7 +23,9 @@ Salidas: logs/analisis_subgrupos_semana12_<fecha>.log · reportes/semana12_subgr
          reportes/figuras/fig_semana12_familias.png
 Uso:  python src/analisis_subgrupos_semana12.py            (requiere la caché de python src/experimentos_hp.py --solo-conteos)
       python src/analisis_subgrupos_semana12.py --prueba   (un fold y una muestra de filas; escribe en data/interim/prueba_semana12)
-Los puntajes fuera de fold se guardan en data/interim/semana12_oof.npz (fuera de git); al repetir la corrida se reutilizan.
+Los puntajes fuera de fold se guardan en data/interim/semana12_oof_<modelo>.npz (fuera de git); al repetir la corrida con la misma
+versión del script y la misma huella del diseño, se reutilizan.
+De un grupo de valores pequeños que tampoco llega al mínimo para agrupar no se publica el número (regla de src/eda_variables.py).
 """
 import hashlib
 import json
@@ -111,9 +113,17 @@ def por_subgrupos(var, y, p, g, M, umbral, B, semilla):
                 motivo = f"menos de {M['epicrisis']} epicrisis" if n < M["epicrisis"] else f"menos de {M['por_clase']} en una clase"
                 filas.append({"variable": nombre, "valor": str(valor), "evaluable": False, "epicrisis": n, "motivo": motivo})
         if agrupadas:
-            filas.append({"variable": nombre, "valor": OTROS, "evaluable": False, "epicrisis": agrupadas,
-                          "motivo": f"valores de menos de {M['agrupar_si_tienen_menos_de']} epicrisis cada uno, agrupados"})
+            filas.append({"variable": nombre, "valor": OTROS, "evaluable": False, **grupo(agrupadas, M["agrupar_si_tienen_menos_de"], "epicrisis",
+                          f"valores de menos de {M['agrupar_si_tienen_menos_de']} epicrisis cada uno, agrupados")})
     return filas
+
+
+def grupo(n, minimo, clave, motivo):
+    """Fila del grupo de valores pequeños. Si el grupo tampoco llega al mínimo, su número no se publica (regla de datos y
+    MIN_CELDA de src/eda_variables.py)."""
+    if n >= minimo:
+        return {clave: n, "motivo": motivo}
+    return {clave: None, "motivo": f"{motivo}; el grupo suma menos de {minimo} y su número no se publica"}
 
 
 def por_familias(fam_pos, y, p, g, minimo, agrupar, umbral, B, semilla):
@@ -134,8 +144,8 @@ def por_familias(fam_pos, y, p, g, minimo, agrupar, umbral, B, semilla):
         else:
             filas.append({"familia": f, "evaluable": False, "positivas": n, "motivo": f"menos de {minimo} positivas"})
     if agrupadas:
-        filas.append({"familia": OTROS, "evaluable": False, "positivas": agrupadas,
-                      "motivo": f"familias de menos de {agrupar} positivas cada una, agrupadas"})
+        filas.append({"familia": OTROS, "evaluable": False, **grupo(agrupadas, agrupar, "positivas",
+                                                                        f"familias de menos de {agrupar} positivas cada una, agrupadas")})
     return filas
 
 
