@@ -106,7 +106,8 @@ def medir(y, p, g, umbral, B, semilla):
     if min(tp, fp) < MIN_CONTEO:
         r["precision"], r["prec_ic"] = None, None
         ocultas.append("precisión")
-    r["no_publicadas"] = (" y ".join(ocultas) + f": dejarían deducir un conteo menor de {MIN_CONTEO}") if ocultas else None
+    r["no_publicadas"] = (f"se omite{'n' if len(ocultas) > 1 else ''} {' y '.join(ocultas)} para no dejar deducir un conteo menor de "
+                          f"{MIN_CONTEO}") if ocultas else None
     return r
 
 
