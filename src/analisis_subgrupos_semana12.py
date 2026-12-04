@@ -102,10 +102,10 @@ def medir(y, p, g, umbral, B, semilla):
     ocultas = []
     if min(tp, fn) < MIN_CONTEO:
         r["sensibilidad"], r["sens_ic"] = None, None
-        ocultas.append("sensibilidad")
+        ocultas.append("la sensibilidad")
     if min(tp, fp) < MIN_CONTEO:
         r["precision"], r["prec_ic"] = None, None
-        ocultas.append("precisión")
+        ocultas.append("la precisión")
     r["no_publicadas"] = (f"se omite{'n' if len(ocultas) > 1 else ''} {' y '.join(ocultas)} para no dejar deducir un conteo menor de "
                           f"{MIN_CONTEO}") if ocultas else None
     return r
