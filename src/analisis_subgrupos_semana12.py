@@ -25,7 +25,9 @@ Uso:  python src/analisis_subgrupos_semana12.py            (requiere la caché d
       python src/analisis_subgrupos_semana12.py --prueba   (un fold y una muestra de filas; escribe en data/interim/prueba_semana12)
 Los puntajes fuera de fold se guardan en data/interim/semana12_oof_<modelo>.npz (fuera de git); al repetir la corrida con la misma
 versión del script y la misma huella del diseño, se reutilizan.
-De un grupo de valores pequeños que tampoco llega al mínimo para agrupar no se publica el número (regla de src/eda_variables.py).
+De un grupo de valores pequeños que tampoco llega al mínimo para agrupar no se publica el número, y para que no salga por resta del
+total se une a los no evaluables de su variable. La sensibilidad y la precisión no se publican si dejan deducir un conteo menor de 10
+(regla de src/eda_variables.py).
 """
 import hashlib
 import json
@@ -54,6 +56,9 @@ ETAPA = "analisis_subgrupos_semana12"
 VERSION = 1
 CORTES_EDAD = [0, 44, 64, 79, 200]                     # los de src/he1_contraste.py (EDA, src/eda_variables.py)
 ETIQUETAS_EDAD = ["18 a 44", "45 a 64", "65 a 79", "80 o más"]
+MIN_CONTEO = 10                                        # conteos menores de 10 no se publican (src/eda_variables.py)
+NOMBRE_FAMILIA = {"Medicacion": "Medicación", "Infeccion nosocomial": "Infección nosocomial",   # src/eda.py, NOMBRE_NAT
+                  "Dispositivo medico": "Dispositivo médico", "Sistema/Organizacion": "Sistema/Organización"}
 SIN_DATO, OTROS = "Sin dato", "Otros (agrupados)"
 NOMBRES = {"servicio_ingreso": "Servicio al ingreso", "grupo_edad": "Grupo de edad", "decil_largo": "Decil del largo de la nota",
            "epoca": "Época de codificación", "sexo": "Sexo", "paso_por_uci": "Paso por UCI"}
@@ -85,14 +90,24 @@ def ic_roc_pacientes(y, p, g, B, semilla):
 
 def medir(y, p, g, umbral, B, semilla):
     pos, det = y == 1, p >= umbral
-    tp = int((pos & det).sum())
+    tp, fp, fn = int((pos & det).sum()), int((~pos & det).sum()), int((pos & ~det).sum())
     roc = float(roc_auc_score(y, p))
     lo, hi, nb = ic_roc_pacientes(y, p, g, B, semilla)
-    return {"epicrisis": int(len(y)), "positivas": int(pos.sum()), "prevalencia": round(float(pos.mean()), 4),
-            "roc_auc": round(roc, 4), "roc_ic_inf": lo, "roc_ic_sup": hi, "remuestreos": nb,
-            "pr_auc": round(float(average_precision_score(y, p)), 4),
-            "sensibilidad": round(tp / int(pos.sum()), 4), "sens_ic": wilson(tp, int(pos.sum())),
-            "precision": round(tp / int(det.sum()), 4) if det.sum() else None, "prec_ic": wilson(tp, int(det.sum()))}
+    r = {"epicrisis": int(len(y)), "positivas": int(pos.sum()), "prevalencia": round(float(pos.mean()), 4),
+         "roc_auc": round(roc, 4), "roc_ic_inf": lo, "roc_ic_sup": hi, "remuestreos": nb,
+         "pr_auc": round(float(average_precision_score(y, p)), 4),
+         "sensibilidad": round(tp / int(pos.sum()), 4), "sens_ic": wilson(tp, int(pos.sum())),
+         "precision": round(tp / int(det.sum()), 4) if det.sum() else None, "prec_ic": wilson(tp, int(det.sum()))}
+    # la sensibilidad deja deducir VP y FN, y la precisión, VP y FP: no se publican si alguno es menor de MIN_CONTEO
+    ocultas = []
+    if min(tp, fn) < MIN_CONTEO:
+        r["sensibilidad"], r["sens_ic"] = None, None
+        ocultas.append("sensibilidad")
+    if min(tp, fp) < MIN_CONTEO:
+        r["precision"], r["prec_ic"] = None, None
+        ocultas.append("precisión")
+    r["no_publicadas"] = (" y ".join(ocultas) + f": dejarían deducir un conteo menor de {MIN_CONTEO}") if ocultas else None
+    return r
 
 
 def por_subgrupos(var, y, p, g, M, umbral, B, semilla):
@@ -113,8 +128,19 @@ def por_subgrupos(var, y, p, g, M, umbral, B, semilla):
                 motivo = f"menos de {M['epicrisis']} epicrisis" if n < M["epicrisis"] else f"menos de {M['por_clase']} en una clase"
                 filas.append({"variable": nombre, "valor": str(valor), "evaluable": False, "epicrisis": n, "motivo": motivo})
         if agrupadas:
-            filas.append({"variable": nombre, "valor": OTROS, "evaluable": False, **grupo(agrupadas, M["agrupar_si_tienen_menos_de"], "epicrisis",
-                          f"valores de menos de {M['agrupar_si_tienen_menos_de']} epicrisis cada uno, agrupados")})
+            minimo = M["agrupar_si_tienen_menos_de"]
+            nombrados = [f for f in filas if f["variable"] == nombre and not f["evaluable"]]
+            if agrupadas < minimo and nombrados:
+                # si el grupo no llega al mínimo, su número saldría por resta del total; se une a los no evaluables de la variable
+                for f in nombrados:
+                    filas.remove(f)
+                filas.append({"variable": nombre, "valor": " y ".join(f["valor"] for f in nombrados) + " y otros valores (agrupados)",
+                              "evaluable": False, "epicrisis": agrupadas + sum(f["epicrisis"] for f in nombrados),
+                              "motivo": f"menos de {M['epicrisis']} epicrisis cada uno; se agrupan para que no se deduzca el número "
+                                        f"de los valores de menos de {minimo}"})
+            else:
+                filas.append({"variable": nombre, "valor": OTROS, "evaluable": False, **grupo(agrupadas, minimo, "epicrisis",
+                              f"valores de menos de {minimo} epicrisis cada uno, agrupados")})
     return filas
 
 
@@ -185,7 +211,7 @@ def figura_familias(fam, glob, ruta):
     axs[1].errorbar(t.sensibilidad, yy, xerr=[lo, hi], fmt="o", color="#4a4a4a", ms=4)
     axs[1].set_xlabel("Sensibilidad con el corte de 0.5 (IC de Wilson)")
     axs[0].set_yticks(yy)
-    axs[0].set_yticklabels([f"{f} (n = {n:,})".replace(",", " ") for f, n in zip(t.familia, t.positivas)], fontsize=8)
+    axs[0].set_yticklabels([f"{NOMBRE_FAMILIA.get(f, f)} (n = {n:,})".replace(",", " ") for f, n in zip(t.familia, t.positivas)], fontsize=8)
     for a in axs:
         a.grid(axis="x", alpha=0.3)
     fig.tight_layout()
