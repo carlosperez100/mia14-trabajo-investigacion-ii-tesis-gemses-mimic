@@ -1216,16 +1216,16 @@ Referencias: Wang, S. y Manning, C. D. (2012). Baselines and bigrams: Simple, go
 
 ---
 
-## 🧭 Semana 12 · Sprint 5 (último sprint): análisis por subgrupos del modelo
+## 🧭 Semana 12 · Sprint 5 (último *sprint*): análisis por subgrupos del modelo
 Rama `sprint5-semana12-subgrupos` · cuaderno [`notebooks/09_sprint5_semana12_subgrupos.ipynb`](notebooks/09_sprint5_semana12_subgrupos.ipynb) · matriz de consistencia en [`entregables/semana12`](entregables/semana12/Matriz_consistencia_y_generalizacion_CarlosPerez.pdf)
 
-El enunciado de la semana 12 pide “Mejoras del modelo (último sprint)” y “Última revisión de matriz de consistencia y operacionalización de variables”. La segunda parte es el PDF de `entregables/semana12`. Para la primera, se hizo un análisis por subgrupos (*slicing*), que el docente mencionó en la clase del 27-11-2026 como mejora del último *sprint*. Las semanas 8 y 11 no mejoraron la métrica global, y una métrica global puede ocultar grupos de pacientes en los que el modelo falla. Por ello, primero se buscaron los subgrupos en los que el modelo discrimina peor, y después se probó una mejora dirigida a ellos (E3).
+El enunciado de la semana 12 pide “Mejoras del modelo (último sprint)” y “Última revisión de matriz de consistencia y operacionalización de variables”. La segunda parte es el PDF de `entregables/semana12`. Para la primera, se hizo un análisis por subgrupos (*slicing*), que el docente mencionó en la clase del 27-11-2026 como mejora del último *sprint*. En la semana 8, la regla adoptó una candidata por una mejora de 0.0014 en validación cruzada, pero en *test* la PR-AUC quedó igual (0.8670 frente a 0.8671). En la semana 11, los dos experimentos quedaron por debajo de la referencia. Además, una métrica global puede ocultar grupos de pacientes en los que el modelo falla. Por ello, primero se buscaron los subgrupos en los que el modelo discrimina peor, y después se probó una mejora dirigida a ellos (E3).
 
 ### Diseño, fijado antes de calcular
-El diseño está en [`config/semana12_subgrupos.yaml`](config/semana12_subgrupos.yaml) y se registró con el *script* en el *commit* 7eae86a, antes de calcular cualquier métrica por subgrupo. Las tres pruebas cortas del flujo, con un *fold* y una muestra de filas, corrieron después de ese *commit* y no cambiaron el diseño. El *commit* bb0cac9 corrigió solo la prueba corta, y sus *logs* también se publican.
+El diseño está en [`config/semana12_subgrupos.yaml`](config/semana12_subgrupos.yaml) y se registró con el *script* en el *commit* 7eae86a, antes de calcular cualquier métrica por subgrupo. Las tres pruebas cortas del flujo, con un *fold* y una muestra de filas, corrieron después de ese *commit* y no cambiaron el diseño. Las dos primeras se detuvieron porque la referencia y E3 sorteaban muestras distintas de filas, y el *commit* bb0cac9 corrigió solo la prueba corta. Los *logs* de las tres pruebas también se publican.
 - Modelo: la referencia de la semana 11, es decir, D2 con A+B+C y regresión logística (C 1.0, pesos balanceados; A y B con 20 000 términos, frecuencia mínima 3 y TF-IDF sublineal). Cada epicrisis de *train* recibe el puntaje del *fold* en que fue validación.
 - Subgrupos: servicio al ingreso, grupo de edad, decil del largo de la nota, época de codificación (CIE-9 o CIE-10), sexo y paso por UCI. Además, la familia del evento de las positivas, que es la naturaleza del código que dio la etiqueta, comparada con todas las negativas.
-- Métrica principal: la ROC-AUC, que no cambia con la prevalencia del subgrupo, con IC 95 % de 200 remuestreos de pacientes. También se informan la PR-AUC, la sensibilidad y la precisión con el corte de 0.5.
+- Métrica principal: la ROC-AUC, que compara pares de una epicrisis con evento y una sin evento y no depende directamente de la prevalencia del subgrupo, con IC 95 % de 200 remuestreos de pacientes. También se informan la PR-AUC, la sensibilidad y la precisión con el corte de 0.5, salvo cuando dejarían deducir un conteo menor de 10.
 - Mínimos: 200 epicrisis y 30 de cada clase por subgrupo, los del prerregistro de los estratos de la HE1; 30 positivas por familia. Los valores con menos de 50 epicrisis se agrupan, como en la Enmienda 8.
 - Subgrupo débil: el límite superior del IC 95 % de su ROC-AUC queda por debajo de la ROC-AUC global.
 - E3, solo si hay débiles: la misma referencia con peso 2 en las filas de entrenamiento de los subgrupos débiles y en las positivas de las familias débiles. Se decide con la regla de las semanas 7 y 8 en la PR-AUC global (al menos 4 de 5 *folds* mejores y una mejora media mayor que una desviación estándar de las diferencias).
@@ -1233,7 +1233,7 @@ El diseño está en [`config/semana12_subgrupos.yaml`](config/semana12_subgrupos
 El diseño fija que el *test* no se mide. Sus filas se descartan al cargar los datos, porque la partición de prueba es la de la HE1 y la de sus estratos. El análisis tampoco lee la revisión ciega.
 
 ### Resultados
-La referencia reprodujo, *fold* por *fold*, la PR-AUC de la semana 11, con una diferencia máxima de 0. Con las 48 998 epicrisis de validación juntas, la ROC-AUC fue 0.8582 y la PR-AUC fue 0.8534. Como se aprecia en la Tabla 19, la diferencia mayor está en la época de codificación, con 0.9003 en CIE-10 y 0.8400 en CIE-9, y los intervalos no se tocan. La ROC-AUC también es menor con paso por UCI, en el grupo de 80 años o más y en los servicios OMED y CSURG. Entre hombres y mujeres la diferencia es pequeña.
+La referencia reprodujo, *fold* por *fold*, la PR-AUC de la semana 11, con una diferencia máxima de 0. Con las 48 998 epicrisis de validación juntas, la ROC-AUC fue 0.8582 y la PR-AUC fue 0.8534. Como se aprecia en la Tabla 19, la diferencia más amplia se da entre servicios, de 0.9007 en TRAUM a 0.7808 en OMED. En la época de codificación la diferencia es menor, pero cada valor reúne a miles de epicrisis, y los intervalos de CIE-10 (0.9003) y CIE-9 (0.8400) no se tocan. La ROC-AUC también es menor con paso por UCI y en el grupo de 80 años o más. Entre hombres y mujeres la diferencia es pequeña.
 
 Tabla 19. ROC-AUC de la referencia en subgrupos seleccionados (validación cruzada, sin etiqueta dudosa)
 
@@ -1249,7 +1249,9 @@ Tabla 19. ROC-AUC de la referencia en subgrupos seleccionados (validación cruza
 | Servicio TRAUM (el más alto) | 556 | 0.4137 | 0.9007 (0.8774 a 0.9273) | 0.7391 |
 | Servicio OMED (el más bajo) | 4 194 | 0.6927 | 0.7808 (0.7686 a 0.7967) | 0.8912 |
 
-Fuente: elaboración propia a partir de [`reportes/semana12_subgrupos.csv`](reportes/semana12_subgrupos.csv) y [`reportes/semana12_resultados.json`](reportes/semana12_resultados.json). Los 36 subgrupos evaluables están en el cuaderno, Tabla 3. Los códigos de servicio son los de `curr_service` en `hosp/services` de MIMIC-IV.
+Fuente: elaboración propia a partir de [`reportes/semana12_subgrupos.csv`](reportes/semana12_subgrupos.csv) y [`reportes/semana12_resultados.json`](reportes/semana12_resultados.json). Los 36 subgrupos evaluables están en la Tabla 3 del cuaderno. Los códigos de servicio son los de `curr_service` en `hosp/services` de MIMIC-IV.
+
+En la Figura 13 se observa que 28 de los 36 subgrupos quedan a la izquierda de la ROC-AUC global.
 
 Figura 13. ROC-AUC de cada subgrupo evaluable, con su IC 95 % (en rojo, los débiles según el criterio del diseño)
 
@@ -1257,9 +1259,9 @@ Figura 13. ROC-AUC de cada subgrupo evaluable, con su IC 95 % (en rojo, los déb
 
 Fuente: elaboración propia a partir de [`reportes/semana12_subgrupos.csv`](reportes/semana12_subgrupos.csv).
 
-Como se aprecia en la Tabla 20, por familia de evento la debilidad clara es Medicación. Es la segunda familia más grande y tiene la sensibilidad más baja de las familias grandes.
+Como se aprecia en la Tabla 20, entre las familias con más de 700 epicrisis con evento, Medicación tiene la ROC-AUC y la sensibilidad más bajas. Es la segunda familia más grande.
 
-Tabla 20. Familias de evento: sus epicrisis con evento frente a todas las negativas
+Tabla 20. Familias de evento, con sus epicrisis con evento frente a todas las negativas
 
 | Familia | Con evento | ROC-AUC (IC 95 %) | Sensibilidad con 0.5 |
 |---|---|---|---|
@@ -1272,18 +1274,22 @@ Tabla 20. Familias de evento: sus epicrisis con evento frente a todas las negati
 
 Fuente: elaboración propia a partir de [`reportes/semana12_familias.csv`](reportes/semana12_familias.csv).
 
-El criterio de “débil” marcó 16 de 36 subgrupos y 2 familias. En 28 de los 36 subgrupos la ROC-AUC quedó por debajo de la global, y en el paso por UCI quedan por debajo los dos valores. La razón se deriva de la definición de la ROC-AUC. La global cuenta también los pares de pacientes de subgrupos distintos, y esos pares están mejor ordenados que los de adentro. Por ello, el criterio tiende a marcar como débiles a muchos subgrupos, aunque el modelo funcione igual dentro de ellos. Con ese criterio, E3 puso peso 2 en 47 791 de las 48 998 filas de entrenamiento (97.5 %), y no resultó una mejora dirigida. E3 quedó por debajo de la referencia en 5 de 5 *folds*, con una diferencia media de PR-AUC de -0.0013 (desviación 0.0006), y no cumple la regla.
+El criterio de “débil” marcó 16 de 36 subgrupos y 2 familias. En el paso por UCI quedan por debajo de la global los dos valores. La razón se deriva de la definición de la ROC-AUC, que es la proporción de pares de una epicrisis con evento y una sin evento bien ordenados por el puntaje. La global cuenta también los pares de epicrisis de subgrupos distintos. Si todos los valores de una variable quedan por debajo de la global, esos pares tienen que estar mejor ordenados que la global. En las cinco variables en que se pudo despejar, los pares entre subgrupos quedaron mejor ordenados que los de adentro (Tabla 6 del cuaderno). En ese caso, el criterio marca como débiles a muchos subgrupos, aunque dentro de ellos el modelo funcione de forma parecida. Las familias no tienen ese problema, porque todas se comparan con las mismas negativas.
+
+Con ese criterio, E3 puso peso 2 en 47 791 de las 48 998 filas de entrenamiento (97.5 %), y no resultó una mejora dirigida. E3 quedó por debajo de la referencia en 5 de 5 *folds*, con una diferencia media de PR-AUC de -0.0013 (desviación 0.0006), y no cumple la regla.
 
 ### Decisión y siguiente paso
 - E3 no cumple la regla y no cambia ninguna configuración. Según la Enmienda 7, sección 2.5 (*commit* 93b96eb), ninguna mejora reemplaza un análisis registrado. Este análisis no usa la partición de prueba ni la revisión ciega, y no reemplaza a los estratos de la HE1.
-- Las debilidades más claras son la época CIE-9 y la familia Medicación. En la época CIE-9, una explicación posible, que no se probó, es la etiqueta. En CIE-9 dan etiqueta las familias completas de códigos, y en CIE-10 solo una lista de ellos (sección del análisis exploratorio).
+- Las debilidades más claras son la época CIE-9, el paso por UCI y la familia Medicación. Las tres reúnen más de 1 000 epicrisis y su intervalo queda por debajo del de los otros valores grandes de su variable.
+- Para la época CIE-9 hay dos explicaciones posibles, y ninguna se probó. Una es la etiqueta, porque en CIE-9 dan etiqueta las familias completas de códigos y en CIE-10 solo una lista de ellos. La otra es que la evaluación común filtra distinto en cada época. Las negativas dudosas solo se dan en CIE-10, y las positivas dudosas por úlcera, solo en CIE-9.
+- Limitaciones: el criterio depende del tamaño del subgrupo, son 42 intervalos sin ajuste por comparaciones múltiples, y los subgrupos débiles se eligieron con los mismos *folds* en que se midió E3 (el detalle está en el cuaderno).
 
-Se recomienda registrar, antes de correr, un criterio que compare cada subgrupo con los otros valores de su misma variable, y no con la ROC-AUC global. También se recomienda una mejora dirigida a la época CIE-9 y a la familia Medicación, con los subgrupos elegidos en unos *folds* y la mejora medida en otros.
+Se recomienda registrar, antes de correr, un criterio que compare cada subgrupo con los otros valores de su misma variable, y no con la ROC-AUC global. También se recomienda una mejora dirigida a esas debilidades, con los subgrupos elegidos en unos *folds* y la mejora medida en otros.
 
 ### Cómo reproducir la semana 12
 - Requisitos: los de la semana 11 y la caché de conteos de los 5 *folds* de confirmación en `data/interim/cache_hp/`, que arma `python src/experimentos_hp.py --solo-conteos`.
 - Comando único: `python src/analisis_subgrupos_semana12.py`. Con `--prueba` corre un *fold* con una muestra de filas y escribe en `data/interim/prueba_semana12/`.
-- La corrida completa tomó 14.1 minutos. Después, el *commit* 99d5221 dejó de publicar el número de un grupo de valores pequeños que no llega a 50 (regla de datos de `src/eda_variables.py`), y las salidas se generaron de nuevo con los mismos puntajes fuera de *fold*. Los resultados publicados se obtuvieron con el *script* de ese *commit*.
+- La corrida completa tomó 14.1 minutos. Después se corrigió lo que se publica, sin cambiar el cálculo, y las salidas se generaron de nuevo con los mismos puntajes fuera de *fold*. Los resultados publicados se obtuvieron con el *script* del *commit* d4fc158.
 
 ---
 
@@ -1300,7 +1306,7 @@ Las tareas, con responsable y plazo, están en los [issues](https://github.com/c
 - [x] Semana 7 → variante D3 en la rama `sprint3-etiqueta-d3`, con las negativas que libera la equivalencia validada. D3 cumple la regla en la evaluación ampliada (+0.0022 en 5 de 5 *folds*) y queda por debajo en la común (-0.0012). D2 marca como evento al 42.6 % de las liberadas, frente al 18.7 % de las negativas CIE-10 de la evaluación común. Se decidió mantener D2 como referencia, también para HE2 y HE3.
 - [x] Semana 8 → Sprint 3, búsqueda con *pruning* (MedianPruner por *fold*, 30 ensayos por método) en la rama `sprint3-hiperparametros-pruning`. La regla adopta la candidata (C 1.87 · A 60 000/3 · B 40 000/5 · sin pesos · sublinear_tf sí) y en *test* obtiene una PR-AUC de 0.8670 frente a 0.8671 de la actual. Se decidió evaluar la HE1 con la actual, que es la del lote de la revisión ciega y la de la matriz v4, y con la candidata como análisis de sensibilidad. Se evaluaron 102 de 150 *folds*, con registro en `logs/hpo_runs.csv`, *top-k*, importancia (PED-ANOVA), curva de aprendizaje y modelos con SHA-256 fuera de git.
 - [x] Semana 11 → Sprint 4, otro algoritmo (NB-LR) y otra arquitectura (fusión tardía con *HistGradientBoosting*) en la rama `sprint4-semana11-mejora-modelo`, con los 5 folds y sin test: ninguno cumple la regla, ni frente a la configuración actual (diferencia media de PR-AUC -0.0490 y -0.0009) ni frente a la ganadora de la semana 8 (-0.0504 y -0.0023), y no cambia ninguna configuración.
-- [x] Semana 12 → Sprint 5 (último sprint), análisis por subgrupos en la rama `sprint5-semana12-subgrupos`, con los 5 folds y sin test: la ROC-AUC es menor en la época CIE-9 (0.8400 frente a 0.9003) y en la familia Medicación (0.8173); la mejora E3 (repeso de los débiles) no cumple la regla (diferencia media de PR-AUC -0.0013) y no cambia ninguna configuración.
+- [x] Semana 12 → Sprint 5 (último *sprint*), análisis por subgrupos en la rama `sprint5-semana12-subgrupos`, con los 5 *folds* y sin *test*. La ROC-AUC es menor en la época CIE-9 (0.8400 frente a 0.9003) y en la familia Medicación (0.8173 frente a 0.8761 o más). La mejora E3 no cumple la regla (-0.0013) y no cambia ninguna configuración.
 - [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto, recalibración a la prevalencia de 27.6 % y explicación de logística frente a LinearSVC.
 
 ---

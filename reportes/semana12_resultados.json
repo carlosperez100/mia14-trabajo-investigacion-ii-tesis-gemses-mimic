@@ -1,6 +1,6 @@
 {
   "etapa": "analisis_subgrupos_semana12",
-  "generado": "2026-12-04T08:29:23",
+  "generado": "2026-12-04T08:30:06",
   "prueba": false,
   "semilla": 42,
   "sklearn": "1.7.2",
@@ -220,5 +220,5 @@
     ],
     "decision": "E3 no cumple la regla; se mantiene la referencia"
   },
-  "segundos_corrida": 31.3
+  "segundos_corrida": 31.6
 }
