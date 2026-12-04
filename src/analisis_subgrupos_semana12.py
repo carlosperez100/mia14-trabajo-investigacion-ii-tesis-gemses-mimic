@@ -224,8 +224,11 @@ def main():
 
     ref_s11 = pd.read_csv(REPORTES / "semana11_folds.csv").query("experimento == 'referencia'").set_index("fold").pr_auc_comun.to_dict()
     rng = np.random.default_rng(S)
-    if prueba:
+    muestra = {}
+    if prueba:                                          # la misma muestra de filas para la referencia y para E3
         part = {1: part[1]}
+        muestra = {1: (np.sort(rng.choice(len(part[1][0]), 4000, replace=False)),
+                       np.sort(rng.choice(len(part[1][1]), 2000, replace=False)))}
     salida = INTERIM / "prueba_semana12" if prueba else REPORTES
     salida.mkdir(parents=True, exist_ok=True)
 
@@ -245,7 +248,7 @@ def main():
             t0 = time.time()
             Xtr, Xva, _ = hp.matrices(d, ACT)
             if prueba:
-                ftr, fva = np.sort(rng.choice(len(a), 4000, replace=False)), np.sort(rng.choice(len(b), 2000, replace=False))
+                ftr, fva = muestra[i]
                 Xtr, Xva, a, b = Xtr[ftr], Xva[fva], a[ftr], b[fva]
             m = clone(clf)
             m.fit(Xtr, y[a]) if pesos is None else m.fit(Xtr, y[a], sample_weight=pesos[a])
