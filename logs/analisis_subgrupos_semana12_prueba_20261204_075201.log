@@ -1,0 +1,13 @@
+2026-12-04 07:52:01 | analisis_subgrupos_semana12_prueba | INFO | log -> logs\analisis_subgrupos_semana12_prueba_20261204_075201.log
+2026-12-04 07:52:01 | analisis_subgrupos_semana12_prueba | INFO | referencia: D2 con A+B+C · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 2133ecdfe524
+2026-12-04 07:52:01 | analisis_subgrupos_semana12_prueba | INFO | subgrupos: ['servicio_ingreso', 'grupo_edad', 'decil_largo', 'epoca', 'sexo', 'paso_por_uci'] + familias de evento · mínimos {'epicrisis': 200, 'por_clase': 30, 'agrupar_si_tienen_menos_de': 50} · umbral 0.5 · 20 remuestreos · test sin medir
+2026-12-04 07:52:03 | analisis_subgrupos_semana12_prueba | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 07:52:03 | analisis_subgrupos_semana12_prueba | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 07:52:03 | analisis_subgrupos_semana12_prueba | INFO | train 55,915 (entrenan 48,998 filas de D2; evaluación común 48,998) · 14,085 filas de test descartadas sin usarse
+2026-12-04 07:52:17 | analisis_subgrupos_semana12_prueba | INFO | referencia · fold 1: PR-AUC 0.799720 · ROC-AUC 0.815606 · 6 s
+2026-12-04 07:52:17 | analisis_subgrupos_semana12_prueba | INFO | global (filas evaluadas juntas): ROC-AUC 0.8156 [0.7982, 0.8334] · PR-AUC 0.7997 · sensibilidad 0.7488 · precisión 0.7294
+2026-12-04 07:52:18 | analisis_subgrupos_semana12_prueba | INFO | subgrupo débil: epoca = CIE-9 · ROC-AUC 0.7965 [0.7865, 0.8104]
+2026-12-04 07:52:18 | analisis_subgrupos_semana12_prueba | INFO | familia débil: Medicacion · ROC-AUC 0.7732 [0.7374, 0.8038] · sensibilidad 0.6714
+2026-12-04 07:52:18 | analisis_subgrupos_semana12_prueba | INFO | E3: peso 2.0 en 37,668 de 48,998 filas de entrenamiento
+2026-12-04 07:52:24 | analisis_subgrupos_semana12_prueba | INFO | E3_repeso · fold 1: PR-AUC 0.821863 · ROC-AUC 0.820793 · 6 s
