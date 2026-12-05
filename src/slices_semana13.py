@@ -297,7 +297,7 @@ def main():
                          "sensibilidad": round(tp / pos, 4) if min(tp, pos - tp) >= s12.MIN_CONTEO else None})
         filas.append(fila)
     tab = pd.DataFrame(filas)
-    tab["problematico"] = tab.brecha_ic_sup.notna() & (tab.brecha_ic_sup < 0)
+    tab["problematico"] = tab.brecha.notna() & tab.brecha_ic_sup.notna() & (tab.brecha_ic_sup < 0)   # con brecha puntual (mínimos cumplidos)
     orden = tab[tab.problematico].sort_values("brecha")
     elegidos = list(orden.index[:5])
     tab["seleccionado"] = tab.index.isin(elegidos)
