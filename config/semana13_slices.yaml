@@ -1,0 +1,80 @@
+# Semana 13 · avance del sprint: slices problemáticos, causa probable con evidencia y plan de mitigación (src/slices_semana13.py).
+# Se escribió el 04-12-2026, antes de calcular cualquier cifra de este análisis. Las métricas por subgrupo de la semana 12
+# (reportes/semana12_subgrupos.csv y reportes/semana12_familias.csv) ya se conocían, de modo que la elección de los slices no es ciega.
+#
+# Enunciado del docente (lámina “Avances siguiente semana”, clase del 04-12-2026): “Seguir mejorando el sprint 4.”, “Descubrir 2-5
+# slices problemáticos (métrica + IC + tamaño).”, “Causa probable, con evidencia.” y “Plan de mitigación.”
+#
+# Relación con la tesis: como en la semana 12 (Enmienda 7, sección 2.5, commit 93b96eb), es un análisis no prerregistrado que se
+# informa aparte. No cambia el modelo del lote de la revisión ciega ni el de la HE1, no usa el test y no lee la revisión ciega.
+#
+# Lección de la semana 12: el criterio de “débil” comparaba cada subgrupo con la ROC-AUC global. La global cuenta los pares entre
+# subgrupos, y por eso 28 de 36 subgrupos quedaron por debajo en el valor puntual. Aquí cada slice se compara con los demás valores
+# de su misma variable, y cada valor con su propia ROC-AUC, de modo que ningún lado de la comparación cuenta pares entre valores.
+
+semana13_slices:
+  modelo: referencia              # la de la semana 12: D2 con A+B+C, regresión logística liblinear, balanced, C 1.0
+  puntajes: data/interim/semana12_oof_referencia.npz   # puntajes fuera de fold de la semana 12; no se vuelve a entrenar la referencia
+  control: los puntajes deben reproducir, fold por fold, la PR-AUC y la ROC-AUC de reportes/semana12_folds.csv (diferencia máxima 1e-9)
+  test: no                        # solo train; las filas de test se descartan sin usarse
+  evaluacion: comunes             # las filas evaluadas de la semana 12: epicrisis de validación sin etiqueta dudosa
+
+  candidatos:                     # los mismos de la semana 12, con sus mínimos (200 epicrisis y 30 por clase; familias: 30 positivas)
+    subgrupos: reportes/semana12_subgrupos.csv   # solo los evaluables
+    familias: reportes/semana12_familias.csv     # solo las evaluables
+
+  comparacion:
+    brecha: >
+      ROC-AUC del slice menos el promedio de las ROC-AUC de los demás valores evaluables de su misma variable, ponderado por el
+      número de epicrisis de cada valor. En las familias, la ROC-AUC de cada familia es la de sus positivas frente a todas las
+      negativas, y el promedio de las demás se pondera por sus positivas.
+    ic: percentiles 2.5 y 97.5 de 200 remuestreos de pacientes de todas las filas evaluadas, semilla 42   # como la semana 12
+  problematico: el límite superior del IC 95 % de la brecha es menor que 0
+  seleccion: >
+    Hasta 5 slices problemáticos, los de brecha más negativa, porque la lámina pide de 2 a 5. Si cumplen menos de 2, se informan
+    los que haya y se dice que no se llegó a 2.
+
+  causas:                         # se miden en cada slice seleccionado, todas con el mismo procedimiento
+    C1_composicion: >
+      La brecha se vuelve a calcular dentro de cada estrato de las otras variables de slicing: época, paso por UCI, grupo de edad,
+      sexo y quintil del largo (los deciles de la semana 12 unidos de dos en dos). En cada estrato, el slice y cada valor de
+      comparación deben cumplir los mínimos de la semana 12. Se informa el promedio de las brechas dentro de los estratos,
+      ponderado por las epicrisis del slice en cada estrato, y la proporción del slice que entra en el cálculo. Si la brecha dentro
+      de los estratos de una variable se acerca a 0, la composición por esa variable explica la brecha.
+    C2_cambio_de_distribucion: >
+      Índice de estabilidad poblacional (PSI) y estadístico de Kolmogorov-Smirnov (KS) entre el slice y los demás valores, en el
+      largo de la nota y en el puntaje del modelo, este último por separado en positivas y en negativas. En las familias se comparan
+      sus positivas con las de las demás familias. El PSI usa los 10 deciles de los demás valores. No se fija un umbral de lectura,
+      porque no se tiene una fuente que lo establezca para este uso. Los valores se comparan entre slices.
+    C3_ruido_de_la_etiqueta: >
+      Proporción de epicrisis con etiqueta dudosa (negativa o positiva dudosa, src/variantes_datos.py) en todo train, en el slice
+      frente a los demás valores, con IC de Wilson. En las familias, la proporción de positivas dudosas entre sus positivas.
+    C4_senal_propia: >
+      Solo en subgrupos. En cada fold se entrena la misma configuración solo con las filas D2 del slice, y otra con el mismo número
+      de filas D2 tomadas al azar de todo el train del fold (semilla 42). Ambas usan las matrices de la caché del fold y se evalúan
+      en las epicrisis evaluadas del slice. Se informan la ROC-AUC de las dos y de la referencia, y las diferencias con IC de
+      remuestreo de pacientes. Si el modelo propio supera al de igual tamaño, el slice tiene señal propia.
+  lectura_de_la_causa: >
+    La causa probable de cada slice es la que tenga evidencia medida en C1 a C4. Se redacta como probable, con su evidencia. Si
+    ninguna medición la sostiene, la causa queda sin determinar.
+
+  predictores_admisibles: [servicio_ingreso, grupo_edad, decil_largo, sexo, paso_por_uci]
+  no_admisibles:
+    epoca: sale de la codificación de diagnósticos (diagnoses_icd, src/ingesta.py), y esa fuente no puede ser predictor (README, EDA de la semana 4)
+
+  mitigacion:
+    E4_modelo_propio:
+      condicion: cada slice seleccionado cuya variable es un predictor admisible; un E4 por slice
+      descripcion: >
+        Las epicrisis del slice se puntúan con el modelo propio de C4, y las demás con la referencia. El modelo propio se entrena
+        en los mismos folds, de modo que el puntaje sigue fuera de fold.
+      regla:                      # la de las semanas 7, 8 y 12 (config.yaml, hiperparametros.regla)
+        folds_mejores_minimo: 4
+        desviaciones_minimas: 1.0
+      decision: >
+        Si un E4 cumple la regla en la PR-AUC global, queda como candidata del curso, rotulada como análisis no prerregistrado, y su
+        test no se mide en este avance. Si no la cumple, se mantiene la referencia. En ambos casos se informa la ROC-AUC del slice
+        con E4, como dato descriptivo. Como se corre un E4 por slice, se informa cuántos se corrieron.
+    plan: >
+      Para las causas que no se corrigen con el modelo, se escribe un plan de mitigación sin correrlo. La época no se usa como
+      predictor ni para separar modelos.
