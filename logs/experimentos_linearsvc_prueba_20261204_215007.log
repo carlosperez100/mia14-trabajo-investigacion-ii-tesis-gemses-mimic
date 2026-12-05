@@ -1,0 +1,18 @@
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | log -> logs\experimentos_linearsvc_prueba_20261204_215007.log
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | diseño config/logistica_vs_linearsvc.yaml · huella 85a3d6d643e4
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | referencia: D2 con A+B+C · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear')
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | svc_c1: LinearSVC C 1.0 · svc_c_interno: grilla [0.01, 0.03, 0.1, 0.3, 1.0, 3.0], 3 folds internos · comunes {'class_weight': 'balanced', 'loss': 'squared_hinge', 'penalty': 'l2', 'dual': True, 'fit_intercept': True, 'intercept_scaling': 1, 'tol': 0.0001, 'max_iter': 10000, 'random_state': 42}
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | REGLA (semanas 7 y 8): al menos 4 de 5 folds mejores y mejora media mayor que 1.0 desviación estándar de las diferencias por fold · el test no se mide
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 21:50:07 | experimentos_linearsvc_prueba | INFO | train 55,915 (entrenan 48,998 filas de D2; evaluación común 48,998) · 14,085 filas de test descartadas sin usarse
+2026-12-04 21:50:17 | experimentos_linearsvc_prueba | INFO | fold 1: 4,000 filas de entrenamiento × 40,091 atributos · 2,000 de validación (1,742 sin etiqueta dudosa)
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | fold 1 · C elegido 0.3 (PR-AUC interna media por C: 0.01: 0.7719, 0.03: 0.7851, 0.1: 0.7983, 0.3: 0.8023, 1.0: 0.7967, 3.0: 0.7910)
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | fold 1 · referencia: PR-AUC 0.799812 · ROC-AUC 0.815672 · sens/esp corte natural 0.7464/0.7495 · Spearman 1.0000 · 3 s
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | fold 1 · svc_c1: PR-AUC 0.783216 · ROC-AUC 0.799517 · sens/esp corte natural 0.7186/0.7396 · Spearman 0.9430 · 7 s
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | fold 1 · svc_c_interno: PR-AUC 0.795552 · ROC-AUC 0.812087 · sens/esp corte natural 0.7283/0.7484 · Spearman 0.9819 · 36 s
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | svc_c1: diferencias de PR-AUC por fold [-0.016596] · cumple la regla: None
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | svc_c_interno: diferencias de PR-AUC por fold [-0.004261] · cumple la regla: None
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | DECISIÓN: ningún LinearSVC cumple la regla; se mantiene la referencia
+2026-12-04 21:51:03 | experimentos_linearsvc_prueba | INFO | listo en 0.9 min → data\interim\prueba_linearsvc
