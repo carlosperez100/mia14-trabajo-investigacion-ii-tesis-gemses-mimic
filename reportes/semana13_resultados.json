@@ -1,0 +1,358 @@
+{
+  "etapa": "slices_semana13",
+  "version": 1,
+  "generado": "2026-12-04T20:23:06",
+  "prueba": false,
+  "semilla": 42,
+  "sklearn": "1.7.2",
+  "diseno": "config/semana13_slices.yaml",
+  "huella_diseno": "0f8f45f3f18e",
+  "protocolo": "puntajes fuera de fold de la semana 12 (StratifiedGroupKFold(5, shuffle=True, random_state=42) por subject_id en train; entrenan las filas de D2); se evalúan las epicrisis de validación sin etiqueta dudosa; test sin medir",
+  "filas_test_descartadas": 14085,
+  "filas_evaluadas": 48998,
+  "remuestreos": 200,
+  "candidatos": 42,
+  "problematicos": 9,
+  "seleccionados": [
+    "servicio_ingreso = OMED",
+    "familia = Medicacion",
+    "epoca = CIE-9",
+    "servicio_ingreso = CSURG",
+    "familia = Sistema/Organizacion"
+  ],
+  "causas": [
+    {
+      "slice": "servicio_ingreso = OMED",
+      "brecha": -0.0692,
+      "C1_epoca_brecha_dentro": -0.0726,
+      "C1_epoca_cobertura": 1.0,
+      "C1_paso_por_uci_brecha_dentro": -0.0679,
+      "C1_paso_por_uci_cobertura": 1.0,
+      "C1_grupo_edad_brecha_dentro": -0.0681,
+      "C1_grupo_edad_cobertura": 1.0,
+      "C1_sexo_brecha_dentro": -0.0679,
+      "C1_sexo_cobertura": 1.0,
+      "C1_quintil_largo_brecha_dentro": -0.0642,
+      "C1_quintil_largo_cobertura": 1.0,
+      "C2_psi_largo": 0.1269,
+      "C2_ks_largo": 0.1408,
+      "C2_psi_puntaje_pos": 0.2103,
+      "C2_ks_puntaje_pos": 0.1664,
+      "C2_mediana_puntaje_pos": 0.8234,
+      "C2_mediana_puntaje_pos_demas": 0.7348,
+      "C2_psi_puntaje_neg": 1.265,
+      "C2_ks_puntaje_neg": 0.4381,
+      "C2_mediana_puntaje_neg": 0.5481,
+      "C2_mediana_puntaje_neg_demas": 0.2353,
+      "C2_prevalencia": 0.6927,
+      "C2_prevalencia_demas": 0.4675,
+      "C3_dudosas": 0.0267,
+      "C3_dudosas_ic": [
+        0.0223,
+        0.0319
+      ],
+      "C3_dudosas_demas": 0.1321,
+      "C3_dudosas_demas_ic": [
+        0.1292,
+        0.1351
+      ],
+      "C3_nota": null,
+      "C4_roc_auc_propio": 0.7686,
+      "C4_roc_auc_igual_tamano": 0.7205,
+      "C4_roc_auc_referencia": 0.7808,
+      "C4_propio_menos_igual": 0.0481,
+      "C4_propio_menos_igual_ic": [
+        0.0329,
+        0.0593
+      ],
+      "C4_propio_menos_referencia": -0.0122,
+      "C4_propio_menos_referencia_ic": [
+        -0.0243,
+        -0.0041
+      ]
+    },
+    {
+      "slice": "familia = Medicacion",
+      "brecha": -0.0681,
+      "C1_epoca_brecha_dentro": -0.0677,
+      "C1_epoca_cobertura": 1.0,
+      "C1_paso_por_uci_brecha_dentro": -0.0656,
+      "C1_paso_por_uci_cobertura": 1.0,
+      "C1_grupo_edad_brecha_dentro": -0.0693,
+      "C1_grupo_edad_cobertura": 1.0,
+      "C1_sexo_brecha_dentro": -0.0673,
+      "C1_sexo_cobertura": 1.0,
+      "C1_quintil_largo_brecha_dentro": -0.0939,
+      "C1_quintil_largo_cobertura": 1.0,
+      "C2_psi_largo": 0.0915,
+      "C2_ks_largo": 0.1138,
+      "C2_psi_puntaje_pos": 0.1418,
+      "C2_ks_puntaje_pos": 0.1485,
+      "C2_mediana_puntaje_pos": 0.6678,
+      "C2_mediana_puntaje_pos_demas": 0.784,
+      "C3_dudosas": null,
+      "C3_dudosas_ic": null,
+      "C3_dudosas_demas": 0.2842,
+      "C3_dudosas_demas_ic": [
+        0.2783,
+        0.2901
+      ],
+      "C3_nota": "no se publica: dejaría deducir un conteo menor de 10"
+    },
+    {
+      "slice": "epoca = CIE-9",
+      "brecha": -0.0603,
+      "C1_paso_por_uci_brecha_dentro": -0.0601,
+      "C1_paso_por_uci_cobertura": 1.0,
+      "C1_grupo_edad_brecha_dentro": -0.0588,
+      "C1_grupo_edad_cobertura": 1.0,
+      "C1_sexo_brecha_dentro": -0.0603,
+      "C1_sexo_cobertura": 1.0,
+      "C1_quintil_largo_brecha_dentro": -0.0476,
+      "C1_quintil_largo_cobertura": 1.0,
+      "C2_psi_largo": 0.0927,
+      "C2_ks_largo": 0.1196,
+      "C2_psi_puntaje_pos": 0.1116,
+      "C2_ks_puntaje_pos": 0.1385,
+      "C2_mediana_puntaje_pos": 0.7203,
+      "C2_mediana_puntaje_pos_demas": 0.8148,
+      "C2_psi_puntaje_neg": 0.0118,
+      "C2_ks_puntaje_neg": 0.0434,
+      "C2_mediana_puntaje_neg": 0.2532,
+      "C2_mediana_puntaje_neg_demas": 0.2306,
+      "C2_prevalencia": 0.4773,
+      "C2_prevalencia_demas": 0.5094,
+      "C3_dudosas": 0.1206,
+      "C3_dudosas_ic": [
+        0.1174,
+        0.1238
+      ],
+      "C3_dudosas_demas": 0.1315,
+      "C3_dudosas_demas_ic": [
+        0.1264,
+        0.1369
+      ],
+      "C3_nota": null,
+      "C4_roc_auc_propio": 0.8379,
+      "C4_roc_auc_igual_tamano": 0.8332,
+      "C4_roc_auc_referencia": 0.84,
+      "C4_propio_menos_igual": 0.0047,
+      "C4_propio_menos_igual_ic": [
+        0.0033,
+        0.006
+      ],
+      "C4_propio_menos_referencia": -0.0021,
+      "C4_propio_menos_referencia_ic": [
+        -0.0029,
+        -0.0011
+      ]
+    },
+    {
+      "slice": "servicio_ingreso = CSURG",
+      "brecha": -0.0497,
+      "C1_epoca_brecha_dentro": -0.0505,
+      "C1_epoca_cobertura": 1.0,
+      "C1_paso_por_uci_brecha_dentro": -0.0304,
+      "C1_paso_por_uci_cobertura": 1.0,
+      "C1_grupo_edad_brecha_dentro": -0.0468,
+      "C1_grupo_edad_cobertura": 0.9667,
+      "C1_sexo_brecha_dentro": -0.0498,
+      "C1_sexo_cobertura": 1.0,
+      "C1_quintil_largo_brecha_dentro": -0.0475,
+      "C1_quintil_largo_cobertura": 0.7815,
+      "C2_psi_largo": 0.3313,
+      "C2_ks_largo": 0.1805,
+      "C2_psi_puntaje_pos": 0.1511,
+      "C2_ks_puntaje_pos": 0.0956,
+      "C2_mediana_puntaje_pos": 0.7224,
+      "C2_mediana_puntaje_pos_demas": 0.7503,
+      "C2_psi_puntaje_neg": 1.3211,
+      "C2_ks_puntaje_neg": 0.4119,
+      "C2_mediana_puntaje_neg": 0.4577,
+      "C2_mediana_puntaje_neg_demas": 0.242,
+      "C2_prevalencia": 0.6015,
+      "C2_prevalencia_demas": 0.4835,
+      "C3_dudosas": 0.016,
+      "C3_dudosas_ic": [
+        0.0106,
+        0.0242
+      ],
+      "C3_dudosas_demas": 0.1267,
+      "C3_dudosas_demas_ic": [
+        0.1239,
+        0.1295
+      ],
+      "C3_nota": null,
+      "C4_roc_auc_propio": 0.7696,
+      "C4_roc_auc_igual_tamano": 0.6888,
+      "C4_roc_auc_referencia": 0.7957,
+      "C4_propio_menos_igual": 0.0808,
+      "C4_propio_menos_igual_ic": [
+        0.0536,
+        0.109
+      ],
+      "C4_propio_menos_referencia": -0.0261,
+      "C4_propio_menos_referencia_ic": [
+        -0.0443,
+        -0.0077
+      ]
+    },
+    {
+      "slice": "familia = Sistema/Organizacion",
+      "brecha": -0.0476,
+      "C1_epoca_brecha_dentro": -0.0819,
+      "C1_epoca_cobertura": 1.0,
+      "C1_paso_por_uci_brecha_dentro": -0.0505,
+      "C1_paso_por_uci_cobertura": 1.0,
+      "C1_grupo_edad_brecha_dentro": -0.0579,
+      "C1_grupo_edad_cobertura": 0.6263,
+      "C1_sexo_brecha_dentro": -0.0464,
+      "C1_sexo_cobertura": 1.0,
+      "C1_quintil_largo_brecha_dentro": -0.0076,
+      "C1_quintil_largo_cobertura": 0.3737,
+      "C2_psi_largo": 0.2317,
+      "C2_ks_largo": 0.1145,
+      "C2_psi_puntaje_pos": 0.1744,
+      "C2_ks_puntaje_pos": 0.1064,
+      "C2_mediana_puntaje_pos": 0.7241,
+      "C2_mediana_puntaje_pos_demas": 0.7487,
+      "C3_dudosas": null,
+      "C3_dudosas_ic": null,
+      "C3_dudosas_demas": 0.2097,
+      "C3_dudosas_demas_ic": [
+        0.2052,
+        0.2144
+      ],
+      "C3_nota": "no se publica: dejaría deducir un conteo menor de 10"
+    }
+  ],
+  "E4": [
+    {
+      "slice": "servicio_ingreso = OMED",
+      "corrido": true,
+      "folds": [
+        {
+          "fold": 1,
+          "modelo": "E4 · servicio_ingreso = OMED",
+          "pr_auc_comun": 0.8542197237681703,
+          "roc_auc_comun": 0.8576051469491928
+        },
+        {
+          "fold": 2,
+          "modelo": "E4 · servicio_ingreso = OMED",
+          "pr_auc_comun": 0.850901257105035,
+          "roc_auc_comun": 0.8527662409199661
+        },
+        {
+          "fold": 3,
+          "modelo": "E4 · servicio_ingreso = OMED",
+          "pr_auc_comun": 0.8451200509468705,
+          "roc_auc_comun": 0.8533413909959888
+        },
+        {
+          "fold": 4,
+          "modelo": "E4 · servicio_ingreso = OMED",
+          "pr_auc_comun": 0.85247439829996,
+          "roc_auc_comun": 0.8591147145302702
+        },
+        {
+          "fold": 5,
+          "modelo": "E4 · servicio_ingreso = OMED",
+          "pr_auc_comun": 0.851029286076451,
+          "roc_auc_comun": 0.8557336529786985
+        }
+      ],
+      "regla": {
+        "diferencias_por_fold": [
+          -0.002477,
+          -0.001837,
+          -0.001597,
+          -0.001715,
+          -0.005597
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.002645,
+        "dif_std": 0.001685,
+        "razon_media_sobre_std": -1.569,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      },
+      "global_E4": {
+        "roc_auc": 0.8558,
+        "pr_auc": 0.8508
+      },
+      "roc_auc_slice_referencia": 0.7808,
+      "roc_auc_slice_E4": 0.7686,
+      "decision": "no cumple la regla; se mantiene la referencia"
+    },
+    {
+      "slice": "epoca = CIE-9",
+      "corrido": false,
+      "motivo": "sale de la codificación de diagnósticos (diagnoses_icd, src/ingesta.py), y esa fuente no puede ser predictor (README, EDA de la semana 4)"
+    },
+    {
+      "slice": "servicio_ingreso = CSURG",
+      "corrido": true,
+      "folds": [
+        {
+          "fold": 1,
+          "modelo": "E4 · servicio_ingreso = CSURG",
+          "pr_auc_comun": 0.8554502320849542,
+          "roc_auc_comun": 0.8588473036448814
+        },
+        {
+          "fold": 2,
+          "modelo": "E4 · servicio_ingreso = CSURG",
+          "pr_auc_comun": 0.8514006891016191,
+          "roc_auc_comun": 0.854104197470988
+        },
+        {
+          "fold": 3,
+          "modelo": "E4 · servicio_ingreso = CSURG",
+          "pr_auc_comun": 0.8456603564885279,
+          "roc_auc_comun": 0.8543381980802894
+        },
+        {
+          "fold": 4,
+          "modelo": "E4 · servicio_ingreso = CSURG",
+          "pr_auc_comun": 0.8537972279910826,
+          "roc_auc_comun": 0.8605080854854654
+        },
+        {
+          "fold": 5,
+          "modelo": "E4 · servicio_ingreso = CSURG",
+          "pr_auc_comun": 0.85690969282744,
+          "roc_auc_comun": 0.8595659365766571
+        }
+      ],
+      "regla": {
+        "diferencias_por_fold": [
+          -0.001247,
+          -0.001338,
+          -0.001057,
+          -0.000392,
+          0.000283
+        ],
+        "folds_mejores": 1,
+        "n_folds": 5,
+        "dif_media": -0.00075,
+        "dif_std": 0.000686,
+        "razon_media_sobre_std": -1.093,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      },
+      "global_E4": {
+        "roc_auc": 0.8575,
+        "pr_auc": 0.8527
+      },
+      "roc_auc_slice_referencia": 0.7957,
+      "roc_auc_slice_E4": 0.7696,
+      "decision": "no cumple la regla; se mantiene la referencia"
+    }
+  ],
+  "E4_corridos": 2,
+  "segundos_corrida": 848.4
+}
