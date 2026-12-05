@@ -1,0 +1,32 @@
+2026-12-04 20:37:35 | slices_semana13 | INFO | log -> logs\slices_semana13_20261204_203735.log
+2026-12-04 20:37:35 | slices_semana13 | INFO | referencia de la semana 12 · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 0f8f45f3f18e · 200 remuestreos · test sin medir
+2026-12-04 20:37:38 | slices_semana13 | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 20:37:38 | slices_semana13 | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 20:37:49 | slices_semana13 | INFO | control: los puntajes reproducen la semana 12 en los 5 folds (diferencia máxima 0.0e+00)
+2026-12-04 20:37:49 | slices_semana13 | INFO | train 55,915 · filas evaluadas 48,998 · 14,085 filas de test descartadas sin usarse
+2026-12-04 20:37:50 | slices_semana13 | INFO | candidatos: 36 subgrupos y 6 familias
+2026-12-04 20:41:55 | slices_semana13 | INFO | problemáticos: 9 de 42 · seleccionados: 5
+2026-12-04 20:41:55 | slices_semana13 | INFO |   servicio_ingreso = OMED · tamaño 4194 epicrisis · ROC-AUC 0.7808 frente a 0.85 · brecha -0.0692 [-0.0851, -0.0545]
+2026-12-04 20:41:55 | slices_semana13 | INFO |   familia = Medicacion · tamaño 7965 positivas · ROC-AUC 0.8173 frente a 0.8854 · brecha -0.0681 [-0.0736, -0.0624]
+2026-12-04 20:41:55 | slices_semana13 | INFO |   epoca = CIE-9 · tamaño 35088 epicrisis · ROC-AUC 0.84 frente a 0.9003 · brecha -0.0603 [-0.0664, -0.054]
+2026-12-04 20:41:55 | slices_semana13 | INFO |   servicio_ingreso = CSURG · tamaño 1350 epicrisis · ROC-AUC 0.7957 frente a 0.8455 · brecha -0.0497 [-0.0727, -0.0228]
+2026-12-04 20:41:55 | slices_semana13 | INFO |   familia = Sistema/Organizacion · tamaño 99 positivas · ROC-AUC 0.8167 frente a 0.8643 · brecha -0.0476 [-0.0923, -0.006]
+2026-12-04 20:42:06 | slices_semana13 | INFO | C4 · fold 1 · servicio_ingreso = OMED: 3,372 filas de entrenamiento · 5 s
+2026-12-04 20:43:41 | slices_semana13 | INFO | C4 · fold 1 · epoca = CIE-9: 27,789 filas de entrenamiento · 95 s
+2026-12-04 20:43:42 | slices_semana13 | INFO | C4 · fold 1 · servicio_ingreso = CSURG: 1,082 filas de entrenamiento · 1 s
+2026-12-04 20:43:51 | slices_semana13 | INFO | C4 · fold 2 · servicio_ingreso = OMED: 3,374 filas de entrenamiento · 5 s
+2026-12-04 20:45:23 | slices_semana13 | INFO | C4 · fold 2 · epoca = CIE-9: 28,129 filas de entrenamiento · 92 s
+2026-12-04 20:45:24 | slices_semana13 | INFO | C4 · fold 2 · servicio_ingreso = CSURG: 1,083 filas de entrenamiento · 1 s
+2026-12-04 20:45:32 | slices_semana13 | INFO | C4 · fold 3 · servicio_ingreso = OMED: 3,295 filas de entrenamiento · 5 s
+2026-12-04 20:47:25 | slices_semana13 | INFO | C4 · fold 3 · epoca = CIE-9: 28,210 filas de entrenamiento · 113 s
+2026-12-04 20:47:26 | slices_semana13 | INFO | C4 · fold 3 · servicio_ingreso = CSURG: 1,065 filas de entrenamiento · 1 s
+2026-12-04 20:47:33 | slices_semana13 | INFO | C4 · fold 4 · servicio_ingreso = OMED: 3,369 filas de entrenamiento · 5 s
+2026-12-04 20:49:16 | slices_semana13 | INFO | C4 · fold 4 · epoca = CIE-9: 28,048 filas de entrenamiento · 102 s
+2026-12-04 20:49:16 | slices_semana13 | INFO | C4 · fold 4 · servicio_ingreso = CSURG: 1,087 filas de entrenamiento · 1 s
+2026-12-04 20:49:25 | slices_semana13 | INFO | C4 · fold 5 · servicio_ingreso = OMED: 3,366 filas de entrenamiento · 4 s
+2026-12-04 20:51:08 | slices_semana13 | INFO | C4 · fold 5 · epoca = CIE-9: 28,176 filas de entrenamiento · 103 s
+2026-12-04 20:51:09 | slices_semana13 | INFO | C4 · fold 5 · servicio_ingreso = CSURG: 1,083 filas de entrenamiento · 1 s
+2026-12-04 20:51:17 | slices_semana13 | INFO | E4 · servicio_ingreso = OMED: diferencias de PR-AUC por fold [-0.002477, -0.001837, -0.001597, -0.001715, -0.005597] · no cumple la regla; se mantiene la referencia
+2026-12-04 20:51:17 | slices_semana13 | INFO | E4 · servicio_ingreso = CSURG: diferencias de PR-AUC por fold [-0.001247, -0.001338, -0.001057, -0.000392, 0.000283] · no cumple la regla; se mantiene la referencia
+2026-12-04 20:51:17 | slices_semana13 | INFO | listo en 13.7 min → reportes

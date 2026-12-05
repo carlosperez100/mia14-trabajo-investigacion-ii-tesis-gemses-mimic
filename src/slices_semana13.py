@@ -377,6 +377,7 @@ def main():
             break
         d = INTERIM / "cache_hp" / f"confirmacion_k{D12['n_folds']}_f{i}"
         Xtr, Xva, _ = hp.matrices(d, ACT)
+        assert Xtr.shape[0] == len(a) and Xva.shape[0] == len(b), f"la caché del fold {i} no corresponde"   # control añadido tras la auditoría
         for j, s in enumerate(sub_sel):
             en_s = var_todas[s.variable] == s.valor
             r = np.random.default_rng([S, i, j])
@@ -425,9 +426,9 @@ def main():
             if prueba:
                 cb = cb[ev[cb]]
             f4.append({"fold": i, "modelo": f"E4 · {s.nombre}", "pr_auc_comun": float(average_precision_score(y[cb], o4[cb])),
-                       "roc_auc_comun": float(roc_auc_score(y[cb], o4[cb]))})
-        ref = [f for f in folds_ref if f["fold"] in part]
-        dif = np.array([x["pr_auc_comun"] - r_["pr_auc_comun"] for x, r_ in zip(f4, ref)])
+                       "roc_auc_comun": float(roc_auc_score(y[cb], o4[cb])),
+                       "pr_auc_referencia_mismas_filas": float(average_precision_score(y[cb], oof[cb]))})   # en la prueba, las de la muestra
+        dif = np.array([x["pr_auc_comun"] - x["pr_auc_referencia_mismas_filas"] for x in f4])
         regla = hp.regla_de_decision(dif, REGLA) if len(dif) > 1 else {"diferencias_por_fold": dif.round(6).tolist()}
         m = en_s[ev]
         E4.append({"slice": s.nombre, "corrido": True, "folds": f4, "regla": regla,

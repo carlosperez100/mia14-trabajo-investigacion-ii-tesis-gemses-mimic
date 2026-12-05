@@ -1,7 +1,7 @@
 {
   "etapa": "slices_semana13",
   "version": 1,
-  "generado": "2026-12-04T20:23:06",
+  "generado": "2026-12-04T20:51:17",
   "prueba": false,
   "semilla": 42,
   "sklearn": "1.7.2",
@@ -235,31 +235,36 @@
           "fold": 1,
           "modelo": "E4 · servicio_ingreso = OMED",
           "pr_auc_comun": 0.8542197237681703,
-          "roc_auc_comun": 0.8576051469491928
+          "roc_auc_comun": 0.8576051469491928,
+          "pr_auc_referencia_mismas_filas": 0.856696759922807
         },
         {
           "fold": 2,
           "modelo": "E4 · servicio_ingreso = OMED",
           "pr_auc_comun": 0.850901257105035,
-          "roc_auc_comun": 0.8527662409199661
+          "roc_auc_comun": 0.8527662409199661,
+          "pr_auc_referencia_mismas_filas": 0.8527381969048597
         },
         {
           "fold": 3,
           "modelo": "E4 · servicio_ingreso = OMED",
           "pr_auc_comun": 0.8451200509468705,
-          "roc_auc_comun": 0.8533413909959888
+          "roc_auc_comun": 0.8533413909959888,
+          "pr_auc_referencia_mismas_filas": 0.8467170287626123
         },
         {
           "fold": 4,
           "modelo": "E4 · servicio_ingreso = OMED",
           "pr_auc_comun": 0.85247439829996,
-          "roc_auc_comun": 0.8591147145302702
+          "roc_auc_comun": 0.8591147145302702,
+          "pr_auc_referencia_mismas_filas": 0.8541891953543868
         },
         {
           "fold": 5,
           "modelo": "E4 · servicio_ingreso = OMED",
           "pr_auc_comun": 0.851029286076451,
-          "roc_auc_comun": 0.8557336529786985
+          "roc_auc_comun": 0.8557336529786985,
+          "pr_auc_referencia_mismas_filas": 0.8566265162780093
         }
       ],
       "regla": {
@@ -300,31 +305,36 @@
           "fold": 1,
           "modelo": "E4 · servicio_ingreso = CSURG",
           "pr_auc_comun": 0.8554502320849542,
-          "roc_auc_comun": 0.8588473036448814
+          "roc_auc_comun": 0.8588473036448814,
+          "pr_auc_referencia_mismas_filas": 0.856696759922807
         },
         {
           "fold": 2,
           "modelo": "E4 · servicio_ingreso = CSURG",
           "pr_auc_comun": 0.8514006891016191,
-          "roc_auc_comun": 0.854104197470988
+          "roc_auc_comun": 0.854104197470988,
+          "pr_auc_referencia_mismas_filas": 0.8527381969048597
         },
         {
           "fold": 3,
           "modelo": "E4 · servicio_ingreso = CSURG",
           "pr_auc_comun": 0.8456603564885279,
-          "roc_auc_comun": 0.8543381980802894
+          "roc_auc_comun": 0.8543381980802894,
+          "pr_auc_referencia_mismas_filas": 0.8467170287626123
         },
         {
           "fold": 4,
           "modelo": "E4 · servicio_ingreso = CSURG",
           "pr_auc_comun": 0.8537972279910826,
-          "roc_auc_comun": 0.8605080854854654
+          "roc_auc_comun": 0.8605080854854654,
+          "pr_auc_referencia_mismas_filas": 0.8541891953543868
         },
         {
           "fold": 5,
           "modelo": "E4 · servicio_ingreso = CSURG",
           "pr_auc_comun": 0.85690969282744,
-          "roc_auc_comun": 0.8595659365766571
+          "roc_auc_comun": 0.8595659365766571,
+          "pr_auc_referencia_mismas_filas": 0.8566265162780093
         }
       ],
       "regla": {
@@ -354,5 +364,5 @@
     }
   ],
   "E4_corridos": 2,
-  "segundos_corrida": 848.4
+  "segundos_corrida": 821.7
 }
