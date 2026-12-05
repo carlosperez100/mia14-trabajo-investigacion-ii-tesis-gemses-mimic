@@ -1293,6 +1293,190 @@ Se recomienda registrar, antes de correr, un criterio que compare cada subgrupo 
 
 ---
 
+## 🧭 Semana 13 · Avance del *sprint*: *slices* problemáticos, causa probable y plan de mitigación
+
+La lámina “Avances siguiente semana” de la clase del 04-12-2026 pide “Seguir mejorando el sprint 4.”, “Descubrir 2-5 slices
+problemáticos (métrica + IC + tamaño).”, “Causa probable, con evidencia.” y “Plan de mitigación.”. El trabajo está en la rama
+`sprint5-semana13-slices`, que sale de la rama de la semana 12.
+
+Para la tesis es un análisis no prerregistrado, que se informa aparte (Enmienda 7, sección 2.5). No cambia el modelo de la HE1 ni el
+del lote de la revisión ciega, no usa el *test* y no lee la revisión ciega.
+
+### Diseño, fijado antes de calcular
+
+El diseño se registró en `config/semana13_slices.yaml` y `src/slices_semana13.py` antes de calcular (*commit* 74815ac). La prueba corta
+mostró que un *slice* sin brecha puntual podía quedar como problemático, y se corrigió en 0a66ef1. La elección no es ciega, porque
+ya se conocían los resultados de la semana 12.
+
+El diseño corrige el criterio de “débil” de la semana 12. Allí cada subgrupo se comparaba con la ROC-AUC global, que cuenta los pares
+entre subgrupos. Aquí cada *slice* se compara con los demás valores de su misma variable. La brecha es la ROC-AUC del *slice* menos el
+promedio de las ROC-AUC de los demás valores, ponderado por su tamaño. Así, ningún lado de la comparación cuenta pares entre valores.
+
+En las familias de evento, la ROC-AUC de cada familia es la de sus positivas frente a todas las negativas. El IC 95 % de la brecha sale
+de 200 remuestreos de pacientes. Un *slice* es problemático si el límite superior de ese IC queda bajo 0, y se eligen hasta 5, los de
+brecha más negativa, porque la lámina pide de 2 a 5.
+
+En cada *slice* elegido se midieron cuatro posibles causas, con el mismo procedimiento:
+1) C1, composición: la brecha dentro de los estratos de época, paso por UCI, grupo de edad, sexo y quintil del largo de la nota.
+2) C2, cambio de distribución: índice de estabilidad poblacional (PSI) y estadístico de Kolmogorov-Smirnov (KS) del puntaje y del
+   largo de la nota, frente a los demás valores.
+3) C3, ruido de la etiqueta: la proporción de etiquetas dudosas en *train*.
+4) C4, señal propia: un modelo entrenado solo con el *slice*, frente a otro del mismo tamaño tomado al azar.
+
+La mitigación E4 puntúa el *slice* con su modelo propio y el resto con la referencia. Se decide con la regla de las semanas 7, 8 y 12
+(4 de 5 *folds* mejores y una desviación) en la PR-AUC global. La época no se usa como predictor, porque sale de la codificación de
+diagnósticos.
+
+Los puntajes de la referencia son los de la semana 12, y reproducen su PR-AUC y su ROC-AUC en los 5 *folds* con una diferencia de 0.
+La ROC-AUC de cada *slice* coincide con la de la semana 12.
+
+### *Slices* problemáticos
+
+Como se aprecia en la Tabla 21, 9 de los 42 candidatos son problemáticos, y se eligieron los 5 de brecha
+más negativa. La mayor es la del servicio OMED (-0.0692), seguida de la familia Medicación (-0.0681) y de la época
+CIE-9 (-0.0603). La familia Sistema/Organización tiene solo 99 positivas, y su IC va de -0.0923
+a -0.0060.
+
+Tabla 21. *Slices* problemáticos elegidos (validación cruzada, 48 998 epicrisis sin etiqueta dudosa)
+
+| *Slice* | Tamaño | ROC-AUC (IC 95 %) | ROC-AUC de los demás valores | Brecha (IC 95 %) | Sensibilidad |
+|---|---|---|---|---|---|
+| Servicio OMED | 4 194 epicrisis | 0.7808 (0.7686 a 0.7967) | 0.8500 | -0.0692 (-0.0851 a -0.0545) | 0.8912 |
+| Familia Medicación | 7 965 positivas | 0.8173 (0.8120 a 0.8231) | 0.8854 | -0.0681 (-0.0736 a -0.0624) | 0.6768 |
+| Época CIE-9 | 35 088 epicrisis | 0.8400 (0.8363 a 0.8438) | 0.9003 | -0.0603 (-0.0664 a -0.0540) | 0.7338 |
+| Servicio CSURG | 1 350 epicrisis | 0.7957 (0.7741 a 0.8211) | 0.8455 | -0.0497 (-0.0727 a -0.0228) | 0.8288 |
+| Familia Sistema/Organización | 99 positivas | 0.8167 (0.7642 a 0.8578) | 0.8643 | -0.0476 (-0.0923 a -0.0060) | 0.6667 |
+
+Fuente: elaboración propia a partir de `reportes/semana13_slices.csv`. La ROC-AUC del *slice* y su IC son los de la semana 12
+(`reportes/semana12_subgrupos.csv` y `reportes/semana12_familias.csv`). En las familias, el tamaño son sus positivas, y la ROC-AUC
+es la de sus positivas frente a todas las negativas. Sensibilidad con el corte de 0.5.
+
+En la Figura 14 se observa la brecha de los 42 candidatos. Con el criterio nuevo quedan 7 de los 36 subgrupos
+como problemáticos, frente a 16 con el de la semana 12. Cuatro problemáticos no entraron entre los 5:
+Servicio TSURG (-0.0422), Con paso por UCI (-0.0275), Edad de 80 o más años (-0.0176), Decil 4 del largo (-0.0128).
+
+![Brecha de cada slice](reportes/figuras/fig_semana13_slices.png)
+
+Figura 14. Brecha de ROC-AUC de cada candidato frente a los demás valores de su variable, con IC 95 %
+
+Fuente: elaboración propia a partir de `reportes/semana13_slices.csv`.
+
+### Causa probable, con evidencia
+
+La Tabla 22 reúne las cuatro mediciones de cada *slice*. La causa probable de cada uno se lee en las mediciones que se apartan de lo
+demás. Si ninguna se aparta, la causa queda sin determinar.
+
+Tabla 22. Mediciones de causa en los cinco *slices* elegidos
+
+| Medición | OMED | Medicación | CIE-9 | CSURG | Sistema/Organización |
+|---|---|---|---|---|---|
+| Brecha | -0.0692 | -0.0681 | -0.0603 | -0.0497 | -0.0476 |
+| C1: brecha dentro de los estratos, de la más negativa a la más cercana a 0 | -0.0726 a -0.0642 | -0.0939 a -0.0656 | -0.0603 a -0.0476 | -0.0505 a -0.0304 | -0.0819 a -0.0076 |
+| C1: variable con la brecha más cercana a 0 (proporción del *slice* que entra) | quintil del largo (100.00 %) | paso por UCI (100.00 %) | quintil del largo (100.00 %) | paso por UCI (100.00 %) | quintil del largo (37.37 %) |
+| C2: mediana del puntaje en negativas (*slice* / demás) | 0.5481 / 0.2353 | No aplica | 0.2532 / 0.2306 | 0.4577 / 0.2420 | No aplica |
+| C2: PSI / KS del puntaje en negativas | 1.2650 / 0.4381 | No aplica | 0.0118 / 0.0434 | 1.3211 / 0.4119 | No aplica |
+| C2: mediana del puntaje en positivas (*slice* / demás) | 0.8234 / 0.7348 | 0.6678 / 0.7840 | 0.7203 / 0.8148 | 0.7224 / 0.7503 | 0.7241 / 0.7487 |
+| C2: PSI / KS del puntaje en positivas | 0.2103 / 0.1664 | 0.1418 / 0.1485 | 0.1116 / 0.1385 | 0.1511 / 0.0956 | 0.1744 / 0.1064 |
+| C2: PSI / KS del largo de la nota | 0.1269 / 0.1408 | 0.0915 / 0.1138 | 0.0927 / 0.1196 | 0.3313 / 0.1805 | 0.2317 / 0.1145 |
+| C3: etiquetas dudosas en *train* (*slice* / demás) | 2.67 % / 13.21 % | no se publica / 28.42 % | 12.06 % / 13.15 % | 1.60 % / 12.67 % | no se publica / 20.97 % |
+| C4: modelo propio menos modelo de igual tamaño (IC 95 %) | 0.0481 (0.0329 a 0.0593) | No aplica | 0.0047 (0.0033 a 0.0060) | 0.0808 (0.0536 a 0.1090) | No aplica |
+| C4: modelo propio menos referencia (IC 95 %) | -0.0122 (-0.0243 a -0.0041) | No aplica | -0.0021 (-0.0029 a -0.0011) | -0.0261 (-0.0443 a -0.0077) | No aplica |
+
+Fuente: elaboración propia a partir de `reportes/semana13_causas.csv`. Las etiquetas dudosas son las del EDA de la semana 4
+(`src/variantes_datos.py`). En las familias, C3 cuenta las positivas dudosas, y una proporción no se publica si deja deducir un
+conteo menor de 10. C4 solo se mide en subgrupos, porque la familia se conoce solo en las positivas.
+
+Servicio OMED. La brecha se mantiene dentro de los estratos de las cinco variables (de -0.0726 a -0.0642), de modo que la
+composición no la explica. El mayor cambio está en las negativas. La mediana de su puntaje es 0.5481,
+frente a 0.2353 en los demás servicios (PSI 1.2650). Las etiquetas
+dudosas son menos frecuentes que en los demás servicios. El modelo propio supera al de igual tamaño, pero queda bajo la referencia.
+La causa probable es que el modelo da puntajes altos a las epicrisis sin evento de OMED.
+
+Servicio CSURG. Las negativas también reciben puntajes altos (mediana 0.4577 frente a
+0.2420; PSI 1.3211). Dentro de los estratos de paso por UCI, la
+brecha baja de -0.0497 a -0.0304, así que el paso por UCI explica una parte. Su nota es la
+que más cambia de largo entre los cinco *slices* (PSI 0.3313). La causa probable es la misma de OMED, más una
+parte de composición por el paso por UCI.
+
+Época CIE-9. La brecha se mantiene dentro de todos los estratos, y baja más dentro de los quintiles del largo (de -0.0603 a
+-0.0476). Las negativas casi no cambian (PSI 0.0118). Las positivas,
+en cambio, reciben puntajes más bajos (mediana 0.7203 frente a 0.8148),
+y la sensibilidad baja a 0.7338, frente a 0.8192 en CIE-10. Las etiquetas dudosas son algo menos frecuentes que
+en CIE-10. El modelo propio apenas supera al de igual tamaño (0.0047). La causa probable es que las
+positivas de la época CIE-9 se reconocen peor en el texto.
+
+Una explicación posible de esa causa, que queda por medir, está en cómo se arma la etiqueta. Según el paso 1 de `src/preprocesado.py`,
+las positivas reúnen tres fuentes: los códigos A1, las equivalencias CIE-10-CM y las familias CIE-9 de las hospitalizaciones de esa
+época. La naturaleza de estas últimas se asigna con una tabla de familias (`MAPA_CIE9`). Si esa vía incluye códigos cuyo evento la
+epicrisis describe poco, sus positivas tendrían puntajes más bajos.
+
+Familia Medicación. La brecha se mantiene dentro de todos los estratos, y crece dentro de los quintiles del largo
+(-0.0939). Sus positivas reciben puntajes más bajos que las de las demás familias (mediana
+0.6678 frente a 0.7840), y su sensibilidad es
+0.6768. La causa probable es que el texto de las epicrisis con evento de medicación da menos señal al
+modelo que el de las demás familias.
+
+Familia Sistema/Organización. Tiene 99 positivas. Dentro de los quintiles del largo la brecha casi desaparece
+(-0.0076), pero en ese cálculo entra solo el 37.37 % de sus
+positivas. Con tan pocas positivas, la causa queda sin determinar.
+
+La medición C3 no apoya el ruido de la etiqueta del tipo que marcó el EDA de la semana 4. En OMED, CSURG y CIE-9 las etiquetas dudosas
+son menos frecuentes que en los demás valores. Esto no descarta otro tipo de ruido, como un evento que ocurrió y no se codificó.
+
+### Mitigación y plan
+
+Como se aprecia en la Tabla 23, se corrieron 2 experimentos E4, uno en OMED y otro en CSURG. Ninguno cumple la regla.
+En los dos, la ROC-AUC del propio *slice* baja con su modelo propio. La época CIE-9 no tuvo E4, porque la época no puede ser predictor.
+Se mantiene la referencia y no cambia ninguna configuración.
+
+Tabla 23. Mitigación E4: modelo propio del *slice*, decidido con la regla de las semanas 7, 8 y 12
+
+| Experimento | Diferencia media de PR-AUC con la referencia | *Folds* mejores | Regla | ROC-AUC del *slice*: referencia y E4 | PR-AUC global con E4 |
+|---|---|---|---|---|---|
+| E4 en OMED | -0.0026 | 0 de 5 | No cumple | 0.7808 y 0.7686 | 0.8508 |
+| E4 en CIE-9 | No se corrió: la época sale de la codificación de diagnósticos y no puede ser predictor | | | | |
+| E4 en CSURG | -0.0008 | 1 de 5 | No cumple | 0.7957 y 0.7696 | 0.8527 |
+
+Fuente: elaboración propia a partir de `reportes/semana13_resultados.json` y `reportes/semana13_folds.csv`. La PR-AUC global de la
+referencia es 0.8534.
+
+El resultado de C4 explica el de E4. En OMED y CSURG, el modelo propio supera al de igual tamaño, de modo que esos servicios tienen
+señal propia. Aun así, el modelo que aprende de todos los servicios los clasifica mejor. Con estos datos, tener más epicrisis pesa más
+que especializar el modelo.
+
+El plan de mitigación queda así, sin correrlo en este avance:
+1) OMED y CSURG. Leer una muestra aleatoria de sus negativas con puntaje de 0.5 o más, con el tamaño fijado antes de leer. El fin es
+   separar dos explicaciones: texto que se parece a un evento sin serlo, o un evento que ocurrió y no se codificó. Si predomina la
+   segunda, es ruido de la etiqueta y se corrige en los datos. Si predomina la primera, se prueba dar más peso a esas negativas, con
+   la regla. La lectura la hace el investigador y no se publica texto de las epicrisis.
+2) Época CIE-9. Medir la ROC-AUC y la sensibilidad según la fuente de cada positiva (A1, equivalencias CIE-10-CM o familias CIE-9).
+   Si las positivas de una familia CIE-9 tienen puntajes bajos, se revisa su equivalencia. La época no entra al modelo.
+3) Familia Medicación. Medir la sensibilidad por código de origen dentro de la familia, para ubicar los eventos que el texto describe
+   poco. El repeso de la semana 12 (E3), que incluía a esta familia, no cumplió la regla, así que dar más peso no basta.
+4) Familia Sistema/Organización. No se propone una acción con 99 positivas. Se vuelve a medir si el corpus crece.
+
+### Limitaciones
+
+1) La elección de los *slices* no es ciega, porque se conocían los resultados de la semana 12.
+2) Se compararon 42 candidatos, cada uno con su IC 95 %. Por azar, alguno podría quedar como problemático sin serlo. El
+   riesgo es mayor en los *slices* pequeños, como Sistema/Organización.
+3) El PSI y el KS se leen comparando *slices*, sin un umbral, porque no se tiene una fuente que lo fije para este uso.
+4) La causa probable es una lectura de las mediciones, no una prueba de causalidad. Las explicaciones del plan quedan por medir.
+5) Todo es validación cruzada en *train*. El *test* no se midió.
+
+### Cómo reproducir la semana 13
+
+```bash
+python src/slices_semana13.py            # unos 14 minutos; usa las cachés de la semana 12
+python src/slices_semana13.py --prueba   # un fold y una muestra de filas
+```
+
+Requisitos: el `.env`, `data/processed/dataset.parquet`, las cachés de dominio y de variantes, las matrices de
+`data/interim/cache_hp/` y los puntajes fuera de *fold* de la semana 12 (`data/interim/semana12_oof_referencia.npz`), que deja
+`python src/analisis_subgrupos_semana12.py`.
+
+---
+
 ## 📌 Roadmap
 Las tareas, con responsable y plazo, están en los [issues](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/issues) y [milestones](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/milestones).
 - [x] Semana 1 → Diagnóstico, estructura del repositorio y plan del Sprint 1.
@@ -1307,6 +1491,7 @@ Las tareas, con responsable y plazo, están en los [issues](https://github.com/c
 - [x] Semana 8 → Sprint 3, búsqueda con *pruning* (MedianPruner por *fold*, 30 ensayos por método) en la rama `sprint3-hiperparametros-pruning`. La regla adopta la candidata (C 1.87 · A 60 000/3 · B 40 000/5 · sin pesos · sublinear_tf sí) y en *test* obtiene una PR-AUC de 0.8670 frente a 0.8671 de la actual. Se decidió evaluar la HE1 con la actual, que es la del lote de la revisión ciega y la de la matriz v4, y con la candidata como análisis de sensibilidad. Se evaluaron 102 de 150 *folds*, con registro en `logs/hpo_runs.csv`, *top-k*, importancia (PED-ANOVA), curva de aprendizaje y modelos con SHA-256 fuera de git.
 - [x] Semana 11 → Sprint 4, otro algoritmo (NB-LR) y otra arquitectura (fusión tardía con *HistGradientBoosting*) en la rama `sprint4-semana11-mejora-modelo`, con los 5 folds y sin test: ninguno cumple la regla, ni frente a la configuración actual (diferencia media de PR-AUC -0.0490 y -0.0009) ni frente a la ganadora de la semana 8 (-0.0504 y -0.0023), y no cambia ninguna configuración.
 - [x] Semana 12 → Sprint 5 (último *sprint*), análisis por subgrupos en la rama `sprint5-semana12-subgrupos`, con los 5 *folds* y sin *test*. La ROC-AUC es menor en la época CIE-9 (0.8400 frente a 0.9003) y en la familia Medicación (0.8173 frente a 0.8761 o más). La mejora E3 no cumple la regla (-0.0013) y no cambia ninguna configuración.
+- [x] Semana 13 → avance del *sprint* en la rama `sprint5-semana13-slices`, con los 5 *folds* y sin *test*: 9 de 42 *slices* problemáticos al compararlos con los demás valores de su variable; se eligen OMED, Medicación, CIE-9, CSURG y Sistema/Organización. Ningún E4 cumple la regla y no cambia ninguna configuración.
 - [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto, recalibración a la prevalencia de 27.6 % y explicación de logística frente a LinearSVC.
 
 ---
