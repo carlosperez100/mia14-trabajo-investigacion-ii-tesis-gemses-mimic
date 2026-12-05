@@ -1,0 +1,21 @@
+# Semana 13 · añadido posterior al diseño registrado: E4 para el paso por UCI (src/slices_semana13.py --adicional).
+# Se escribió el 04-12-2026 en la clase, después de conocer los resultados de config/semana13_slices.yaml y antes de calcular
+# cualquier cifra de este añadido. No es ciego: se eligió sabiendo que paso_por_uci = Sí es problemático (brecha −0.0275).
+#
+# Motivo: en la clase del 04-12-2026 el docente revisó la tabla de subgrupos de la semana 12 y sugirió actuar primero sobre unos
+# pocos grupos, los más débiles, y nombró el paso por UCI entre ellos (transcripción que pegó Carlos en el hilo de la clase).
+# En el diseño registrado, paso_por_uci = Sí es problemático pero quedó fuera de los 5 elegidos.
+#
+# Lo que no cambia: la selección de los 5 slices, sus causas, sus E4 y las salidas registradas (reportes/semana13_*.csv y
+# reportes/semana13_resultados.json). Este añadido escribe en archivos aparte. Como en el diseño registrado, no usa el test
+# ni la revisión ciega, y no cambia el modelo de la HE1 ni el lote de la revisión ciega (Enmienda 7, sección 2.5).
+
+semana13_adicional:
+  slices: ["paso_por_uci = Sí"]          # nombre como en reportes/semana13_slices.csv (variable = valor)
+  requisito: el slice debe figurar como problemático en reportes/semana13_slices.csv
+  brecha_e_ic: se leen de reportes/semana13_slices.csv; no se vuelven a remuestrear
+  procedimiento: >
+    El de config/semana13_slices.yaml, sin cambios: causas C1 a C4 y E4 con la misma regla (4 de 5 folds mejores y diferencia
+    media mayor que 1 desviación, en la PR-AUC global). La semilla de C4 es [42, fold, 0], porque el slice es el único de la lista.
+  salidas: reportes/semana13_adicional_causas.csv · reportes/semana13_adicional_folds.csv · reportes/semana13_adicional_resultados.json
+  rotulo: añadido a sugerencia del docente, posterior a los resultados; análisis no prerregistrado

@@ -21,6 +21,8 @@ Salidas: logs/slices_semana13_<fecha>.log · reportes/semana13_slices.csv · rep
          reportes/semana13_folds.csv · reportes/semana13_resultados.json · reportes/figuras/fig_semana13_slices.png
 Uso:  python src/slices_semana13.py            (requiere las cachés de la semana 12)
       python src/slices_semana13.py --prueba   (un fold y una muestra de filas; escribe en data/interim/prueba_semana13)
+      python src/slices_semana13.py --adicional  (añadido posterior al diseño, config/semana13_adicional.yaml: causas y E4
+                                                 de los slices de esa lista; escribe reportes/semana13_adicional_*)
 Ningún conteo menor de 10 se publica ni se puede deducir (regla de src/eda_variables.py).
 """
 import hashlib
@@ -178,7 +180,9 @@ def figura(tab, ruta):
 def main():
     t_inicio = time.time()
     prueba = "--prueba" in sys.argv
-    log = logger(ETAPA + ("_prueba" if prueba else ""))
+    adicional = "--adicional" in sys.argv
+    assert not (prueba and adicional), "--prueba y --adicional no se combinan"
+    log = logger(ETAPA + ("_prueba" if prueba else "") + ("_adicional" if adicional else ""))
     cfg = cargar_config()
     S, P, H = cfg["semilla"], cfg["feature_engineering"], cfg["hiperparametros"]
     D = yaml.safe_load((RAIZ / "config" / "semana13_slices.yaml").read_text(encoding="utf-8"))["semana13_slices"]
@@ -192,6 +196,14 @@ def main():
     ACT = hp.actual(P)
     clf = hp.modelo_oficial(ACT, P, S, H["modelo"]).named_steps["clf"]
     log.info(f"referencia de la semana 12 · {hp.texto_prm(ACT)} · clasificador {clf} · diseño {HUELLA} · {B} remuestreos · test sin medir")
+    if adicional:
+        ruta_ad = RAIZ / "config" / "semana13_adicional.yaml"
+        AD = yaml.safe_load(ruta_ad.read_text(encoding="utf-8"))["semana13_adicional"]
+        HUELLA_AD = hashlib.sha256(ruta_ad.read_bytes()).hexdigest()[:12]
+        previo = pd.read_csv(REPORTES / "semana13_slices.csv")
+        previo["nombre"] = np.where(previo.tipo == "familia", "familia = " + previo.valor.astype(str),
+                                    previo.variable + " = " + previo.valor.astype(str))
+        log.info(f"AÑADIDO posterior al diseño registrado · {ruta_ad.relative_to(RAIZ)} ({HUELLA_AD}) · slices {AD['slices']}")
 
     # ---------- datos: los mismos pasos de la semana 12; las filas de test se descartan sin usarse
     df = pd.read_parquet(PROCESSED / "dataset.parquet")
@@ -275,7 +287,12 @@ def main():
 
     # ---------- brecha de cada candidato, IC y selección
     todo = np.ones(len(yv), bool)
-    ics = ic_brechas(slices, yv, pv, gv, M, MIN_FAM, B, S)
+    if adicional:   # la brecha y su IC ya están publicados en reportes/semana13_slices.csv; no se vuelven a remuestrear
+        assert [s.nombre for s in slices] == list(previo.nombre), "los candidatos no coinciden con los publicados"
+        ics = {r.nombre: (r.brecha_ic_inf, r.brecha_ic_sup, int(r.remuestreos)) if r.remuestreos else (None, None, 0)
+               for r in previo.itertuples()}
+    else:
+        ics = ic_brechas(slices, yv, pv, gv, M, MIN_FAM, B, S)
     filas = []
     for s in slices:
         r = brecha(s, yv, pv, todo, M, MIN_FAM)
@@ -298,8 +315,17 @@ def main():
         filas.append(fila)
     tab = pd.DataFrame(filas)
     tab["problematico"] = tab.brecha.notna() & tab.brecha_ic_sup.notna() & (tab.brecha_ic_sup < 0)   # con brecha puntual (mínimos cumplidos)
-    orden = tab[tab.problematico].sort_values("brecha")
-    elegidos = list(orden.index[:5])
+    if adicional:   # los slices de la lista del añadido, que deben ser problemáticos en lo publicado
+        dif_b = float((tab.brecha.fillna(9.0) - previo.brecha.fillna(9.0)).abs().max())
+        assert dif_b < 5e-5, f"las brechas no reproducen las publicadas ({dif_b:.1e})"
+        elegidos = [k for k, s in enumerate(slices) if s.nombre in AD["slices"]]
+        assert len(elegidos) == len(AD["slices"]) and bool(tab.loc[elegidos, "problematico"].all()), \
+            "cada slice del añadido debe existir y ser problemático en lo publicado"
+        assert not previo.loc[elegidos, "seleccionado"].any(), "el añadido no repite slices ya elegidos"
+        log.info(f"control: las brechas reproducen las publicadas (diferencia máxima {dif_b:.1e})")
+    else:
+        orden = tab[tab.problematico].sort_values("brecha")
+        elegidos = list(orden.index[:5])
     tab["seleccionado"] = tab.index.isin(elegidos)
     log.info(f"problemáticos: {int(tab.problematico.sum())} de {len(tab)} · seleccionados: {len(elegidos)}")
     for _, r in tab.loc[elegidos].iterrows():
@@ -442,6 +468,18 @@ def main():
         log.info(f"E4 · {s.nombre}: diferencias de PR-AUC por fold {regla['diferencias_por_fold']} · {E4[-1]['decision']}")
 
     # ---------- salidas
+    if adicional:   # archivos aparte; las salidas registradas no se tocan
+        pd.DataFrame(causas).to_csv(salida / "semana13_adicional_causas.csv", index=False)
+        pd.DataFrame(folds).to_csv(salida / "semana13_adicional_folds.csv", index=False)
+        R = {"etapa": ETAPA + "_adicional", "version": VERSION, "generado": datetime.now().isoformat(timespec="seconds"),
+             "rotulo": AD["rotulo"], "diseno_adicional": "config/semana13_adicional.yaml", "huella_adicional": HUELLA_AD,
+             "diseno_registrado": "config/semana13_slices.yaml", "huella_diseno": HUELLA, "semilla": S,
+             "sklearn": sklearn.__version__, "filas_test_descartadas": n_test, "filas_evaluadas": int(ev.sum()),
+             "remuestreos_ic_diferencias": B, "slices": [s.nombre for s in sel], "causas": causas, "E4": E4,
+             "E4_corridos": sum(e["corrido"] for e in E4), "segundos_corrida": round(time.time() - t_inicio, 1)}
+        guardar_json(R, salida / "semana13_adicional_resultados.json")
+        log.info(f"listo en {(time.time() - t_inicio) / 60:.1f} min → semana13_adicional_*")
+        return
     tab.to_csv(salida / "semana13_slices.csv", index=False)
     pd.DataFrame(causas).to_csv(salida / "semana13_causas.csv", index=False)
     pd.DataFrame(folds).to_csv(salida / "semana13_folds.csv", index=False)
