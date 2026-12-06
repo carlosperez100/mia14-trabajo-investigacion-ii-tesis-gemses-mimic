@@ -1,0 +1,193 @@
+{
+  "etapa": "experimentos_linearsvc",
+  "generado": "2026-12-05T19:00:52",
+  "prueba": false,
+  "semilla": 42,
+  "sklearn": "1.7.2",
+  "diseno": "config/logistica_vs_linearsvc.yaml",
+  "huella_diseno": "85a3d6d643e4",
+  "referencia": {
+    "C": 1.0,
+    "A_max_features": 20000,
+    "A_min_df": 3,
+    "B_max_features": 20000,
+    "B_min_df": 3,
+    "class_weight": "balanced",
+    "sublinear_tf": true
+  },
+  "linearsvc_comunes": {
+    "class_weight": "balanced",
+    "loss": "squared_hinge",
+    "penalty": "l2",
+    "dual": true,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "tol": 0.0001,
+    "max_iter": 10000,
+    "random_state": 42
+  },
+  "grilla_C": [
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1.0,
+    3.0
+  ],
+  "protocolo": "StratifiedGroupKFold(5, shuffle=True, random_state=42) por subject_id en train (los folds de las semanas 5 a 8); entrenan las filas de D2; la misma matriz de atributos para los tres clasificadores; métrica: PR-AUC en las epicrisis de validación sin etiqueta dudosa, con predict_proba en la logística y decision_function en el LinearSVC; test sin medir",
+  "filas_test_descartadas": 14085,
+  "resumen": {
+    "referencia": {
+      "pr_auc_comun": {
+        "media": 0.853394,
+        "std": 0.004093
+      },
+      "roc_auc_comun": {
+        "media": 0.858198,
+        "std": 0.002638
+      },
+      "pr_auc_completa": {
+        "media": 0.847699,
+        "std": 0.004258
+      },
+      "sensibilidad_corte_natural": {
+        "media": 0.759155,
+        "std": 0.00676
+      },
+      "especificidad_corte_natural": {
+        "media": 0.793002,
+        "std": 0.003794
+      },
+      "spearman_con_referencia": {
+        "media": 1.0,
+        "std": 0.0
+      },
+      "segundos": 343.4
+    },
+    "svc_c1": {
+      "pr_auc_comun": {
+        "media": 0.828373,
+        "std": 0.00468
+      },
+      "roc_auc_comun": {
+        "media": 0.831676,
+        "std": 0.002815
+      },
+      "pr_auc_completa": {
+        "media": 0.826236,
+        "std": 0.005104
+      },
+      "sensibilidad_corte_natural": {
+        "media": 0.734981,
+        "std": 0.005347
+      },
+      "especificidad_corte_natural": {
+        "media": 0.76575,
+        "std": 0.006882
+      },
+      "spearman_con_referencia": {
+        "media": 0.930281,
+        "std": 0.00038
+      },
+      "segundos": 513.5,
+      "C_por_fold": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "avisos_convergencia": 0
+    },
+    "svc_c_interno": {
+      "pr_auc_comun": {
+        "media": 0.853116,
+        "std": 0.004029
+      },
+      "roc_auc_comun": {
+        "media": 0.858147,
+        "std": 0.002659
+      },
+      "pr_auc_completa": {
+        "media": 0.847685,
+        "std": 0.004208
+      },
+      "sensibilidad_corte_natural": {
+        "media": 0.756732,
+        "std": 0.007169
+      },
+      "especificidad_corte_natural": {
+        "media": 0.795431,
+        "std": 0.00406
+      },
+      "spearman_con_referencia": {
+        "media": 0.999074,
+        "std": 3e-05
+      },
+      "segundos": 75285.6,
+      "C_por_fold": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "avisos_convergencia": 0,
+      "folds_con_C_en_borde": 0
+    }
+  },
+  "regla": {
+    "svc_c1": {
+      "diferencias_por_fold": [
+        -0.023152,
+        -0.028177,
+        -0.024273,
+        -0.02292,
+        -0.026581
+      ],
+      "folds_mejores": 0,
+      "n_folds": 5,
+      "dif_media": -0.025021,
+      "dif_std": 0.002284,
+      "razon_media_sobre_std": -10.956,
+      "criterio_folds": false,
+      "criterio_desviacion": false,
+      "adopta_candidata": false,
+      "folds_por_debajo": 5,
+      "roc_auc_diferencias_por_fold": [
+        -0.026372,
+        -0.027221,
+        -0.026137,
+        -0.026114,
+        -0.026768
+      ]
+    },
+    "svc_c_interno": {
+      "diferencias_por_fold": [
+        -0.000149,
+        -0.000466,
+        -0.000152,
+        -6e-06,
+        -0.000614
+      ],
+      "folds_mejores": 0,
+      "n_folds": 5,
+      "dif_media": -0.000277,
+      "dif_std": 0.000253,
+      "razon_media_sobre_std": -1.098,
+      "criterio_folds": false,
+      "criterio_desviacion": false,
+      "adopta_candidata": false,
+      "folds_por_debajo": 5,
+      "roc_auc_diferencias_por_fold": [
+        -1e-06,
+        8e-06,
+        -8.3e-05,
+        0.000189,
+        -0.000368
+      ]
+    }
+  },
+  "decision": "ningún LinearSVC cumple la regla; se mantiene la referencia",
+  "segundos_corrida": 76169.4
+}

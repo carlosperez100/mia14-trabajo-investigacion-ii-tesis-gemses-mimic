@@ -1293,6 +1293,73 @@ Se recomienda registrar, antes de correr, un criterio que compare cada subgrupo 
 
 ---
 
+## ⚖️ Regresión logística frente a LinearSVC con los mismos atributos
+Rama `sprint5-logistica-vs-linearsvc` · diseño en [`config/logistica_vs_linearsvc.yaml`](config/logistica_vs_linearsvc.yaml)
+
+En la semana 3, la regresión logística superó en el *test* al LinearSVC de la Tesis I. La ROC-AUC fue de 0.864 frente a 0.843, y la PR-AUC, de 0.879 frente a 0.861. Sin embargo, los dos modelos usaban atributos distintos. La logística leía 20 000 palabras, y el LinearSVC, 60 000 términos de palabras y bigramas más 20 000 n-gramas de caracteres (`src/baseline.py`). Por ello, esa diferencia no se podía atribuir al clasificador. En esta comparación, los dos clasificadores reciben los mismos atributos.
+
+### Diseño, fijado antes de correr
+El diseño se registró en el *commit* 1ad0278, antes de cualquier cálculo. El *script* y el *log* de la prueba corta, con un *fold* y una muestra de filas, se registraron en el *commit* 7fa49b0, antes de la corrida completa. Se compararon tres modelos:
+1) Referencia: la de las semanas 11 y 12, es decir, D2 con A+B+C y regresión logística (C 1.0, pesos balanceados; A y B con 20 000 términos, frecuencia mínima 3 y TF-IDF sublineal).
+2) LinearSVC con C 1.0, pesos balanceados y pérdida bisagra al cuadrado, como el de la Tesis I, pero con hasta 10 000 iteraciones en lugar de 1 000.
+3) LinearSVC con pesos balanceados y C elegido dentro de cada *fold*, con 3 *folds* internos por paciente y una grilla de 0.01 a 3.0.
+
+En cada *fold*, los tres modelos reciben la misma matriz de atributos. Entre el primero y el segundo solo cambia la función de pérdida. La C multiplica a la pérdida, y como las dos pérdidas son distintas, el mismo valor de C no equivale a la misma regularización. Por ello, la C del tercero se buscó. En cada *fold* se eligió la C con mayor PR-AUC media en los 3 *folds* internos y, si dos empataban, la menor. En los *folds* internos, el vocabulario, el IDF y el bloque C son los del *fold* externo, que se ajustan sin etiquetas, como en E2 de la semana 11.
+
+La C 1.0 de la logística no se buscó aquí. En las semanas 7 y 8, la búsqueda halló una configuración con C 1.87 y otros cambios. Esa configuración mejoró la PR-AUC media en 0.0014 en validación cruzada y no cambió el *test* (0.8670 frente a 0.8671). El LinearSVC no entrega probabilidades, y por eso su PR-AUC y su ROC-AUC se calculan con su función de decisión.
+
+La evaluación y la regla son las de la semana 11. Se usan los 5 *folds* del proyecto por paciente, con la semilla 42, solo en *train*, y la PR-AUC se mide en las epicrisis de validación sin etiqueta dudosa. Un LinearSVC supera a la referencia si mejora en al menos 4 de 5 *folds* y si la mejora media es mayor que una desviación estándar de las diferencias. El *test* no se mide, porque es la partición de la HE1. El análisis tampoco lee la revisión ciega.
+
+### Resultados
+La referencia reprodujo, *fold* por *fold*, la PR-AUC de la semana 8, con una diferencia máxima de 0. Como se aprecia en la Tabla 21, ninguno de los dos LinearSVC superó a la referencia. Con C 1.0, el LinearSVC quedó por debajo en los 5 *folds*, con una diferencia media de PR-AUC de -0.0250. La búsqueda interna eligió C 0.1 en los 5 *folds*, un valor dentro de la grilla, y su PR-AUC interna superó a la de C 0.3 por 0.0047 a 0.0060. Con esa C, la diferencia media fue de -0.0003, también por debajo en los 5 *folds*, y no cumple la regla.
+
+Tabla 21. Regresión logística frente a LinearSVC con los mismos atributos (5 *folds*, sin etiqueta dudosa)
+
+| Modelo | PR-AUC media (desviación) | ROC-AUC media | Diferencia media de PR-AUC | Desviación de las diferencias | *Folds* por debajo | Cumple la regla |
+|---|---|---|---|---|---|---|
+| Referencia: logística A+B+C | 0.8534 (0.0041) | 0.8582 | | | | |
+| LinearSVC, C 1.0 | 0.8284 (0.0047) | 0.8317 | -0.0250 | 0.0023 | 5 de 5 | no |
+| LinearSVC, C elegido (0.1) | 0.8531 (0.0040) | 0.8581 | -0.0003 | 0.0003 | 5 de 5 | no |
+
+Fuente: elaboración propia a partir de [`reportes/linearsvc_resultados.json`](reportes/linearsvc_resultados.json) y [`reportes/linearsvc_folds.csv`](reportes/linearsvc_folds.csv). La PR-AUC interna de cada C está en [`reportes/linearsvc_busqueda_c.csv`](reportes/linearsvc_busqueda_c.csv).
+
+Figura 14. PR-AUC por *fold* de la regresión logística y de los dos LinearSVC
+
+![PR-AUC por fold de la logística y del LinearSVC](reportes/figuras/fig_linearsvc_folds.png)
+
+Fuente: elaboración propia a partir de [`reportes/linearsvc_folds.csv`](reportes/linearsvc_folds.csv).
+
+En la Figura 14 se observa que las líneas de la logística y del LinearSVC con C elegido casi se superponen. El LinearSVC con C 1.0 queda entre 0.023 y 0.028 por debajo en todos los *folds*.
+
+Con la C elegida, los dos modelos ordenan las epicrisis casi igual. La correlación de Spearman entre sus puntajes de validación fue de 0.9991 en promedio, frente a 0.9303 con C 1.0. En la ROC-AUC, la diferencia media fue de -0.00005, y el LinearSVC quedó arriba en 2 de 5 *folds*. Con el corte natural de cada modelo, 0.5 en la logística y 0 en el LinearSVC, la sensibilidad fue de 0.7592 frente a 0.7567, y la especificidad, de 0.7930 frente a 0.7954.
+
+Los LinearSVC no dieron avisos de convergencia, con un máximo de 2 156 de las 10 000 iteraciones permitidas. En los *folds* 2 y 5, el LinearSVC con C 1.0 usó 1 494 y 1 394 iteraciones, más que el tope de 1 000 del LinearSVC de la Tesis I.
+
+### Por qué se mantiene la regresión logística
+Con los mismos atributos, ningún LinearSVC superó a la logística, ni con la C de la Tesis I ni con la C elegida en los *folds* internos. Casi toda la distancia del LinearSVC con C 1.0 se debió a la C, porque al elegirla bajó de -0.0250 a -0.0003. Es decir, con los atributos actuales y cada una con su C, las dos pérdidas ordenan las epicrisis casi igual. La distancia que queda es pequeña, pero se repite en los 5 *folds*.
+
+De ahí se deriva una hipótesis sobre la semana 3. Si la C 1.0 también fuera alta para el LinearSVC con los atributos de la Tesis I, una parte de aquella diferencia se debería a la C y no solo a los atributos. Esa premisa no se probó. Aquellos atributos son otros, con hasta 80 000 columnas, n-gramas de caracteres y sin bloque C. Además, la logística de la semana 3 tampoco tenía la C buscada.
+
+El plan de tesis (3.1.2) usa el puntaje de 0 a 1 de la regresión logística con el corte de 0.5, que se fijó antes del sorteo de la revisión ciega. El LinearSVC no entrega ese puntaje, y necesitaría un paso de calibración que aquí no se probó. El puntaje de la logística tampoco es una probabilidad calibrada, como anota la limitación 8 del plan.
+
+### Decisión y siguiente paso
+Ningún LinearSVC cumple la regla, y no cambia ninguna configuración. Según la Enmienda 7, sección 2.5 (*commit* 93b96eb), ninguna mejora reemplaza un análisis registrado. Este análisis no usa la partición de prueba ni la revisión ciega.
+
+La comparación tiene limitaciones en las dos direcciones. La C del LinearSVC se buscó en estos *folds* internos y la de la logística no, lo que favorece al LinearSVC. En cambio, los atributos y la variante D2 se eligieron en las semanas 5 a 8 con la regresión logística y en estos mismos *folds*, lo que favorece a la logística.
+
+La grilla de C no tiene una razón escrita en el diseño y avanza en pasos de unas tres veces. La C elegida quedó dentro de ella, pero no se probó una C más fina alrededor de 0.1. Se compararon dos LinearSVC con la misma regla, lo que eleva la probabilidad de que uno la cumpla por azar. Como ninguno la cumplió, la decisión no cambia. Las cifras son de validación cruzada en *train* y no se comparan con las del *test* de la semana 3.
+
+Se recomienda probar, con los atributos de la Tesis I, la regresión logística y un LinearSVC con C buscada. Así se separaría el efecto de los atributos del de la C en la diferencia de la semana 3.
+
+### Cómo reproducir la comparación
+- Requisitos: los de la semana 11 y la caché de conteos de los 5 *folds* de confirmación en `data/interim/cache_hp/`, que arma `python src/experimentos_hp.py --solo-conteos`.
+- Comando único: `python src/experimentos_linearsvc.py`. Con `--prueba` corre un *fold* con una muestra de filas y escribe en `data/interim/prueba_linearsvc/`. El *script* no carga el texto de las epicrisis, porque los atributos salen de la caché.
+- Los resultados publicados se obtuvieron con el *script* del *commit* 7fa49b0.
+
+La corrida empezó el 04-12-2026 a las 21:51 y terminó el 05-12-2026 a las 19:00. En ese lapso, el equipo estuvo suspendido 20 horas, de las 22:41 a las 18:41, según el registro de energía de Windows, y la corrida quedó en pausa. Hubo además una suspensión de 13 segundos a las 22:38. Sin esas pausas, la corrida tomó unos 69 minutos. La pausa larga quedó dentro del *fold* 4 del LinearSVC con C elegido, que figura con 72 748 segundos en `reportes/linearsvc_folds.csv`. En `reportes/linearsvc_busqueda_c.csv`, la C 1.0 del tercer *fold* interno de ese *fold* figura con 72 148 segundos. También quedan inflados los totales de tiempo de `reportes/linearsvc_resultados.json`.
+
+---
+
 ## 📌 Roadmap
 Las tareas, con responsable y plazo, están en los [issues](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/issues) y [milestones](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/milestones).
 - [x] Semana 1 → Diagnóstico, estructura del repositorio y plan del Sprint 1.
@@ -1307,7 +1374,8 @@ Las tareas, con responsable y plazo, están en los [issues](https://github.com/c
 - [x] Semana 8 → Sprint 3, búsqueda con *pruning* (MedianPruner por *fold*, 30 ensayos por método) en la rama `sprint3-hiperparametros-pruning`. La regla adopta la candidata (C 1.87 · A 60 000/3 · B 40 000/5 · sin pesos · sublinear_tf sí) y en *test* obtiene una PR-AUC de 0.8670 frente a 0.8671 de la actual. Se decidió evaluar la HE1 con la actual, que es la del lote de la revisión ciega y la de la matriz v4, y con la candidata como análisis de sensibilidad. Se evaluaron 102 de 150 *folds*, con registro en `logs/hpo_runs.csv`, *top-k*, importancia (PED-ANOVA), curva de aprendizaje y modelos con SHA-256 fuera de git.
 - [x] Semana 11 → Sprint 4, otro algoritmo (NB-LR) y otra arquitectura (fusión tardía con *HistGradientBoosting*) en la rama `sprint4-semana11-mejora-modelo`, con los 5 folds y sin test: ninguno cumple la regla, ni frente a la configuración actual (diferencia media de PR-AUC -0.0490 y -0.0009) ni frente a la ganadora de la semana 8 (-0.0504 y -0.0023), y no cambia ninguna configuración.
 - [x] Semana 12 → Sprint 5 (último *sprint*), análisis por subgrupos en la rama `sprint5-semana12-subgrupos`, con los 5 *folds* y sin *test*. La ROC-AUC es menor en la época CIE-9 (0.8400 frente a 0.9003) y en la familia Medicación (0.8173 frente a 0.8761 o más). La mejora E3 no cumple la regla (-0.0013) y no cambia ninguna configuración.
-- [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto, recalibración a la prevalencia de 27.6 % y explicación de logística frente a LinearSVC.
+- [x] Logística frente a LinearSVC → en la rama `sprint5-logistica-vs-linearsvc`, con los mismos atributos, los 5 *folds* y sin *test*. Ningún LinearSVC cumple la regla. Con C 1.0, la diferencia media de PR-AUC es de -0.0250, y con la C elegida en *folds* internos (0.1), de -0.0003. Se mantiene la regresión logística.
+- [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto y recalibración a la prevalencia de 27.6 %.
 
 ---
 
