@@ -617,3 +617,66 @@ he1_enmienda_8:             # Enmienda 8, registrada el 26-11-2026, antes de eje
   congelamiento:                                 # E8 2.6
     protocolo: [fda6828, enmiendas_1_a_8, plan_del_17-11-2026]
     precisa: analisis_enmienda_7.congelamiento.protocolo     # que se conserva sin cambios como registro
+
+analisis_enmienda_9:        # Enmienda 9, registrada el 07-12-2026, después de las dos lecturas y antes de abrir los resultados de
+                            # la revisión ciega. Texto completo: docs/enmienda_9_prerregistro.md. Precisa la clave
+                            # rerevision_intraevaluador.espera de analisis_enmienda_5 y añade a la re-revisión el análisis
+                            # de sensibilidad; precisa también la clave antes_de_abrir de congelamiento de
+                            # interfaz_enmienda_6 y la clave protocolo de congelamiento de he1_enmienda_8. Las tres
+                            # secciones se conservan sin cambios como registro.
+  origen: conteo_de_relecturas_guardadas_del_06-12-2026_a_las_13:54
+  tipo: desviacion_en_la_ejecucion_tratada_como_informacion_que_falta    # E9 2.1; E7 2.3 num. 4 y 2.5
+  espera_de_la_rerevision:                       # E9 2.2; precisa analisis_enmienda_5.rerevision_intraevaluador.espera
+    cuenta: dias_de_calendario_en_hora_de_lima
+    cumple_desde: fecha_del_final_de_la_primera_lectura_del_bloque_mas_14_dias
+    se_mide_hasta: la_hora_de_guardado_de_la_relectura   # cada relectura empezó antes de guardarse (E9 2.1 y 2.4)
+    fecha_desde_la_que_cumple:
+      primer_bloque: 05-12-2026                  # fin de las 241 el 21-11-2026 a las 17:02:02
+      segundo_bloque: 06-12-2026                 # fin de las 615 el 22-11-2026 a las 13:10:29
+    vale_tambien_para: [enmienda_2_seccion_2.2_primer_parrafo_y_numeral_2, enmienda_3_seccion_2.4,
+                        plan_17-11-2026_seccion_4.6_y_anexo_8]
+    cuenta_usada_hasta_la_version_1_11_del_programa: 14x24_horas_desde_el_fin_del_bloque
+    hora_indicada_antes_de_releer:              # con la cuenta anterior; consta en el registro de lo trabajado
+      primer_bloque: 05-12-2026_17:02
+      segundo_bloque: 06-12-2026_13:10
+    eleccion: la_menos_estricta_conociendo_las_horas_de_las_siete_relecturas
+    decidida: el_06-12-2026_despues_de_guardar_las_60_relecturas_y_sin_abrir_los_resultados
+    analisis_principal: el_de_la_enmienda_5_con_las_60_relecturas   # con 14x24 horas quedarían 53, sin forma de completarlas
+                                                                    # con las epicrisis que sorteó la E5
+    otras_opciones: [53_como_principal_y_60_como_sensibilidad, siete_epicrisis_de_reemplazo]   # las dos cambiarían lo
+                                                                    # que fija la E5 2.1, que no prevé sustituir epicrisis sorteadas
+    espera_mas_corta_que_admite_esta_cuenta:
+      primer_bloque: 13_dias_6_horas_57_minutos_58_segundos
+      segundo_bloque: 13_dias_10_horas_49_minutos_31_segundos
+    esperas_mas_cortas_que_hubo:
+      primer_bloque: 14_dias_4_horas_21_minutos_36_segundos
+      segundo_bloque: 13_dias_22_horas_18_minutos_47_segundos
+  relecturas_del_dia_14_antes_de_14x24_horas:    # E9 2.1 y 2.3
+    casos: [HE4R-31, HE4R-32, HE4R-33, HE4R-34, HE4R-35, HE4R-36, HE4R-37]
+    estrato: segundo                             # sorteadas entre HE4-242 y HE4-615 (E5 2.1 num. 2)
+    guardadas: 06-12-2026_entre_las_11:29:16_y_las_11:45:49
+    razon_declarada_al_registrar: la_lectura_se_guio_por_la_fecha_y_no_por_la_hora
+    les_faltaban: entre_1_hora_24_minutos_40_segundos_y_1_hora_41_minutos_13_segundos   # 0.42 % a 0.50 % de 336 horas
+    se_usan: true
+    se_informan: [cuantas, identificadores, minimo_y_maximo_de_las_horas_que_faltaban]   # desde la versión 1.12
+  sensibilidad_sin_esas_relecturas:             # E9 2.3, desde la versión 1.13; no reemplaza al análisis principal (60)
+    medidas: [kappa_de_dos_categorias_con_ic95, kappa_de_tres_categorias, porcentaje_de_acuerdo, matriz_de_tres_categorias]
+                                                # las de E5 2.1; el programa da además el IC del kappa de tres categorías
+                                                # y el acuerdo y la matriz en dos categorías
+    donde: [conjunto, segundo_estrato]          # conjunto 53 de 60; segundo estrato 39 de 46
+    comparacion_con_el_principal: descriptiva_sin_prueba_de_hipotesis   # no interviene en la HE2
+    diferencia: se_comenta_en_las_limitaciones_del_informe_final        # por analogía con E3 2.3
+    semiamplitud_esperada_del_kappa:            # supuestos de E5 2.1: kappa 0.70, prevalencia 0.28 a 0.29, EE de Cohen (1960)
+      segundo_estrato: [0.23, 0.25]             # con 46 y con 39
+      conjunto: [0.20, 0.22]                    # con 60 y con 53
+  archivo_ausente:                              # E9 1 num. 9 y 2.5; precisa interfaz_enmienda_6.congelamiento.antes_de_abrir
+    archivo: he4_rerevision/eventos_adicionales_rerevision.csv   # la aplicación lo crea con su primera fila
+    en_el_registro_de_huellas: ausente_en_lugar_de_su_huella      # E5 2.8
+  programa_del_analisis:
+    informa_las_relecturas_del_dia_14: desde_la_version_1_12
+    sensibilidad: desde_la_version_1_13
+    se_detiene_sin_esta_enmienda_registrada: desde_la_version_1_14   # salvo en el ensayo y en las pruebas con datos inventados
+    huella: se_registra_antes_de_abrir_despues_de_escribir_en_el_programa_el_commit_de_esta_enmienda   # E5 2.8; E7 2.3 num. 4
+  congelamiento:
+    protocolo: [fda6828, enmiendas_1_a_9, plan_del_17-11-2026]
+    precisa: he1_enmienda_8.congelamiento.protocolo     # que se conserva sin cambios como registro
