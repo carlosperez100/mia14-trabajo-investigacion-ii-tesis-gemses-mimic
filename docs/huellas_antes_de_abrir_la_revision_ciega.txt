@@ -1,0 +1,23 @@
+# Huellas SHA-256 registradas antes de abrir los resultados de la revisión ciega (Enmienda 5, sección 2.8; Enmienda 6,
+# sección 2.5, y sección 2.9, numeral 5 sobre la Enmienda 5; Enmienda 7, sección 2.3, numeral 4; Enmienda 9,
+# secciones 2.3 y 2.5).
+# Las calculó el programa que verifica el registro, versión 1.4, el 7 de diciembre de 2026 a las 15:09, hora de Lima.
+# El programa del análisis es la versión 1.15, que lleva escrito el commit de la Enmienda 9 (7d55057).
+# El archivo de eventos adicionales de la re-revisión no existe y se registra como ausente (Enmienda 9, sección 2.5).
+# Cada archivo se nombra por su carpeta y su nombre, como en los dos programas. El resultado de la verificación lleva
+# el nombre fijo verificacion/resultado_verificacion.json que le da el verificador; su huella la exige el programa del
+# análisis.
+# Los archivos de respuestas no se publican, porque contienen texto de las epicrisis (Enmienda 4, sección 2.4;
+# Enmienda 6, sección 2.4).
+c1481f54f5939ed3f9e48bd8230dc83c03e91f765495c22699552d82a111948f  he4_revision/anotaciones.csv
+6581dccee8e8e6141754e1533851fdb049187720e452b6c99a5179a71e6fe851  he4_revision/eventos_adicionales.csv
+2fed467e16e33992f8ca449d66950043ec5ef6fc6e8ea5f99a2811ca078c2b9e  he4_revision/candidatos_descartados.csv
+7269848dc2c854a7831d1e8bd56b785a4a7e99564e948ef2aad8d57a304626ca  he4_rerevision/anotaciones_rerevision.csv
+1ec1e14f8c14d7aab8df28b71357918ede862826f5a3b991f137f8ced1c4a9d3  he4_rerevision/candidatos_descartados_rerevision.csv
+93a71249e96301eedcfd04212e084b73f04949c8319e25d58e383dd52128ce5e  programas_apertura/verificar_registro.py
+937af3abfeb945d48cf4b5c7c763d0987f2745c5f48f175c0b4358423def5b43  programas_apertura/analisis_revision_ciega.py
+AUSENTE  he4_rerevision/eventos_adicionales_rerevision.csv
+8becf04b367fcfac5d495d1dcbbaf156c78c2e6d51a109ab52d1b628a0b97198  verificacion/resultado_verificacion.json
+# Resultado de la HE1 que lee el análisis: reportes/he1.json, publicado en el commit e25b264, con SHA-256
+# 4deb3a992aa8b40160acdb14a173e1ce73cbfdc92fe36faabc78e9e3e5cb50e5. En la copia de trabajo de Windows, con fin de
+# línea CRLF, su SHA-256 es a1e404dc1172ea020f896767baa66cbd449cdd0d981bf52b52b07929f6e92d62.
