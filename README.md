@@ -50,7 +50,11 @@ notebooks/
  ├── 04_sprint3_semana7_hiperparametros.ipynb   # búsqueda de hiperparámetros, aleatoria y bayesiana (semana 7)
  ├── 05_sprint3_semana7_importancia_variables.ipynb   # importancia de variables del modelo vigente (semana 7)
  ├── 06_sprint3_semana7_completo.ipynb   # semana 7 completa en un solo cuaderno ejecutado: hiperparámetros, importancia, equivalencia validada y variante D3
- └── 07_sprint3_semana8_hiperparametros_pruning.ipynb   # búsqueda con pruning, registro de ensayos, artefactos y curva de aprendizaje (semana 8)
+ ├── 07_sprint3_semana8_hiperparametros_pruning.ipynb   # búsqueda con pruning, registro de ensayos, artefactos y curva de aprendizaje (semana 8)
+ ├── 08_sprint4_semana11_mejora_modelo.ipynb   # otro algoritmo (NB-LR) y otra arquitectura (fusión tardía) frente a la referencia (semana 11)
+ ├── 09_sprint5_semana12_subgrupos.ipynb   # análisis por subgrupos y mejora E3 (semana 12)
+ ├── 10_sprint5_semana13_slices.ipynb   # slices problemáticos, causa probable y mitigación E4 (semana 13)
+ └── 11_sprint5_semana13_ablacion.ipynb   # experimento obligatorio del último sprint: ablación por grupos de atributos (semana 13)
 src/
  ├── run_pipeline.py          # orquestador: ingesta → preprocesado → eda → baseline → features
  ├── ingesta.py               # script de ingesta (idempotente, con hash)
@@ -71,13 +75,19 @@ src/
  ├── negativas_liberadas.py   # hospitalizaciones que libera la equivalencia validada como posibles negativas (variante D3, semana 7)
  ├── experimentos_d3.py       # D2 frente a D3 en los 5 folds y en test, con la evaluación común y la ampliada (semana 7)
  ├── perfil_liberadas.py      # perfil de las liberadas frente a las negativas y las positivas CIE-10 del corpus, sin modelo (semana 7)
+ ├── experimentos_semana11.py # NB-LR y fusión tardía frente a la referencia (semana 11)
+ ├── analisis_subgrupos_semana12.py  # análisis por subgrupos y mejora E3 (semana 12)
+ ├── he1_contraste.py         # contraste de la HE1 en test: texto frente a variables de contexto
+ ├── slices_semana13.py       # slices problemáticos, causas y mitigación E4 (semana 13)
+ ├── ablacion_semana13.py     # ablación por grupos de atributos (semana 13)
  └── utils.py                 # configuración, logging y hash
 config/config.yaml            # semilla, split e hiperparámetros
+config/semana11_mejora.yaml, semana12_subgrupos.yaml, semana13_slices.yaml, semana13_adicional.yaml y semana13_ablacion.yaml   # diseños de los experimentos de las semanas 11 a 13
 logs/                         # logs por etapa, metrics_baseline.txt, metrics_eda.txt, metrics_fe.txt, metrics_datos.txt, metrics_hp.txt, metrics_importancia.txt, metrics_d3.txt, metrics_hp_pruning.txt y hpo_runs.csv (registro de los ensayos de las semanas 7 y 8)
 reportes/                     # resultados en JSON y CSV, y figuras
 models/                       # modelos .joblib de la semana 8, fuera de git (SHA-256 en reportes/hp_pruning_resultados.json)
 slides/                       # presentación de resultados del sprint
-entregables/                  # entregables por semana (diseño del pipeline de la semana 2, matrices de consistencia de las semanas 3, 7 y 12, esta última con la generalización fuera de la muestra, roadmap y guion de la demo)
+entregables/                  # entregables por semana (diseño del pipeline de la semana 2, matrices de consistencia de las semanas 3, 7 y 12, esta última con la generalización fuera de la muestra, roadmap, guion de la demo y experimentos del último sprint en la semana 13)
 docs/                         # GitHub Pages
 README.md
 requirements.txt
@@ -1474,11 +1484,11 @@ Tabla 23. Mitigación E4: modelo propio del *slice*, decidido con la regla de la
 |---|---|---|---|---|---|
 | E4 en OMED | -0.0026 | 0 de 5 | No cumple | 0.7808 y 0.7686 | 0.8508 |
 | E4 en CIE-9 | No se corrió, porque la época sale de la codificación de diagnósticos y no puede ser predictor | | | | |
-| E4 en CSURG | -0.0008 | 1 de 5 | No cumple | 0.7957 y 0.7696 | 0.8527 |
+| E4 en CSURG | -0.0007 | 1 de 5 | No cumple | 0.7957 y 0.7696 | 0.8527 |
 | E4 en las familias | No se corrió, porque la familia se conoce solo en las positivas y no sirve para elegir el modelo de una epicrisis nueva | | | | |
 
 Fuente: elaboración propia a partir de `reportes/semana13_resultados.json` y `reportes/semana13_folds.csv`. La PR-AUC global de la
-referencia es 0.8534 (`reportes/semana12_resultados.json`).
+referencia es 0.8534 (`reportes/semana12_resultados.json`). La media de E4 se calcula con las diferencias por *fold* sin redondear de `reportes/semana13_folds.csv`.
 
 De C4 se deriva una lectura de E4. En OMED y CSURG, el modelo propio supera al de igual tamaño, de modo que esos servicios tienen señal
 propia. Aun así, queda bajo la referencia, que aprende de todos los servicios. Con estos datos, tener más epicrisis parece pesar más que
@@ -1620,7 +1630,8 @@ Tabla 25. Ablación por grupos de atributos: diferencia con la referencia (5 *fo
 | C sin atención | 0.8525 | -0.0009 (-0.0014 a -0.0005) | -0.0006 (-0.0010 a -0.0003) | 5 de 5 | Aporta |
 
 Fuente: elaboración propia a partir de [`reportes/semana13_ablacion.csv`](reportes/semana13_ablacion.csv) y
-[`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv). La diferencia es la variante menos la referencia. “Aporta”
+[`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv). La diferencia es la variante menos la referencia. Las
+diferencias se calculan con los valores sin redondear, de modo que pueden no coincidir con la resta de las PR-AUC de la tabla. ‘Aporta’
 quiere decir que, al retirar el componente, la PR-AUC baja en al menos 4 de los 5 *folds*. Además, la caída media debe superar una
 desviación estándar de las diferencias por *fold* (regla de las semanas 7, 8 y 12).
 
@@ -1629,7 +1640,7 @@ Figura 15. Diferencia de PR-AUC de cada variante con la referencia, con su IC 95
 ![Ablación por grupos de atributos](reportes/figuras/fig_semana13_ablacion.png)
 
 Fuente: elaboración propia a partir de [`reportes/semana13_ablacion.csv`](reportes/semana13_ablacion.csv) y
-[`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv).
+[`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv). En la figura, ‘Sin C (dominio)’ es la variante ‘Sin C’ de la Tabla 25. El README llama de dominio al bloque C desde la semana 5, y esta sección lo llama de contexto. A esta escala, las diferencias de los grupos de C casi no se ven. Sus cifras están en la Tabla 25.
 
 Como se aprecia en la Tabla 25 y en la Figura 15, retirar todo el texto es lo que más resta (-0.0925 de
 PR-AUC). Entre los bloques, aportan según la regla las palabras sueltas (-0.0211), el contexto
@@ -1641,8 +1652,10 @@ pequeñas. Paciente, servicio y largo de la nota no se distinguen de la referenc
 Ninguna variante supera a la referencia, y la configuración no cambia. Aunque alguna la superara, se guardaría aparte, sin reemplazar lo
 registrado (Enmienda 7, sección 2.5).
 
-El documento de la semana añade la lectura de los resultados y las conclusiones actualizadas. También resume el análisis de errores y
-*slicing*, y da las ideas de mejora, el dato para el plan de despliegue y los límites.
+El documento de la semana añade la lectura de los resultados y las conclusiones actualizadas. También presenta como segundo experimento,
+opcional, la comparación con LinearSVC de la rama `sprint5-logistica-vs-linearsvc`. Resume el análisis de errores y *slicing*, con los
+falsos positivos y negativos por *slice* y los servicios chicos que el criterio no marca. Además, da las ideas de mejora, el dato para
+el plan de despliegue y los límites.
 
 - Comando único: `python src/ablacion_semana13.py` (unos 41 minutos en CPU). Con `--prueba` corre un *fold*, dos variantes y
   6 000 filas de entrenamiento, y escribe en `data/interim/prueba_ablacion13/`.
@@ -1665,7 +1678,7 @@ Las tareas, con responsable y plazo, están en los [issues](https://github.com/c
 - [x] Semana 12 → Sprint 5 (último *sprint*), análisis por subgrupos en la rama `sprint5-semana12-subgrupos`, con los 5 *folds* y sin *test*. La ROC-AUC es menor en la época CIE-9 (0.8400 frente a 0.9003) y en la familia Medicación (0.8173 frente a 0.8761 o más). La mejora E3 no cumple la regla (-0.0013) y no cambia ninguna configuración.
 - [x] Semana 13 → avance del *sprint* en la rama `sprint5-semana13-slices`, con los 5 *folds* y sin *test*. Son problemáticos 9 de 42 *slices*, y se eligen OMED, Medicación, CIE-9, CSURG y Sistema/Organización. Ningún E4 cumple la regla, tampoco el añadido para el paso por UCI, y no cambia ninguna configuración.
 - [x] Semana 13 → experimento obligatorio del catálogo, ablación por grupos de atributos, en la rama `sprint5-semana13-ablacion`, con los 5 *folds* y sin *test*. Aportan según la regla las palabras (-0.0211 de PR-AUC al retirarlas), el contexto (-0.0067) y los bigramas (-0.0030), y no cambia ninguna configuración.
-- [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto, recalibración a la prevalencia de 27.6 % y explicación de logística frente a LinearSVC.
+- [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto, recalibración a la prevalencia de 27.6 % y explicación de logística frente a LinearSVC. Avance: la HE1 comparó en el *test* A+B+C con el modelo de contexto por servicio, grupo de edad y decil de largo (rama `he1-contraste`, 26-11-2026). Las semanas 12 y 13 midieron la referencia en esos subgrupos con validación cruzada. La rama `sprint5-logistica-vs-linearsvc` comparó la logística con LinearSVC con los mismos atributos. Falta la recalibración.
 
 ---
 
