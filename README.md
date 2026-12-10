@@ -1594,6 +1594,61 @@ Requisitos: el `.env`, `data/processed/dataset.parquet`, las cachés de dominio 
 
 ---
 
+## 🧭 Semana 13 · Experimento obligatorio del último *sprint*: ablación por grupos de atributos
+
+Rama `sprint5-semana13-ablacion` · documento [`entregables/semana13/Experimentos_sprint_final_CarlosPerez.md`](entregables/semana13/Experimentos_sprint_final_CarlosPerez.md) · cuaderno
+[`notebooks/11_sprint5_semana13_ablacion.ipynb`](notebooks/11_sprint5_semana13_ablacion.ipynb)
+
+El “Catálogo de experimentos del último Sprint” pide un experimento obligatorio, comparado con la mejor configuración estable, y
+documentarlo en un archivo Markdown del repositorio. Se eligió la ablación por grupos de variables, que el catálogo recomienda para datos
+tabulares. Cada variante retira un componente de la configuración actual (D2 con A+B+C) y se reentrena en los mismos 5 *folds*, sin
+*test*. El diseño se guardó antes de calcular (*commit* f1ec803) en `config/semana13_ablacion.yaml`.
+
+Tabla 25. Ablación por grupos de atributos: diferencia con la referencia (5 *folds*, 48 998 epicrisis sin etiqueta dudosa)
+
+| Variante | PR-AUC | Diferencia de PR-AUC (IC 95 %) | Diferencia de ROC-AUC (IC 95 %) | *Folds* en que baja la PR-AUC | Lectura con la regla |
+|---|---|---|---|---|---|
+| Referencia (A+B+C) | 0.8534 | | | | |
+| Sin A | 0.8323 | -0.0211 (-0.0226 a -0.0199) | -0.0192 (-0.0204 a -0.0181) | 5 de 5 | Aporta |
+| Sin B | 0.8505 | -0.0030 (-0.0039 a -0.0021) | -0.0023 (-0.0031 a -0.0015) | 5 de 5 | Aporta |
+| Sin C | 0.8467 | -0.0067 (-0.0080 a -0.0056) | -0.0054 (-0.0064 a -0.0043) | 5 de 5 | Aporta |
+| Sin texto (solo C) | 0.7609 | -0.0925 (-0.0960 a -0.0887) | -0.0881 (-0.0913 a -0.0848) | 5 de 5 | Aporta |
+| C sin largo de la nota | 0.8535 | +0.0001 (-0.0001 a +0.0002) | 0.0000 (-0.0001 a +0.0001) | 1 de 5 | Sin diferencia según la regla |
+| C sin paciente | 0.8533 | -0.0002 (-0.0005 a +0.0001) | -0.0002 (-0.0004 a +0.0001) | 4 de 5 | Sin diferencia según la regla |
+| C sin servicio | 0.8533 | -0.0001 (-0.0005 a +0.0002) | -0.0001 (-0.0004 a +0.0002) | 3 de 5 | Sin diferencia según la regla |
+| C sin hospitalización | 0.8520 | -0.0014 (-0.0019 a -0.0009) | -0.0012 (-0.0016 a -0.0007) | 5 de 5 | Aporta |
+| C sin atención | 0.8525 | -0.0009 (-0.0014 a -0.0005) | -0.0006 (-0.0010 a -0.0003) | 5 de 5 | Aporta |
+
+Fuente: elaboración propia a partir de [`reportes/semana13_ablacion.csv`](reportes/semana13_ablacion.csv) y
+[`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv). La diferencia es la variante menos la referencia. “Aporta”
+quiere decir que, al retirar el componente, la PR-AUC baja en al menos 4 de los 5 *folds*, y la caída media supera una desviación
+estándar de las diferencias por *fold* (regla de las semanas 7, 8 y 12).
+
+Figura 15. Diferencia de PR-AUC de cada variante con la referencia, con su IC 95 % y el valor de cada *fold*
+
+![Ablación por grupos de atributos](reportes/figuras/fig_semana13_ablacion.png)
+
+Fuente: elaboración propia a partir de [`reportes/semana13_ablacion.csv`](reportes/semana13_ablacion.csv) y
+[`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv).
+
+Como se aprecia en la Tabla 25 y en la Figura 15, retirar todo el texto es lo que más resta (-0.0925 de
+PR-AUC). Entre los bloques, aportan según la regla las palabras sueltas (-0.0211), el contexto
+(-0.0067) y los bigramas (-0.0030).
+
+En la Tabla 25 se observa también que, dentro del contexto, aportan según la regla los grupos hospitalización y atención, con caídas
+pequeñas. Paciente, servicio y largo de la nota no se distinguen de la referencia uno por uno.
+
+Ninguna variante supera a la referencia, y la configuración no cambia. Aunque alguna la superara, se guardaría aparte, sin reemplazar lo
+registrado (Enmienda 7, sección 2.5).
+
+El documento de la semana añade la lectura de los resultados y las conclusiones actualizadas. También resume el análisis de errores y
+*slicing*, y da las ideas de mejora, el dato para el plan de despliegue y los límites.
+
+- Comando único: `python src/ablacion_semana13.py` (unos 41 minutos en CPU). Con `--prueba` corre un *fold*, dos variantes y
+  6 000 filas de entrenamiento, y escribe en `data/interim/prueba_ablacion13/`.
+
+---
+
 ## 📌 Roadmap
 Las tareas, con responsable y plazo, están en los [issues](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/issues) y [milestones](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/milestones).
 - [x] Semana 1 → Diagnóstico, estructura del repositorio y plan del Sprint 1.
@@ -1609,6 +1664,7 @@ Las tareas, con responsable y plazo, están en los [issues](https://github.com/c
 - [x] Semana 11 → Sprint 4, otro algoritmo (NB-LR) y otra arquitectura (fusión tardía con *HistGradientBoosting*) en la rama `sprint4-semana11-mejora-modelo`, con los 5 folds y sin test: ninguno cumple la regla, ni frente a la configuración actual (diferencia media de PR-AUC -0.0490 y -0.0009) ni frente a la ganadora de la semana 8 (-0.0504 y -0.0023), y no cambia ninguna configuración.
 - [x] Semana 12 → Sprint 5 (último *sprint*), análisis por subgrupos en la rama `sprint5-semana12-subgrupos`, con los 5 *folds* y sin *test*. La ROC-AUC es menor en la época CIE-9 (0.8400 frente a 0.9003) y en la familia Medicación (0.8173 frente a 0.8761 o más). La mejora E3 no cumple la regla (-0.0013) y no cambia ninguna configuración.
 - [x] Semana 13 → avance del *sprint* en la rama `sprint5-semana13-slices`, con los 5 *folds* y sin *test*. Son problemáticos 9 de 42 *slices*, y se eligen OMED, Medicación, CIE-9, CSURG y Sistema/Organización. Ningún E4 cumple la regla, tampoco el añadido para el paso por UCI, y no cambia ninguna configuración.
+- [x] Semana 13 → experimento obligatorio del catálogo, ablación por grupos de atributos, en la rama `sprint5-semana13-ablacion`, con los 5 *folds* y sin *test*. Aportan según la regla las palabras (-0.0211 de PR-AUC al retirarlas), el contexto (-0.0067) y los bigramas (-0.0030), y no cambia ninguna configuración.
 - [ ] Sprint 3 → Evaluación por servicio, grupo de edad y decil de largo frente al modelo de contexto, recalibración a la prevalencia de 27.6 % y explicación de logística frente a LinearSVC.
 
 ---
