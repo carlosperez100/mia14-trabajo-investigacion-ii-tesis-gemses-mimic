@@ -1,0 +1,62 @@
+# Semana 13 · experimento obligatorio del último sprint: ablación por grupos de atributos (src/ablacion_semana13.py).
+# Se escribió el 09-12-2026, antes de calcular cualquier cifra de este experimento.
+#
+# Enunciado: asignación “Entregable semana 13” de Teachlr (límite 11-12-2026, 20:00): “Mejoras al último Sprint. Vea el documento
+# adjunto, proporciona ideas de posibles mejoras para este Sprint, además del análisis de errores y slicing (si el tipo de data y el
+# tema de tesis lo permite).” El adjunto, “Catálogo de experimentos del último Sprint”, pide como obligatorio “ejecutar un
+# experimento relevante para los objetivos o hipótesis de la tesis, comparado con la mejor configuración estable del sprint
+# anterior”, y sugiere la “Ablación por grupos de variables” (sección 14). Sus reglas (sección 15): retirar un componente, mantener
+# comparables las demás condiciones y reentrenar; mismos casos, métricas y protocolo entre variantes; sin usar el test.
+#
+# Relación con la tesis: el OE1 trata de la contribución del texto, y la HE1 ya se contrastó en test el 26-11-2026 (A+B+C frente a C,
+# Enmienda 8). Esta ablación no repite la HE1 ni la reemplaza: es validación cruzada en train, descriptiva. Como la semana 12, es un
+# análisis no prerregistrado que se informa aparte (Enmienda 7, sección 2.5). No cambia la configuración vigente, el modelo del lote
+# de la revisión ciega ni el de la HE1, no usa el test y no lee la revisión ciega.
+#
+# Antecedente: la semana 5 hizo una ablación que SUMABA bloques al baseline A (A, A+B, A+C, A+B+C), con los datos D0 y sin ajuste de
+# hiperparámetros. Aquí se RETIRA un componente de la configuración vigente (D2 con A+B+C) y se reentrena.
+
+semana13_ablacion:
+  referencia: la de la semana 12   # D2 con A+B+C, regresión logística liblinear, balanced, C 1.0, A y B con 20 000 términos y min_df 3
+  puntajes_referencia: data/interim/semana12_oof_referencia.npz
+  control_referencia: >
+    La variante A+B+C reentrenada con las matrices de data/interim/cache_hp/confirmacion_k5_f<i> debe reproducir los puntajes de la
+    semana 12 (diferencia máxima de PR-AUC y ROC-AUC por fold de 1e-9). Si no, la corrida se detiene.
+  control_dominio: >
+    El bloque C con todos sus grupos, armado de nuevo con src/features.py y ajustado en las filas de entrenamiento de cada fold, debe
+    coincidir con el de la caché (misma forma y diferencia máxima de 1e-9). Si no, la corrida se detiene.
+  particion: los 5 folds del proyecto   # StratifiedGroupKFold(5, shuffle=True, random_state=42) por paciente, solo en train
+  entrenan: filas de D2               # src/variantes_datos.py, filas_de_entrenamiento
+  evaluacion: comunes                 # epicrisis de validación sin etiqueta dudosa, las mismas para todas las variantes
+  test: no
+
+  variantes:                          # cada una retira un solo componente de la referencia y reentrena en los mismos 5 folds
+    sin_A: {bloques: [B, C], retira: "A, palabras sueltas"}
+    sin_B: {bloques: [A, C], retira: "B, bigramas de palabras"}
+    sin_C: {bloques: [A, B], retira: "C, variables de la hospitalización y largo de la nota"}
+    sin_texto: {bloques: [C], retira: "A y B juntos, todo el texto"}   # la comparación de la HE1, aquí en validación cruzada y descriptiva
+    sin_C_nota: {bloques: [A, B, C], sin_grupo: nota, retira: "del bloque C, el largo de la nota"}
+    sin_C_paciente: {bloques: [A, B, C], sin_grupo: paciente, retira: "del bloque C, el grupo paciente"}
+    sin_C_servicio: {bloques: [A, B, C], sin_grupo: servicio, retira: "del bloque C, el grupo servicio"}
+    sin_C_hospital: {bloques: [A, B, C], sin_grupo: hospital, retira: "del bloque C, el grupo hospitalización"}
+    sin_C_atencion: {bloques: [A, B, C], sin_grupo: atencion, retira: "del bloque C, el grupo atención"}
+    # los grupos de C son los de config.yaml (feature_engineering.C.grupos) y src/variables_dominio.py (GRUPOS)
+
+  metricas: [pr_auc, roc_auc]          # PR-AUC principal, como en las semanas 7, 8, 12 y 13
+  diferencia: variante menos referencia, por fold, en las mismas filas evaluadas
+  lectura:                            # la regla de las semanas 7, 8 y 12 (config.yaml, hiperparametros.regla), en las dos direcciones
+    aporta: >
+      El componente aporta si, al retirarlo, la PR-AUC baja en al menos 4 de los 5 folds y la caída media supera 1 desviación
+      estándar de las diferencias por fold (la regla aplicada a referencia menos variante).
+    retirarlo_mejora: >
+      Retirarlo mejora si la variante cumple la regla (variante menos referencia). Sería una simplificación candidata del curso;
+      no se adopta (Enmienda 7, sección 2.5) y su test no se mide.
+    sin_diferencia: ninguna de las dos
+  ic: >
+    Diferencia de PR-AUC y de ROC-AUC en todas las filas evaluadas juntas, con IC 95 % de percentiles de 200 remuestreos de
+    pacientes, semilla 42 (los mismos remuestreos para todas las variantes).
+  eficiencia: número de atributos y segundos de entrenamiento por fold   # catálogo: “Eficiencia operativa”
+  salidas: >
+    logs/ablacion_semana13_<fecha>.log · reportes/semana13_ablacion.csv · reportes/semana13_ablacion_folds.csv ·
+    reportes/semana13_ablacion_resultados.json · reportes/figuras/fig_semana13_ablacion.png
+  rotulo: experimento obligatorio del catálogo del último sprint; análisis no prerregistrado de la tesis; validación cruzada sin test
