@@ -1621,8 +1621,8 @@ Tabla 25. Ablación por grupos de atributos: diferencia con la referencia (5 *fo
 
 Fuente: elaboración propia a partir de [`reportes/semana13_ablacion.csv`](reportes/semana13_ablacion.csv) y
 [`reportes/semana13_ablacion_folds.csv`](reportes/semana13_ablacion_folds.csv). La diferencia es la variante menos la referencia. “Aporta”
-quiere decir que, al retirar el componente, la PR-AUC baja en al menos 4 de los 5 *folds*, y la caída media supera una desviación
-estándar de las diferencias por *fold* (regla de las semanas 7, 8 y 12).
+quiere decir que, al retirar el componente, la PR-AUC baja en al menos 4 de los 5 *folds*. Además, la caída media debe superar una
+desviación estándar de las diferencias por *fold* (regla de las semanas 7, 8 y 12).
 
 Figura 15. Diferencia de PR-AUC de cada variante con la referencia, con su IC 95 % y el valor de cada *fold*
 

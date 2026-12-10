@@ -14,9 +14,9 @@ evidencia de ejecución. Este archivo cumple esa parte.
 
 Para una tesis de aprendizaje automático con datos tabulares, el catálogo recomienda la “Ablación por grupos de variables” (sección 14).
 La tesis combina el texto de la epicrisis con variables de contexto de la hospitalización. Las secciones del catálogo cubren datos tabulares,
-*clustering*, visión, series temporales, datos sintéticos, imputación, refuerzo, sistemas de preguntas y LLM, sistemas agénticos y
-optimización, pero no la clasificación de texto. Por ello se eligió esa ablación, aplicada a los bloques de texto y a los grupos de variables del bloque de contexto. Responde a la pregunta de la
-familia de ablación del catálogo: “¿Qué aporta un componente de la solución?”. Se relaciona con el OE1 de la tesis, que evalúa “el aporte
+*clustering*, visión, series temporales, datos sintéticos, imputación, refuerzo, sistemas de preguntas y modelos de lenguaje de gran tamaño (LLM), sistemas agénticos y
+optimización. Ninguna trata la clasificación de texto. Por ello se eligió esa ablación, aplicada a los bloques de texto y a los grupos de variables del bloque de contexto. Responde a la pregunta de la
+familia de ablación del catálogo: “¿Qué aporta un componente de la solución?”. Se relaciona con el objetivo específico 1 (OE1) de la tesis, que evalúa “el aporte
 incremental del contenido textual de las epicrisis” frente a las variables de contexto (matriz de consistencia,
 [`entregables/semana12`](../semana12/Matriz_consistencia_y_generalizacion_CarlosPerez.pdf)).
 
@@ -29,16 +29,22 @@ El documento tiene cuatro partes:
 
 ## 2. Punto de comparación
 
-El punto de comparación es la configuración actual de la tesis. Usa D2 con A+B+C y regresión logística (C 1.0, pesos balanceados; A y B con
-20 000 términos, frecuencia mínima 3 y TF-IDF sublineal). Es la del lote de la revisión ciega, la que usó la HE1 y la referencia de las
-semanas 11, 12 y 13. En validación cruzada tiene una PR-AUC de 0.8534 y una ROC-AUC de 0.8582, en 48 998 epicrisis
-sin etiqueta dudosa, cada una evaluada en el *fold* en que fue de validación.
+El punto de comparación es la configuración actual de la tesis. Entrena con la variante de datos D2, que deja fuera las epicrisis con
+etiqueta dudosa, negativas o positivas. Sus atributos forman tres bloques: palabras sueltas (A), bigramas de palabras (B) y variables
+de contexto de la hospitalización y el largo de la nota (C). A y B usan la ponderación TF-IDF sublineal (frecuencia del término por la
+inversa de su frecuencia en los documentos), con 20 000 términos cada uno y frecuencia mínima 3. El clasificador es una regresión
+logística con el hiperparámetro C en 1.0 y pesos balanceados.
+
+Es la configuración del lote de la revisión ciega, la que usó la hipótesis específica 1 (HE1) y la referencia de las semanas 11, 12 y 13.
+En validación cruzada tiene una PR-AUC (área bajo la curva de precisión y sensibilidad) de 0.8534. Su ROC-AUC (área bajo la curva
+ROC, de característica operativa del receptor) es de 0.8582. Las dos se miden en 48 998 epicrisis sin etiqueta dudosa. Cada
+epicrisis se evalúa en el *fold* en que fue de validación.
 
 En la semana 8, la regla adoptó una candidata de la búsqueda de hiperparámetros, que la superaba por 0.0014 de PR-AUC en validación
 cruzada. En el *test* quedaron prácticamente iguales (0.8670 frente a 0.8671), y la HE1 usa esa candidata solo como análisis de
 sensibilidad. Desde la semana 11, ningún experimento de mejora superó a la configuración actual (sección 6, Tabla 4). Se toma la configuración actual
-como la mejor configuración estable que pide el catálogo, porque la candidata no mantuvo su ventaja en el *test*, la HE1 y el
-lote usan la actual, y ningún experimento posterior la superó.
+como la mejor configuración estable que pide el catálogo. Hay tres razones: la candidata no mantuvo su ventaja en el *test*, la HE1
+y el lote usan la configuración actual, y ningún experimento posterior la superó.
 
 ## 3. Diseño, fijado antes de calcular
 
@@ -61,7 +67,7 @@ Tabla 1. Variantes de la ablación
 | C sin largo de la nota | largo de la epicrisis | 40 089 |
 | C sin paciente | edad, horas en emergencia, sexo, tipo de ingreso, procedencia y seguro | 40 061 |
 | C sin servicio | servicio al ingreso, servicio al alta, n.º de servicios distintos y paso por servicio quirúrgico | 40 053 |
-| C sin hospitalización | estancia, n.º de traslados, n.º de unidades distintas, días en UCI, paso por UCI y destino al alta | 40 072 |
+| C sin hospitalización | estancia, n.º de traslados, n.º de unidades distintas, días en la unidad de cuidados intensivos (UCI), paso por UCI y destino al alta | 40 072 |
 | C sin atención | n.º de medicamentos distintos prescritos y n.º de muestras para cultivo | 40 089 |
 
 Fuente: elaboración propia a partir de [`config/semana13_ablacion.yaml`](../../config/semana13_ablacion.yaml),
@@ -81,7 +87,7 @@ La lectura usa la regla de las semanas 7, 8 y 12, en las dos direcciones:
 
 La regla mide si la caída se repite entre *folds*, no si es grande. Por ello, junto a cada lectura se da la magnitud de la diferencia.
 
-El IC 95 % de cada diferencia sale de 200 remuestreos de pacientes, con la semilla 42 y los mismos remuestreos para todas las variantes.
+El intervalo de confianza del 95 % (IC 95 %) de cada diferencia sale de 200 remuestreos de pacientes, con la semilla 42 y los mismos remuestreos para todas las variantes.
 Es un análisis no prerregistrado de la tesis, que se informa aparte (Enmienda 7, sección 2.5). No usa el *test*, no lee la revisión ciega
 y no cambia el modelo de la HE1 ni el del lote.
 
@@ -146,7 +152,7 @@ A+B+C con el modelo C, y se cumplió el 26-11-2026. Su diferencia de ROC-AUC fue
 0.0923). En la validación cruzada, la misma comparación de modelos da 0.0881 (IC 95 %: 0.0848 a 0.0913). Los
 dos intervalos se solapan, y los dos valores difieren en 0.0028.
 
-La semana 5 sumó bloques al *baseline* A, con los datos D0 y sin ajustar hiperparámetros. El bloque C sumó +0.0047 de PR-AUC y el B,
+La semana 5 sumó bloques al *baseline* A, con la variante D0, que no retira ninguna fila del entrenamiento, y sin ajustar hiperparámetros. El bloque C sumó +0.0047 de PR-AUC y el B,
 +0.0021 (README, sección de la semana 5). Con D2 y la configuración actual, B y C también restan al retirarlos, y C resta más que B. El
 modelo con solo A no se midió en esta ablación.
 
@@ -186,6 +192,10 @@ Cada *slice* se comparó con los demás valores de su misma variable, con la ref
 problemático si el límite superior del IC 95 % de su brecha de ROC-AUC era menor que cero. Cumplieron 9 de
 42 candidatos, y se eligieron los 5 de brecha más negativa (Tabla 3).
 
+En la Tabla 3, OMED y CSURG son códigos del servicio al ingreso, tomados de la tabla `services` de MIMIC-IV. La época de
+codificación indica si los diagnósticos de la hospitalización están en CIE-9 o en CIE-10, la novena y la décima revisión de la
+Clasificación Internacional de Enfermedades. La familia del evento es la naturaleza del código que dio la etiqueta a cada positiva.
+
 Tabla 3. *Slices* problemáticos elegidos en la semana 13 (validación cruzada, referencia)
 
 | *Slice* | Tamaño | ROC-AUC | ROC-AUC de los demás valores | Brecha (IC 95 %) |
@@ -217,13 +227,13 @@ Tabla 4. Experimentos de mejora frente a la referencia (5 *folds*, sin *test*)
 
 | Rama | Experimento | Diferencia media de PR-AUC con la referencia | *Folds* mejores | Regla |
 |---|---|---|---|---|
-| `sprint4-semana11-mejora-modelo` | NB-LR, otro algoritmo | -0.0490 | 0 de 5 | No cumple |
+| `sprint4-semana11-mejora-modelo` | NB-LR, otro algoritmo: regresión logística sobre la presencia de cada término multiplicada por la razón de log-conteos de *Naive Bayes* | -0.0490 | 0 de 5 | No cumple |
 | `sprint4-semana11-mejora-modelo` | Fusión tardía, otra arquitectura | -0.0009 | 0 de 5 | No cumple |
 | `sprint5-semana12-subgrupos` | E3: más peso a los subgrupos débiles | -0.0013 | 0 de 5 | No cumple |
 | `sprint5-semana13-slices` | E4: modelo propio del servicio OMED | -0.0026 | 0 de 5 | No cumple |
 | `sprint5-semana13-slices` | E4: modelo propio del servicio CSURG | -0.0008 | 1 de 5 | No cumple |
 | `sprint5-semana13-slices` | E4: modelo propio del paso por UCI | -0.0054 | 0 de 5 | No cumple |
-| `sprint5-logistica-vs-linearsvc` | LinearSVC con C 1.0 | -0.0250 | 0 de 5 | No cumple |
+| `sprint5-logistica-vs-linearsvc` | Máquina de vectores de soporte lineal (LinearSVC) con C 1.0 | -0.0250 | 0 de 5 | No cumple |
 | `sprint5-logistica-vs-linearsvc` | LinearSVC con C elegido por validación interna (0.1 en los 5 *folds*) | -0.0003 | 0 de 5 | No cumple |
 
 Fuente: elaboración propia a partir de [`reportes/semana11_resultados.json`](../../reportes/semana11_resultados.json),
@@ -242,12 +252,13 @@ Tabla 5. Ideas de mejora, con su base y la forma de probarlas
 | Idea | Base medida | Cómo se probaría |
 |---|---|---|
 | Revisar las etiquetas de las negativas con puntaje alto en OMED y CSURG | Son dos de los cinco *slices* elegidos (Tabla 3), y su modelo propio no mejoró (Tabla 4) | Leer una muestra aleatoria de sus negativas con puntaje de 0.5 o más, con el tamaño fijado antes de leer, para separar texto que se parece a un evento de un evento no codificado. No se publica texto de las epicrisis |
-| Medir el desempeño de la época CIE-9 según la fuente de cada positiva | Brecha de -0.0603 frente a CIE-10 (Tabla 3). La época no puede ser predictor | ROC-AUC y sensibilidad por fuente de la positiva (A1, equivalencias CIE-10-CM o familias CIE-9), y revisión de la equivalencia de las familias con puntajes bajos |
+| Medir el desempeño de la época CIE-9 según la fuente de cada positiva | Brecha de -0.0603 frente a CIE-10 (Tabla 3). La época no puede ser predictor | ROC-AUC y sensibilidad por fuente de la positiva (A1, equivalencias en la CIE-10-CM o familias CIE-9), y revisión de la equivalencia de las familias con puntajes bajos |
 | Ubicar los códigos de la familia Medicación que el texto describe poco | Brecha de -0.0681 (Tabla 3). Dar más peso a esa familia (E3) no cumplió la regla | Sensibilidad por código de origen dentro de la familia |
 | Probar un bloque C sin paciente, servicio ni largo de la nota | Uno por uno no se distinguen de la referencia (Tabla 2), pero los grupos se sustituyen en parte | Una variante nueva con los tres retirados juntos, con el diseño guardado antes de calcular y la misma regla. Si no pierde, el despliegue necesita menos datos |
 | Sumar epicrisis de entrenamiento | La curva de aprendizaje de la semana 8 todavía subía en el último tramo (README, sección de la semana 8) | Depende de que existan más epicrisis etiquetadas con el mismo criterio |
 
-Fuente: elaboración propia a partir de las Tablas 2, 3 y 4 y del plan de mitigación de la semana 13 (README).
+Fuente: elaboración propia a partir de las Tablas 2, 3 y 4 y del plan de mitigación de la semana 13 (README). A1 es el estrato de
+códigos CIE con semántica causal explícita de evento adverso.
 
 El catálogo sugiere también el “Análisis de casos exitosos y fallidos” (sección 13). Corresponde a la primera idea de la Tabla 5. No se
 hizo en este entregable, porque exige leer epicrisis con una muestra fijada antes de leer.
