@@ -1,0 +1,12 @@
+2026-12-09 19:32:45 | ablacion_semana13_prueba | INFO | log -> logs\ablacion_semana13_prueba_20261209_193245.log
+2026-12-09 19:32:45 | ablacion_semana13_prueba | INFO | referencia de la semana 12 · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 8a95b031208a · 2 variantes · 20 remuestreos · test sin medir
+2026-12-09 19:32:48 | ablacion_semana13_prueba | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-09 19:32:48 | ablacion_semana13_prueba | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-09 19:32:57 | ablacion_semana13_prueba | INFO | train 55,915 · 14,085 filas de test descartadas sin usarse
+2026-12-09 19:33:00 | ablacion_semana13_prueba | INFO | fold 1 (prueba): bloque C 0.0e+00; con 6,000 filas de entrenamiento no se controla la referencia
+2026-12-09 19:33:05 | ablacion_semana13_prueba | INFO | fold 1 · sin_A: 20,091 atributos · 4 s · PR-AUC 0.7930 (referencia 0.8567)
+2026-12-09 19:33:12 | ablacion_semana13_prueba | INFO | fold 1 · sin_C_nota: 40,089 atributos · 5 s · PR-AUC 0.8157 (referencia 0.8567)
+2026-12-09 19:33:12 | ablacion_semana13_prueba | INFO | sin_A: ΔPR-AUC -0.0637 [-0.0695, -0.0572] · ΔROC-AUC -0.0556 [-0.0615, -0.0517] · 1 de 1 folds peores · una sola partición: sin lectura
+2026-12-09 19:33:13 | ablacion_semana13_prueba | INFO | sin_C_nota: ΔPR-AUC -0.0410 [-0.0455, -0.0359] · ΔROC-AUC -0.0361 [-0.0416, -0.0336] · 1 de 1 folds peores · una sola partición: sin lectura
+2026-12-09 19:33:13 | ablacion_semana13_prueba | INFO | listo en 0.5 min → data\interim\prueba_ablacion13

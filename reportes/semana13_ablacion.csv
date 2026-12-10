@@ -1,0 +1,10 @@
+variante,retira,atributos_medio,segundos_medio,pr_auc_global,roc_auc_global,dif_pr_auc_global,dif_pr_auc_ic_inf,dif_pr_auc_ic_sup,dif_roc_auc_global,dif_roc_auc_ic_inf,dif_roc_auc_ic_sup,folds_peores,n_folds,dif_pr_auc_media_folds,dif_pr_auc_std_folds,lectura,etiqueta
+sin_A,"A, palabras sueltas",20091,37.7,0.8323,0.8391,-0.0211,-0.0226,-0.0199,-0.0192,-0.0204,-0.0181,5,5,-0.021,0.0024,aporta,Sin A (palabras)
+sin_B,"B, bigramas de palabras",20091,30.4,0.8505,0.8559,-0.003,-0.0039,-0.0021,-0.0023,-0.0031,-0.0015,5,5,-0.0029,0.0007,aporta,Sin B (bigramas)
+sin_C,"C, variables de la hospitalización y largo de la nota",40000,14.2,0.8467,0.8528,-0.0067,-0.008,-0.0056,-0.0054,-0.0064,-0.0043,5,5,-0.0068,0.0013,aporta,Sin C (dominio)
+sin_texto,"A y B juntos, todo el texto",91,0.6,0.7609,0.7701,-0.0925,-0.096,-0.0887,-0.0881,-0.0913,-0.0848,5,5,-0.0923,0.0043,aporta,Sin texto (solo C)
+sin_C_nota,"del bloque C, el largo de la nota",40089,66.8,0.8535,0.8582,0.0001,-0.0001,0.0002,-0.0,-0.0001,0.0001,1,5,0.0001,0.0001,sin diferencia según la regla,C sin largo de la nota
+sin_C_paciente,"del bloque C, el grupo paciente",40061,53.1,0.8533,0.8581,-0.0002,-0.0005,0.0001,-0.0002,-0.0004,0.0001,4,5,-0.0002,0.0003,sin diferencia según la regla,C sin paciente
+sin_C_servicio,"del bloque C, el grupo servicio",40053,59.3,0.8533,0.8582,-0.0001,-0.0005,0.0002,-0.0001,-0.0004,0.0002,3,5,-0.0001,0.0004,sin diferencia según la regla,C sin servicio
+sin_C_hospital,"del bloque C, el grupo hospitalización",40072,60.5,0.852,0.8571,-0.0014,-0.0019,-0.0009,-0.0012,-0.0016,-0.0007,5,5,-0.0014,0.0005,aporta,C sin hospitalización
+sin_C_atencion,"del bloque C, el grupo atención",40089,70.4,0.8525,0.8576,-0.0009,-0.0014,-0.0005,-0.0006,-0.001,-0.0003,5,5,-0.001,0.0005,aporta,C sin atención

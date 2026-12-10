@@ -1,0 +1,66 @@
+2026-12-09 19:33:25 | ablacion_semana13 | INFO | log -> logs\ablacion_semana13_20261209_193325.log
+2026-12-09 19:33:25 | ablacion_semana13 | INFO | referencia de la semana 12 · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 8a95b031208a · 9 variantes · 200 remuestreos · test sin medir
+2026-12-09 19:33:27 | ablacion_semana13 | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-09 19:33:27 | ablacion_semana13 | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-09 19:33:37 | ablacion_semana13 | INFO | train 55,915 · 14,085 filas de test descartadas sin usarse
+2026-12-09 19:35:01 | ablacion_semana13 | INFO | fold 1: controles cumplidos (bloque C 0.0e+00 · puntajes de la referencia 0.0e+00)
+2026-12-09 19:35:42 | ablacion_semana13 | INFO | fold 1 · sin_A: 20,091 atributos · 40 s · PR-AUC 0.8328 (referencia 0.8567)
+2026-12-09 19:36:14 | ablacion_semana13 | INFO | fold 1 · sin_B: 20,091 atributos · 32 s · PR-AUC 0.8531 (referencia 0.8567)
+2026-12-09 19:36:27 | ablacion_semana13 | INFO | fold 1 · sin_C: 40,000 atributos · 12 s · PR-AUC 0.8515 (referencia 0.8567)
+2026-12-09 19:36:28 | ablacion_semana13 | INFO | fold 1 · sin_texto: 91 atributos · 1 s · PR-AUC 0.7578 (referencia 0.8567)
+2026-12-09 19:37:33 | ablacion_semana13 | INFO | fold 1 · sin_C_nota: 40,089 atributos · 63 s · PR-AUC 0.8568 (referencia 0.8567)
+2026-12-09 19:38:35 | ablacion_semana13 | INFO | fold 1 · sin_C_paciente: 40,061 atributos · 61 s · PR-AUC 0.8567 (referencia 0.8567)
+2026-12-09 19:39:35 | ablacion_semana13 | INFO | fold 1 · sin_C_servicio: 40,053 atributos · 59 s · PR-AUC 0.8570 (referencia 0.8567)
+2026-12-09 19:40:41 | ablacion_semana13 | INFO | fold 1 · sin_C_hospital: 40,072 atributos · 64 s · PR-AUC 0.8556 (referencia 0.8567)
+2026-12-09 19:41:55 | ablacion_semana13 | INFO | fold 1 · sin_C_atencion: 40,089 atributos · 73 s · PR-AUC 0.8554 (referencia 0.8567)
+2026-12-09 19:43:13 | ablacion_semana13 | INFO | fold 2: controles cumplidos (bloque C 0.0e+00 · puntajes de la referencia 0.0e+00)
+2026-12-09 19:43:55 | ablacion_semana13 | INFO | fold 2 · sin_A: 20,090 atributos · 41 s · PR-AUC 0.8335 (referencia 0.8527)
+2026-12-09 19:44:28 | ablacion_semana13 | INFO | fold 2 · sin_B: 20,090 atributos · 33 s · PR-AUC 0.8501 (referencia 0.8527)
+2026-12-09 19:44:44 | ablacion_semana13 | INFO | fold 2 · sin_C: 40,000 atributos · 16 s · PR-AUC 0.8466 (referencia 0.8527)
+2026-12-09 19:44:45 | ablacion_semana13 | INFO | fold 2 · sin_texto: 90 atributos · 1 s · PR-AUC 0.7603 (referencia 0.8527)
+2026-12-09 19:46:01 | ablacion_semana13 | INFO | fold 2 · sin_C_nota: 40,088 atributos · 75 s · PR-AUC 0.8528 (referencia 0.8527)
+2026-12-09 19:46:59 | ablacion_semana13 | INFO | fold 2 · sin_C_paciente: 40,060 atributos · 57 s · PR-AUC 0.8526 (referencia 0.8527)
+2026-12-09 19:48:04 | ablacion_semana13 | INFO | fold 2 · sin_C_servicio: 40,053 atributos · 64 s · PR-AUC 0.8528 (referencia 0.8527)
+2026-12-09 19:49:06 | ablacion_semana13 | INFO | fold 2 · sin_C_hospital: 40,071 atributos · 61 s · PR-AUC 0.8520 (referencia 0.8527)
+2026-12-09 19:50:07 | ablacion_semana13 | INFO | fold 2 · sin_C_atencion: 40,088 atributos · 60 s · PR-AUC 0.8517 (referencia 0.8527)
+2026-12-09 19:51:19 | ablacion_semana13 | INFO | fold 3: controles cumplidos (bloque C 0.0e+00 · puntajes de la referencia 0.0e+00)
+2026-12-09 19:51:53 | ablacion_semana13 | INFO | fold 3 · sin_A: 20,091 atributos · 33 s · PR-AUC 0.8233 (referencia 0.8467)
+2026-12-09 19:52:23 | ablacion_semana13 | INFO | fold 3 · sin_B: 20,091 atributos · 30 s · PR-AUC 0.8449 (referencia 0.8467)
+2026-12-09 19:52:38 | ablacion_semana13 | INFO | fold 3 · sin_C: 40,000 atributos · 14 s · PR-AUC 0.8391 (referencia 0.8467)
+2026-12-09 19:52:38 | ablacion_semana13 | INFO | fold 3 · sin_texto: 91 atributos · 0 s · PR-AUC 0.7563 (referencia 0.8467)
+2026-12-09 19:53:46 | ablacion_semana13 | INFO | fold 3 · sin_C_nota: 40,089 atributos · 67 s · PR-AUC 0.8469 (referencia 0.8467)
+2026-12-09 19:54:35 | ablacion_semana13 | INFO | fold 3 · sin_C_paciente: 40,061 atributos · 48 s · PR-AUC 0.8460 (referencia 0.8467)
+2026-12-09 19:55:32 | ablacion_semana13 | INFO | fold 3 · sin_C_servicio: 40,053 atributos · 56 s · PR-AUC 0.8465 (referencia 0.8467)
+2026-12-09 19:56:43 | ablacion_semana13 | INFO | fold 3 · sin_C_hospital: 40,072 atributos · 70 s · PR-AUC 0.8447 (referencia 0.8467)
+2026-12-09 19:57:52 | ablacion_semana13 | INFO | fold 3 · sin_C_atencion: 40,089 atributos · 66 s · PR-AUC 0.8460 (referencia 0.8467)
+2026-12-09 19:59:07 | ablacion_semana13 | INFO | fold 4: controles cumplidos (bloque C 0.0e+00 · puntajes de la referencia 0.0e+00)
+2026-12-09 19:59:44 | ablacion_semana13 | INFO | fold 4 · sin_A: 20,092 atributos · 36 s · PR-AUC 0.8352 (referencia 0.8542)
+2026-12-09 20:00:11 | ablacion_semana13 | INFO | fold 4 · sin_B: 20,092 atributos · 27 s · PR-AUC 0.8507 (referencia 0.8542)
+2026-12-09 20:00:26 | ablacion_semana13 | INFO | fold 4 · sin_C: 40,000 atributos · 14 s · PR-AUC 0.8457 (referencia 0.8542)
+2026-12-09 20:00:26 | ablacion_semana13 | INFO | fold 4 · sin_texto: 92 atributos · 0 s · PR-AUC 0.7617 (referencia 0.8542)
+2026-12-09 20:01:32 | ablacion_semana13 | INFO | fold 4 · sin_C_nota: 40,090 atributos · 65 s · PR-AUC 0.8542 (referencia 0.8542)
+2026-12-09 20:02:25 | ablacion_semana13 | INFO | fold 4 · sin_C_paciente: 40,062 atributos · 51 s · PR-AUC 0.8540 (referencia 0.8542)
+2026-12-09 20:03:23 | ablacion_semana13 | INFO | fold 4 · sin_C_servicio: 40,054 atributos · 57 s · PR-AUC 0.8542 (referencia 0.8542)
+2026-12-09 20:04:19 | ablacion_semana13 | INFO | fold 4 · sin_C_hospital: 40,072 atributos · 54 s · PR-AUC 0.8525 (referencia 0.8542)
+2026-12-09 20:05:51 | ablacion_semana13 | INFO | fold 4 · sin_C_atencion: 40,090 atributos · 90 s · PR-AUC 0.8528 (referencia 0.8542)
+2026-12-09 20:07:17 | ablacion_semana13 | INFO | fold 5: controles cumplidos (bloque C 0.0e+00 · puntajes de la referencia 0.0e+00)
+2026-12-09 20:07:55 | ablacion_semana13 | INFO | fold 5 · sin_A: 20,092 atributos · 38 s · PR-AUC 0.8370 (referencia 0.8566)
+2026-12-09 20:08:26 | ablacion_semana13 | INFO | fold 5 · sin_B: 20,092 atributos · 30 s · PR-AUC 0.8534 (referencia 0.8566)
+2026-12-09 20:08:41 | ablacion_semana13 | INFO | fold 5 · sin_C: 40,000 atributos · 15 s · PR-AUC 0.8501 (referencia 0.8566)
+2026-12-09 20:08:42 | ablacion_semana13 | INFO | fold 5 · sin_texto: 92 atributos · 1 s · PR-AUC 0.7694 (referencia 0.8566)
+2026-12-09 20:09:49 | ablacion_semana13 | INFO | fold 5 · sin_C_nota: 40,090 atributos · 65 s · PR-AUC 0.8565 (referencia 0.8566)
+2026-12-09 20:10:38 | ablacion_semana13 | INFO | fold 5 · sin_C_paciente: 40,062 atributos · 49 s · PR-AUC 0.8568 (referencia 0.8566)
+2026-12-09 20:11:40 | ablacion_semana13 | INFO | fold 5 · sin_C_servicio: 40,054 atributos · 61 s · PR-AUC 0.8560 (referencia 0.8566)
+2026-12-09 20:12:35 | ablacion_semana13 | INFO | fold 5 · sin_C_hospital: 40,072 atributos · 53 s · PR-AUC 0.8552 (referencia 0.8566)
+2026-12-09 20:13:38 | ablacion_semana13 | INFO | fold 5 · sin_C_atencion: 40,090 atributos · 62 s · PR-AUC 0.8563 (referencia 0.8566)
+2026-12-09 20:13:46 | ablacion_semana13 | INFO | sin_A: ΔPR-AUC -0.0211 [-0.0226, -0.0199] · ΔROC-AUC -0.0192 [-0.0204, -0.0181] · 5 de 5 folds peores · aporta
+2026-12-09 20:13:53 | ablacion_semana13 | INFO | sin_B: ΔPR-AUC -0.0030 [-0.0039, -0.0021] · ΔROC-AUC -0.0023 [-0.0031, -0.0015] · 5 de 5 folds peores · aporta
+2026-12-09 20:14:01 | ablacion_semana13 | INFO | sin_C: ΔPR-AUC -0.0067 [-0.008, -0.0056] · ΔROC-AUC -0.0054 [-0.0064, -0.0043] · 5 de 5 folds peores · aporta
+2026-12-09 20:14:08 | ablacion_semana13 | INFO | sin_texto: ΔPR-AUC -0.0925 [-0.096, -0.0887] · ΔROC-AUC -0.0881 [-0.0913, -0.0848] · 5 de 5 folds peores · aporta
+2026-12-09 20:14:15 | ablacion_semana13 | INFO | sin_C_nota: ΔPR-AUC +0.0001 [-0.0001, 0.0002] · ΔROC-AUC -0.0000 [-0.0001, 0.0001] · 1 de 5 folds peores · sin diferencia según la regla
+2026-12-09 20:14:22 | ablacion_semana13 | INFO | sin_C_paciente: ΔPR-AUC -0.0002 [-0.0005, 0.0001] · ΔROC-AUC -0.0002 [-0.0004, 0.0001] · 4 de 5 folds peores · sin diferencia según la regla
+2026-12-09 20:14:30 | ablacion_semana13 | INFO | sin_C_servicio: ΔPR-AUC -0.0001 [-0.0005, 0.0002] · ΔROC-AUC -0.0001 [-0.0004, 0.0002] · 3 de 5 folds peores · sin diferencia según la regla
+2026-12-09 20:14:37 | ablacion_semana13 | INFO | sin_C_hospital: ΔPR-AUC -0.0014 [-0.0019, -0.0009] · ΔROC-AUC -0.0012 [-0.0016, -0.0007] · 5 de 5 folds peores · aporta
+2026-12-09 20:14:44 | ablacion_semana13 | INFO | sin_C_atencion: ΔPR-AUC -0.0009 [-0.0014, -0.0005] · ΔROC-AUC -0.0006 [-0.001, -0.0003] · 5 de 5 folds peores · aporta
+2026-12-09 20:14:45 | ablacion_semana13 | INFO | listo en 41.3 min → reportes
