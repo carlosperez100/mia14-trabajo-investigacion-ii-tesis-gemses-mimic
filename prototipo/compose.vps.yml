@@ -15,6 +15,7 @@
 #     El router pide la ruta completa y tiene prioridad sobre el de GEM·VigIA, que atiende el resto del dominio.
 #     Como comparte el origen del navegador con GEM·VigIA, Traefik le agrega cabeceras de seguridad propias.
 #   - PROTOTIPO_RUTA va sin barras (tesis, no /tesis). Antes de levantar, revisar la regla y el hash con «config».
+#   - Si cambia PROTOTIPO_RUTA, cambiar también la ruta que el service worker de GEM·VigIA deja pasar (web/sw.js).
 #   - La base, la bitácora y el modelo de demostración quedan en el volumen “datos”.
 name: mia14-prototipo
 services:
