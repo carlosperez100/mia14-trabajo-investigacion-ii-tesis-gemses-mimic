@@ -1,171 +1,171 @@
 id_epicrisis,texto,edad,horas_emergencia,n_servicios,estancia_dias,n_traslados,n_unidades,dias_uci,n_medicamentos,n_cultivos,sexo,tipo_ingreso,procedencia,seguro,servicio,servicio_alta,destino_alta,servicio_quirurgico,uci,codigos_cie,version_cie
-DEMO-01,"Invented discharge summary for demonstration. No real patient.
+DEMO-01,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: ORTHOPAEDICS
+Servicio: TRAUMATOLOGÍA
 
-Chief Complaint: Right hip pain.
+Motivo de ingreso: Dolor de cadera derecha.
 
-Major Surgical or Invasive Procedure: Right total hip arthroplasty.
+Procedimiento quirúrgico o invasivo mayor: Artroplastia total de cadera derecha.
 
-History of Present Illness: A 78-year-old woman with long-standing right hip osteoarthritis and limited mobility despite physical therapy and joint injections was admitted for an elective right total hip arthroplasty.
+Enfermedad actual: Mujer de 78 años con coxartrosis derecha de larga data y movilidad limitada pese a fisioterapia e infiltraciones articulares, que ingresa en forma programada para artroplastia total de cadera derecha.
 
-Brief Hospital Course: The patient underwent a right total hip arthroplasty under spinal anesthesia without intraoperative complications. On postoperative day 2 she had an unwitnessed fall from bed at night while trying to reach the bathroom and was found on the floor by the nurse. She reported left wrist pain, and an x-ray showed a displaced left distal radius fracture, which was reduced and splinted by the orthopaedic team. A bed alarm and fall precautions were started. The hip incision remained clean and dry, and she progressed with physical therapy using a walker.
+Evolución en la hospitalización: Se realizó artroplastia total de cadera derecha bajo anestesia raquídea, sin complicaciones intraoperatorias. En el día 2 del postoperatorio, durante la noche, sufrió una caída de la cama no presenciada al intentar ir al baño, y la enfermera la encontró en el piso. Refirió dolor en la muñeca izquierda, y la radiografía mostró una fractura desplazada del radio distal izquierdo, que el equipo de traumatología redujo e inmovilizó con férula. Se instalaron alarma de cama y medidas de prevención de caídas. La herida operatoria de la cadera se mantuvo limpia y seca, y la paciente progresó en fisioterapia con andador.
 
-Discharge Diagnosis: Right hip osteoarthritis status post total hip arthroplasty. Left distal radius fracture after a fall in the hospital.
+Diagnóstico de alta: Coxartrosis derecha, postoperada de artroplastia total de cadera. Fractura de radio distal izquierdo por caída intrahospitalaria.
 
-Discharge Disposition: Extended care facility.
+Destino al alta: Centro de cuidados prolongados.
 
-Discharge Condition: Stable, ambulating with a walker.
-",78,,1,6.4,2,2,0,24,0,Mujer,ELECTIVE,PHYSICIAN REFERRAL,Medicare,ORTHO,ORTHO,SKILLED NURSING FACILITY,1,0,M16.11; Z96.641; I10,10
-DEMO-02,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Estable, deambula con andador.
+",78,,1,6.4,2,2,0,24,0,Mujer,PROGRAMADO,REFERENCIA MÉDICA,SIS,TRAUMATOLOGÍA,TRAUMATOLOGÍA,CENTRO DE CUIDADOS PROLONGADOS,1,0,M16.11; Z96.641; I10,10
+DEMO-02,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: MEDICINE
+Servicio: MEDICINA
 
-Chief Complaint: Shortness of breath.
+Motivo de ingreso: Disnea.
 
-History of Present Illness: A 71-year-old man with ischemic cardiomyopathy (ejection fraction 30%) presented with one week of progressive dyspnea on exertion, two-pillow orthopnea and bilateral leg swelling after running out of his diuretic.
+Enfermedad actual: Varón de 71 años con miocardiopatía isquémica (fracción de eyección de 30 %) que acude por disnea de esfuerzo progresiva de una semana de evolución, ortopnea de dos almohadas y edema bilateral de miembros inferiores, luego de quedarse sin su diurético.
 
-Brief Hospital Course: He was treated with intravenous furosemide with good urine output, net negative 4 liters over three days, and his breathing returned to baseline. Creatinine remained stable. Home medications were resumed, including his beta blocker and ACE inhibitor, and he was counseled on a low-salt diet and daily weights. There were no complications during the admission.
+Evolución en la hospitalización: Recibió furosemida endovenosa con buena diuresis, con balance hídrico negativo de 4 litros en tres días, y la respiración volvió a su estado basal. La creatinina se mantuvo estable. Se reiniciaron los medicamentos habituales, incluidos el betabloqueador y el IECA, y se brindó consejería sobre dieta hiposódica y control diario del peso. No hubo complicaciones durante la hospitalización.
 
-Discharge Diagnosis: Acute on chronic systolic heart failure exacerbation due to medication nonadherence.
+Diagnóstico de alta: Insuficiencia cardiaca sistólica crónica descompensada por falta de adherencia a la medicación.
 
-Discharge Disposition: Home with services.
+Destino al alta: Domicilio con atención domiciliaria.
 
-Discharge Condition: Good.
-",71,6.5,1,3.8,1,1,0,14,0,Hombre,EW EMER.,EMERGENCY ROOM,Medicare,CMED,CMED,HOME HEALTH CARE,0,0,I50.23; I25.5,10
-DEMO-03,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Buena.
+",71,6.5,1,3.8,1,1,0,14,0,Hombre,EMERGENCIA,EMERGENCIA,SIS,CARDIOLOGÍA,CARDIOLOGÍA,DOMICILIO CON ATENCIÓN DOMICILIARIA,0,0,I50.23; I25.5,10
+DEMO-03,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: MEDICINE
+Servicio: MEDICINA
 
-Chief Complaint: Right leg redness and swelling.
+Motivo de ingreso: Enrojecimiento y aumento de volumen de la pierna derecha.
 
-History of Present Illness: A 64-year-old man with type 2 diabetes presented with three days of spreading redness, warmth and swelling of the right lower leg with fever.
+Enfermedad actual: Varón de 64 años con diabetes mellitus tipo 2 que acude por enrojecimiento progresivo, calor y aumento de volumen de la pierna derecha, con fiebre, de tres días de evolución.
 
-Brief Hospital Course: Blood cultures were negative. He was started on intravenous vancomycin and cefazolin for cellulitis. On hospital day 4 his creatinine rose from 0.9 to 2.4 mg/dL with a vancomycin trough of 32. This was attributed to vancomycin-induced acute kidney injury; vancomycin was held, he received intravenous fluids, and the antibiotic was changed to oral cephalexin. Creatinine improved to 1.3 mg/dL by discharge. The cellulitis improved and the leg swelling decreased.
+Evolución en la hospitalización: Los hemocultivos fueron negativos. Se inició vancomicina y cefazolina endovenosas por celulitis. En el día 4 de hospitalización la creatinina subió de 0.9 a 2.4 mg/dL, con un nivel valle de vancomicina de 32. Se atribuyó a lesión renal aguda inducida por vancomicina; se suspendió la vancomicina, recibió hidratación endovenosa y el antibiótico se cambió a cefalexina por vía oral. Al alta la creatinina había mejorado a 1.3 mg/dL. La celulitis mejoró y disminuyó el edema de la pierna.
 
-Discharge Diagnosis: Right lower extremity cellulitis. Acute kidney injury secondary to vancomycin, improving.
+Diagnóstico de alta: Celulitis de miembro inferior derecho. Lesión renal aguda secundaria a vancomicina, en mejoría.
 
-Discharge Disposition: Home.
+Destino al alta: Domicilio.
 
-Discharge Condition: Stable.
-",64,8.0,1,7.2,1,1,0,21,3,Hombre,EW EMER.,EMERGENCY ROOM,Private,MED,MED,HOME,0,0,L03.115; N17.9; E11.9,10
-DEMO-04,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Estable.
+",64,8.0,1,7.2,1,1,0,21,3,Hombre,EMERGENCIA,EMERGENCIA,Privado,MEDICINA,MEDICINA,DOMICILIO,0,0,L03.115; N17.9; E11.9,10
+DEMO-04,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: SURGERY
+Servicio: CIRUGÍA GENERAL
 
-Chief Complaint: Right upper quadrant pain.
+Motivo de ingreso: Dolor en hipocondrio derecho.
 
-Major Surgical or Invasive Procedure: Laparoscopic cholecystectomy. Bedside incision and drainage of the umbilical port site.
+Procedimiento quirúrgico o invasivo mayor: Colecistectomía laparoscópica. Incisión y drenaje, en la cama del paciente, de la herida del puerto umbilical.
 
-History of Present Illness: A 52-year-old woman with recurrent biliary colic and gallstones on ultrasound was admitted from clinic for a laparoscopic cholecystectomy.
+Enfermedad actual: Mujer de 52 años con cólico biliar recurrente y litiasis vesicular en la ecografía, que ingresa desde consulta externa para colecistectomía laparoscópica.
 
-Brief Hospital Course: The cholecystectomy was completed laparoscopically. On postoperative day 3 she developed fever, and the umbilical port site became red and tender with purulent drainage, consistent with a surgical site infection. The wound was opened at the bedside, drained and packed, and she was treated with intravenous cefazolin followed by oral antibiotics. Wound cultures grew methicillin-sensitive Staphylococcus aureus. She was afebrile for 48 hours before discharge, and visiting nurse wound care was arranged.
+Evolución en la hospitalización: La colecistectomía se completó por vía laparoscópica. En el día 3 del postoperatorio presentó fiebre, y la herida del puerto umbilical se tornó eritematosa y dolorosa, con secreción purulenta, compatible con infección del sitio quirúrgico. La herida se abrió en la cama de la paciente, se drenó y se taponó con gasa, y recibió cefazolina endovenosa seguida de antibióticos por vía oral. En el cultivo de la herida creció Staphylococcus aureus sensible a meticilina. Permaneció afebril durante 48 horas antes del alta, y se coordinó la curación de la herida por enfermería a domicilio.
 
-Discharge Diagnosis: Symptomatic cholelithiasis status post laparoscopic cholecystectomy. Superficial surgical site infection of the umbilical port.
+Diagnóstico de alta: Colelitiasis sintomática, postoperada de colecistectomía laparoscópica. Infección superficial del sitio quirúrgico del puerto umbilical.
 
-Discharge Disposition: Home with services.
+Destino al alta: Domicilio con atención domiciliaria.
 
-Discharge Condition: Stable.
-",52,,1,5.1,2,2,0,19,2,Mujer,ELECTIVE,CLINIC REFERRAL,Private,SURG,SURG,HOME HEALTH CARE,1,0,K80.20; T81.41XA; B95.61,10
-DEMO-05,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Estable.
+",52,,1,5.1,2,2,0,19,2,Mujer,PROGRAMADO,CONSULTA EXTERNA,Privado,CIRUGÍA GENERAL,CIRUGÍA GENERAL,DOMICILIO CON ATENCIÓN DOMICILIARIA,1,0,K80.20; T81.41XA; B95.61,10
+DEMO-05,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: MEDICAL INTENSIVE CARE
+Servicio: UNIDAD DE CUIDADOS INTENSIVOS MÉDICOS
 
-Chief Complaint: Fever and confusion.
+Motivo de ingreso: Fiebre y confusión.
 
-History of Present Illness: An 81-year-old woman from a nursing home presented with fever, hypotension and confusion; the urinalysis was positive and she was admitted to the intensive care unit with septic shock from a urinary source.
+Enfermedad actual: Mujer de 81 años, residente de una casa de reposo, que acude con fiebre, hipotensión y confusión; el examen de orina fue positivo, e ingresó a la unidad de cuidados intensivos con shock séptico de foco urinario.
 
-Brief Hospital Course: She required norepinephrine for two days and was treated with vancomycin and piperacillin-tazobactam until urine cultures grew pan-sensitive Escherichia coli, when antibiotics were narrowed to ceftriaxone. She developed acute kidney injury on hospital day 2 in the setting of persistent hypotension and vancomycin exposure; creatinine peaked at 2.8 mg/dL and improved with fluids and resolution of shock. Her mental status returned to baseline.
+Evolución en la hospitalización: Requirió norepinefrina durante dos días y recibió vancomicina y piperacilina-tazobactam hasta que en el urocultivo creció Escherichia coli pansensible, momento en que el tratamiento se desescaló a ceftriaxona. En el día 2 de hospitalización presentó lesión renal aguda en el contexto de hipotensión persistente y exposición a vancomicina; la creatinina alcanzó un pico de 2.8 mg/dL y mejoró con hidratación y la resolución del shock. El estado mental retornó a su estado basal.
 
-Discharge Diagnosis: Septic shock due to Escherichia coli urinary tract infection. Acute kidney injury, multifactorial, resolving.
+Diagnóstico de alta: Shock séptico por infección del tracto urinario por Escherichia coli. Lesión renal aguda multifactorial, en resolución.
 
-Discharge Disposition: Extended care facility.
+Destino al alta: Centro de cuidados prolongados.
 
-Discharge Condition: Stable.
-",81,5.0,1,8.3,3,2,3.1,28,5,Mujer,EW EMER.,EMERGENCY ROOM,Medicare,MED,MED,SKILLED NURSING FACILITY,0,1,R65.21; N17.9; B96.20,10
-DEMO-06,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Estable.
+",81,5.0,1,8.3,3,2,3.1,28,5,Mujer,EMERGENCIA,EMERGENCIA,SIS,MEDICINA,MEDICINA,CENTRO DE CUIDADOS PROLONGADOS,0,1,R65.21; N17.9; B96.20,10
+DEMO-06,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: MEDICINE
+Servicio: MEDICINA
 
-Chief Complaint: Black stools and dizziness.
+Motivo de ingreso: Deposiciones negras y mareos.
 
-Major Surgical or Invasive Procedure: Upper endoscopy with clipping of a duodenal ulcer. Right internal jugular central venous catheter placement. Right chest tube placement.
+Procedimiento quirúrgico o invasivo mayor: Endoscopía digestiva alta con colocación de clips en úlcera duodenal. Colocación de catéter venoso central (CVC) yugular interno derecho. Colocación de tubo de drenaje torácico derecho.
 
-History of Present Illness: A 69-year-old man taking ibuprofen for knee pain presented with two days of melena and lightheadedness; hemoglobin was 6.8 g/dL on arrival.
+Enfermedad actual: Varón de 69 años, en tratamiento con ibuprofeno por dolor de rodilla, que acude por melena y sensación de desvanecimiento de dos días de evolución; la hemoglobina al ingreso fue de 6.8 g/dL.
 
-Brief Hospital Course: He received two units of packed red blood cells and underwent upper endoscopy, which showed a bleeding duodenal ulcer that was clipped. Because peripheral access was poor, a right internal jugular central line was placed; shortly afterwards he became short of breath, and a chest x-ray showed an iatrogenic right pneumothorax after the line placement. A chest tube was placed, the lung re-expanded, and the tube was removed on hospital day 4. Hemoglobin remained stable on a twice-daily proton pump inhibitor, and ibuprofen was stopped.
+Evolución en la hospitalización: Recibió dos unidades de paquete globular y se le realizó endoscopía digestiva alta, que mostró una úlcera duodenal sangrante, tratada con clips. Por difícil acceso venoso periférico se colocó un CVC yugular interno derecho; poco después presentó disnea, y la radiografía de tórax mostró un neumotórax derecho iatrogénico posterior a la colocación del catéter. Se colocó un tubo de drenaje torácico, el pulmón se reexpandió y el tubo se retiró en el día 4 de hospitalización. La hemoglobina se mantuvo estable con un inhibidor de bomba de protones dos veces al día, y se suspendió el ibuprofeno.
 
-Discharge Diagnosis: Upper gastrointestinal bleed from a duodenal ulcer. Iatrogenic pneumothorax after central line placement, resolved.
+Diagnóstico de alta: Hemorragia digestiva alta por úlcera duodenal. Neumotórax iatrogénico posterior a la colocación de CVC, resuelto.
 
-Discharge Disposition: Home.
+Destino al alta: Domicilio.
 
-Discharge Condition: Good.
-",69,7.5,1,5.6,2,2,1.2,17,0,Hombre,EW EMER.,EMERGENCY ROOM,Medicare,MED,MED,HOME,0,1,K26.4; D62,10
-DEMO-07,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Buena.
+",69,7.5,1,5.6,2,2,1.2,17,0,Hombre,EMERGENCIA,EMERGENCIA,SIS,MEDICINA,MEDICINA,DOMICILIO,0,1,K26.4; D62,10
+DEMO-07,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: ORTHOPAEDICS
+Servicio: TRAUMATOLOGÍA
 
-Chief Complaint: Left knee pain.
+Motivo de ingreso: Dolor de rodilla izquierda.
 
-Major Surgical or Invasive Procedure: Left total knee arthroplasty.
+Procedimiento quirúrgico o invasivo mayor: Artroplastia total de rodilla izquierda.
 
-History of Present Illness: A 66-year-old woman with severe left knee osteoarthritis and failed conservative management was admitted for an elective left total knee arthroplasty.
+Enfermedad actual: Mujer de 66 años con gonartrosis izquierda severa y fracaso del tratamiento conservador, que ingresa en forma programada para artroplastia total de rodilla izquierda.
 
-Brief Hospital Course: She underwent a left total knee arthroplasty under spinal anesthesia and tolerated the procedure well. Pain was controlled with oral medications and a nerve block. She received enoxaparin for venous thromboembolism prophylaxis and worked with physical therapy twice daily, reaching 90 degrees of flexion. The postoperative course was uneventful.
+Evolución en la hospitalización: Se realizó artroplastia total de rodilla izquierda bajo anestesia raquídea, que la paciente toleró bien. El dolor se controló con analgésicos por vía oral y un bloqueo nervioso. Recibió enoxaparina como profilaxis de tromboembolia venosa y realizó fisioterapia dos veces al día, hasta alcanzar 90 grados de flexión. El postoperatorio transcurrió sin incidencias.
 
-Discharge Diagnosis: Left knee osteoarthritis status post total knee arthroplasty.
+Diagnóstico de alta: Gonartrosis izquierda, postoperada de artroplastia total de rodilla.
 
-Discharge Disposition: Home with services.
+Destino al alta: Domicilio con atención domiciliaria.
 
-Discharge Condition: Good.
-",66,,1,2.9,2,2,0,16,0,Mujer,ELECTIVE,PHYSICIAN REFERRAL,Private,ORTHO,ORTHO,HOME HEALTH CARE,1,0,M17.12; Z96.652,10
-DEMO-08,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Buena.
+",66,,1,2.9,2,2,0,16,0,Mujer,PROGRAMADO,REFERENCIA MÉDICA,Privado,TRAUMATOLOGÍA,TRAUMATOLOGÍA,DOMICILIO CON ATENCIÓN DOMICILIARIA,1,0,M17.12; Z96.652,10
+DEMO-08,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: MEDICINE
+Servicio: MEDICINA
 
-Chief Complaint: Shortness of breath and wheezing.
+Motivo de ingreso: Disnea y sibilancias.
 
-History of Present Illness: An 84-year-old man with severe COPD on home oxygen and limited mobility presented with increased wheezing and sputum production.
+Enfermedad actual: Varón de 84 años con EPOC severa, con oxígeno domiciliario y movilidad limitada, que acude por aumento de las sibilancias y de la producción de esputo.
 
-Brief Hospital Course: He was treated with nebulized bronchodilators, intravenous methylprednisolone and azithromycin, and required bilevel positive airway pressure for the first two days. His skin was intact on admission. On hospital day 6 nursing found a new stage 3 pressure ulcer over the sacrum. Wound care nursing was consulted, a pressure-redistribution mattress was ordered, and turning every two hours was reinforced. His breathing improved to his baseline oxygen requirement.
+Evolución en la hospitalización: Recibió broncodilatadores nebulizados, metilprednisolona endovenosa y azitromicina, y requirió ventilación no invasiva con presión positiva de dos niveles (BiPAP) durante los primeros dos días. Al ingreso la piel estaba íntegra. En el día 6 de hospitalización, enfermería detectó una úlcera por presión estadio 3 nueva en la región sacra. Se solicitó interconsulta a la enfermera especialista en heridas, se indicó colchón de redistribución de presión y se reforzaron los cambios de posición cada dos horas. La respiración mejoró hasta su requerimiento basal de oxígeno.
 
-Discharge Diagnosis: COPD exacerbation. Hospital-acquired stage 3 sacral pressure ulcer.
+Diagnóstico de alta: EPOC exacerbada. Úlcera por presión sacra estadio 3 adquirida en el hospital.
 
-Discharge Disposition: Extended care facility.
+Destino al alta: Centro de cuidados prolongados.
 
-Discharge Condition: Stable.
-",84,9.0,1,11.5,2,2,2.0,26,2,Hombre,EW EMER.,EMERGENCY ROOM,Medicare,MED,MED,SKILLED NURSING FACILITY,0,1,J44.1; Z99.81,10
-DEMO-09,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Estable.
+",84,9.0,1,11.5,2,2,2.0,26,2,Hombre,EMERGENCIA,EMERGENCIA,SIS,MEDICINA,MEDICINA,CENTRO DE CUIDADOS PROLONGADOS,0,1,J44.1; Z99.81,10
+DEMO-09,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: MEDICINE
+Servicio: MEDICINA
 
-Chief Complaint: Foot wound.
+Motivo de ingreso: Herida en el pie.
 
-History of Present Illness: A 58-year-old man with type 2 diabetes on insulin glargine was admitted for intravenous antibiotics for a diabetic foot infection.
+Enfermedad actual: Varón de 58 años con diabetes mellitus tipo 2 en tratamiento con insulina glargina, que ingresa para antibioticoterapia endovenosa por infección de pie diabético.
 
-Brief Hospital Course: The foot infection improved with intravenous ampicillin-sulbactam and local wound care. On hospital day 3 he received his evening dose of insulin glargine twice because of a medication administration error during a change of shift. Early the next morning he was diaphoretic and confused, with a fingerstick glucose of 38 mg/dL, and was treated with intravenous D50 with prompt recovery. The event was reported to pharmacy, and a double check for insulin administration was implemented on the unit. Glucose remained between 110 and 180 mg/dL afterwards.
+Evolución en la hospitalización: La infección del pie mejoró con ampicilina-sulbactam endovenosa y curaciones locales. En el día 3 de hospitalización recibió dos veces su dosis nocturna de insulina glargina por un error de administración de medicamentos durante el cambio de turno. En la madrugada siguiente presentó diaforesis y confusión, con glucosa capilar de 38 mg/dL, y recibió dextrosa al 50 % endovenosa, con recuperación inmediata. El evento se notificó a farmacia, y en el servicio se implementó el doble chequeo para la administración de insulina. Después la glucosa se mantuvo entre 110 y 180 mg/dL.
 
-Discharge Diagnosis: Diabetic foot infection. Hypoglycemia after a duplicated insulin dose, resolved.
+Diagnóstico de alta: Infección de pie diabético. Hipoglucemia por duplicación de la dosis de insulina, resuelta.
 
-Discharge Disposition: Home.
+Destino al alta: Domicilio.
 
-Discharge Condition: Good.
-",58,,1,6.0,1,1,0,18,2,Hombre,URGENT,CLINIC REFERRAL,Medicaid,MED,MED,HOME,0,0,E11.621; L08.9; E11.649,10
-DEMO-10,"Invented discharge summary for demonstration. No real patient.
+Condición al alta: Buena.
+",58,,1,6.0,1,1,0,18,2,Hombre,URGENCIA,CONSULTA EXTERNA,EsSalud,MEDICINA,MEDICINA,DOMICILIO,0,0,E11.621; L08.9; E11.649,10
+DEMO-10,"Historia clínica inventada para demostración. No corresponde a ningún paciente real.
 
-Service: ORTHOPAEDICS
+Servicio: TRAUMATOLOGÍA
 
-Chief Complaint: Right hip pain after a fall at home.
+Motivo de ingreso: Dolor de cadera derecha tras una caída en el domicilio.
 
-Major Surgical or Invasive Procedure: Right hip hemiarthroplasty.
+Procedimiento quirúrgico o invasivo mayor: Hemiartroplastia de cadera derecha.
 
-History of Present Illness: A 75-year-old woman tripped over a rug at home and was found to have a displaced right femoral neck fracture.
+Enfermedad actual: Mujer de 75 años que tropezó con una alfombra en su domicilio; se diagnosticó fractura desplazada del cuello del fémur derecho.
 
-Brief Hospital Course: Within minutes of the first preoperative dose of intravenous cefazolin she developed diffuse hives, wheezing and a blood pressure of 70/40. This was an anaphylactic reaction to cefazolin, treated with intramuscular epinephrine, intravenous diphenhydramine and methylprednisolone, with full recovery. Surgery was postponed by one day and performed with clindamycin prophylaxis without further problems. Her allergy list was updated to include cefazolin.
+Evolución en la hospitalización: A los pocos minutos de la primera dosis preoperatoria de cefazolina endovenosa presentó urticaria generalizada, sibilancias y presión arterial de 70/40. Se trató de una reacción anafiláctica a la cefazolina, tratada con epinefrina intramuscular, difenhidramina y metilprednisolona endovenosas, con recuperación completa. La cirugía se postergó un día y se realizó con profilaxis con clindamicina, sin otros problemas. Se actualizó su registro de alergias para incluir la cefazolina.
 
-Discharge Diagnosis: Right femoral neck fracture status post hemiarthroplasty. Anaphylaxis to cefazolin.
+Diagnóstico de alta: Fractura del cuello femoral derecho, postoperada de hemiartroplastia. Anafilaxia a cefazolina.
 
-Discharge Disposition: Rehabilitation facility.
+Destino al alta: Centro de rehabilitación.
 
-Discharge Condition: Stable.
-",75,4.0,1,5.0,2,2,0,20,0,Mujer,EW EMER.,EMERGENCY ROOM,Medicare,ORTHO,ORTHO,REHAB,1,0,S72.001A; T88.6XXA; Z88.1,10
+Condición al alta: Estable.
+",75,4.0,1,5.0,2,2,0,20,0,Mujer,EMERGENCIA,EMERGENCIA,SIS,TRAUMATOLOGÍA,TRAUMATOLOGÍA,REHABILITACIÓN,1,0,S72.001A; T88.6XXA; Z88.1,10

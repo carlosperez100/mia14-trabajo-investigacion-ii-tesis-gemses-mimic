@@ -10,9 +10,12 @@ abre si su SHA-256 coincide con todas las huellas que exige su origen:
     se abre, porque quien pueda cambiar el modelo también puede cambiar la ficha que está a su lado;
   - cualquier otra ruta (por ejemplo, --modelo del lote): la de su ficha y la huella esperada que indica el usuario.
 En el servidor de demostración (PROTOTIPO_SERVIDOR=1) solo se abre el modelo de demostración.
+Con el modelo de demostración se abre además, si está y sus huellas coinciden, el modelo que propone el Id. de Evento
+del Anexo N.° 02 (prototipo/anexo02_texto.py). El modelo de la tesis es binario y no lo tiene.
 La huella se calcula sobre los mismos bytes que luego se abren, sin volver a leer el archivo.
 
-El detector solo marca. No muestra términos, coeficientes ni resaltados del texto, y la decisión es del revisor.
+El detector marca y, con el modelo de demostración, propone el Id. de Evento. No muestra términos, coeficientes ni
+resaltados del texto, y la decisión de confirmar o no el evento es de una persona.
 """
 import hashlib
 import io
@@ -25,7 +28,7 @@ import joblib
 import numpy as np
 import sklearn
 
-from . import codigos, contrato
+from . import anexo02_texto, codigos, contrato
 from .rutas import SRC, modo_servidor, ruta_modelo_demo, ruta_modelo_local, sha256_esperado
 
 if str(SRC) not in sys.path:
@@ -43,6 +46,7 @@ class Detector:
     ficha: dict
     ruta: Path
     avisos: list = field(default_factory=list)
+    anexo02: object = None          # modelo del Id. de Evento (solo con el de demostración)
 
     @property
     def tipo(self):
@@ -51,6 +55,11 @@ class Detector:
     @property
     def es_demo(self):
         return self.tipo == "demostracion"
+
+    @property
+    def idioma(self):
+        """Idioma del texto con que se entrenó: el de su ficha o, si no lo declara, inglés (MIMIC-IV)."""
+        return self.ficha.get("idioma", "inglés")
 
     def probabilidades(self, tabla):
         return self.pipe.predict_proba(tabla[["text"] + contrato.VARIABLES])[:, 1]
@@ -113,7 +122,18 @@ def cargar(ruta=None, huella_esperada=None):
     if version and version != sklearn.__version__:
         avisos.append(f"El modelo se entrenó con scikit-learn {version} y el entorno tiene {sklearn.__version__}.")
     pipe = joblib.load(io.BytesIO(datos))              # joblib usa pickle: solo llega aquí con las huellas verificadas
-    return Detector(pipe, huella, ficha, ruta, avisos)
+    det = Detector(pipe, huella, ficha, ruta, avisos)
+    # El modelo del Id. de Evento solo acompaña al modelo de demostración de su carpeta, que ya se abre con la misma
+    # confianza (su ficha). Junto a un modelo local u otro modelo no se abre: su ficha diría lo que quisiera quien la
+    # escribió, y la huella fijada en el .env no lo cubre.
+    if det.es_demo and _misma_ruta(ruta, ruta_modelo_demo()):
+        try:
+            det.anexo02 = anexo02_texto.cargar(anexo02_texto.ruta_companero(ruta), huella)
+        except anexo02_texto.ErrorAnexo02 as e:
+            det.avisos.append(f"{e} El Id. de Evento lo elige quien valida.")
+    else:
+        det.avisos.append("Este modelo no propone el Id. de Evento del Anexo N.° 02: lo elige quien valida.")
+    return det
 
 
 def detectar(detector, epicrisis):
@@ -128,14 +148,15 @@ def detectar(detector, epicrisis):
     if not validas:
         return [], errores
     p = detector.probabilidades(contrato.a_tabla(validas))
+    propuestas = detector.anexo02.proponer([e.texto for e in validas]) if detector.anexo02 else [[] for _ in validas]
     salida = []
-    for ep, prob in zip(validas, p):
+    for ep, prob, prop in zip(validas, p, propuestas):
         sin_codigo, anotados = codigos.revisar(ep.codigos_cie, ep.version_cie)
         marca = bool(prob >= contrato.CORTE)
         salida.append(contrato.Deteccion(
             id_epicrisis=ep.id_epicrisis, probabilidad=round(float(prob), 4), marca=marca, sin_codigo=sin_codigo,
             cola=contrato.cola(marca, sin_codigo), codigos_evento=anotados, corte=contrato.CORTE,
-            modelo_sha256=detector.sha256, modelo_tipo=detector.tipo))
+            modelo_sha256=detector.sha256, modelo_tipo=detector.tipo, eventos_anexo02=prop if marca else []))
     return salida, errores
 
 

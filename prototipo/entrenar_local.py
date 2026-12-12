@@ -71,8 +71,9 @@ def _commit():
         return None
 
 
-def entrenar(X, y, salida, tipo, procedencia):
-    """Ajusta el pipeline, guarda el .joblib y su ficha, y devuelve la ficha (con la huella SHA-256)."""
+def entrenar(X, y, salida, tipo, procedencia, idioma=None):
+    """Ajusta el pipeline, guarda el .joblib y su ficha, y devuelve la ficha (con la huella SHA-256). El idioma del texto
+    queda en la ficha cuando se indica; el modelo de la tesis lee epicrisis en inglés (MIMIC-IV)."""
     t0 = time.time()
     pipe, p, semilla = construir_pipeline()
     X = X[["text"] + contrato.VARIABLES]
@@ -98,6 +99,8 @@ def entrenar(X, y, salida, tipo, procedencia):
                     "pandas": pd.__version__},
         "segundos": round(time.time() - t0, 1),
     }
+    if idioma:
+        ficha["idioma"] = idioma
     salida.with_suffix(".ficha.json").write_text(json.dumps(ficha, indent=2, ensure_ascii=False), encoding="utf-8")
     return ficha
 

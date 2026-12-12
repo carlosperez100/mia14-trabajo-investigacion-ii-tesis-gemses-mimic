@@ -1,20 +1,26 @@
 # Prototipo del sistema de detección y priorización de eventos adversos
 
-El prototipo integra en una aplicación local los tres pasos del sistema, que son la detección de posibles eventos adversos en la epicrisis, la revisión de cada caso por una persona y la priorización de los eventos confirmados. La priorización se aplica a los ERSP (eventos relacionados con la seguridad del paciente) por medio de la Matriz de Priorización GEMSES, calculada según los num. 19.9 a 19.13 y el Anexo N.° 03 de la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01. La aplicación corre solo en la máquina del usuario, salvo la copia de demostración del servidor (sección 12), y la demostración usa epicrisis inventadas y un modelo entrenado con ellas, por lo que sus resultados no tienen valor clínico.
+El prototipo integra en una aplicación el ciclo de gestión de los eventos adversos. Identifica el evento en la historia clínica, lo pasa a una persona que lo valida, prioriza los eventos confirmados, registra el plan de acción y verifica si el evento sigue apareciendo. La priorización se aplica a los ERSP (eventos relacionados con la seguridad del paciente) por medio de la Matriz de Priorización GEMSES, calculada según los num. 19.9 a 19.13 y el Anexo N.° 03 de la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01.
+
+La aplicación corre en la máquina del usuario, salvo la copia de demostración del servidor (sección 12). La demostración usa historias clínicas inventadas en español y un modelo entrenado con ellas, por lo que sus resultados no tienen valor clínico.
 
 ## 1. Flujo del sistema
 
-Como se aprecia en la Tabla 1, cada paso tiene un responsable y una fuente para su criterio. El modelo solo marca la epicrisis, la decisión sobre la existencia del evento corresponde al revisor y la Matriz se calcula únicamente con los eventos que el revisor confirmó, salvo los ERSP inventados que carga la demostración.
+Como se aprecia en la Tabla 1, cada paso tiene un responsable y una fuente para su criterio. El modelo solo propone. La decisión sobre la existencia del evento corresponde al revisor, y la Matriz se calcula únicamente con los eventos que el revisor confirmó, salvo los ERSP inventados que carga la demostración.
 
 Tabla 1. Pasos del prototipo
 
 | Paso | Qué hace | Quién decide | Fuente del criterio |
 |---|---|---|---|
-| 1. Detección | Calcula la probabilidad de evento adverso, marca la epicrisis con el corte de 0.5 y, si la epicrisis marcada no tiene ningún código de evento, la envía a la cola “Posible evento sin código” | El modelo marca, pero no decide | Plan de tesis, que define la detección como “la epicrisis sin código con probabilidad de 0.5 o más” |
-| 2. Revisión | Registra cada evento con su cita literal, gravedad, nexo con la atención, categoría ERSP, Id. de Evento del Anexo N.° 02, proceso y servicio, bloquea el registro que incumple las reglas del manual y envía a adjudicación los casos dudosos y los eventos centinela | El revisor | Manual de anotación v2 de la tesis (§1.2 a §5) y, para el Id. de Evento, el proceso y el servicio, Directiva N.° 7-OGCyH-ESSALUD-2020 V.01, num. 19.5 a 19.7 |
-| 3. Priorización | Agrupa los ERSP confirmados por proceso e Id. de Evento, hace el corte de 15 días, calcula los índices y asigna el nivel de gestión, el responsable y el comité | Cálculo sobre los eventos confirmados | Directiva N.° 7-OGCyH-ESSALUD-2020 V.01, num. 19.9 a 19.13 y Anexo N.° 03 |
+| 1. Identificar | Calcula la probabilidad de evento adverso de la historia clínica y la marca con el corte de 0.5. En la marcada, propone hasta tres Id. de Evento del Anexo N.° 02 con probabilidad de 0.5 o más, y cada código CIE de evento propone el suyo. Si la marcada no tiene ningún código CIE de evento en el alta, la envía a la cola “Posible evento sin código” | El modelo propone, pero no decide | Plan de tesis, que define la detección como “la epicrisis sin código con probabilidad de 0.5 o más”, y Anexo N.° 02 |
+| 2. Validar | Una persona confirma cada evento identificado, con su Id. de Evento, proceso, servicio y fecha, o no lo confirma y registra el motivo. El registro detallado con el manual de anotación v2 sigue en la misma pestaña: cita literal, gravedad, nexo, categoría ERSP y adjudicación de los dudosos y de los eventos centinela | El revisor | Directiva, num. 19.5 a 19.7, y manual de anotación v2 de la tesis (§1.2 a §5) |
+| 3. Priorizar | Agrupa los ERSP confirmados por proceso e Id. de Evento, hace el corte de 15 días, calcula los índices y asigna el nivel de gestión, el responsable y el comité | Cálculo sobre los eventos confirmados | Directiva, num. 19.9 a 19.13 y Anexo N.° 03 |
+| 4. Gestionar | Registra el plan de acción de cada grupo con los campos del Anexo N.° 04 (qué, cómo, quién, cuándo, dónde, por qué, cuánto, objetivo, indicador, basal y meta). Calcula el plazo para presentarlo, de 10 días hábiles desde el corte, y el de ejecución, de 2, 3 o 4 meses según el nivel. El plan solo se cierra como gestionado con su sustento | El responsable del nivel de gestión | Directiva, num. 21.3, 21.5, 21.6 y 21.8 y Anexo N.° 04 |
+| 5. Verificar y proyectar | Cuenta por trimestre los ERSP de cada evento y servicio y señala el que persiste. Verifica cada plan cerrado en los tres meses siguientes a su cierre: si el evento reaparece, la gestión no fue efectiva. Proyecta los ERSP a 3, 6 y 12 meses si no se hace nada, con su intervalo del 95 % | Cálculo; la lectura es del comité | La regla de verificación es un pedido del autor del 11 de diciembre de 2026 y la Directiva no la fija. La proyección es una regresión de Poisson sobre la serie mensual |
 
 Fuente: elaboración propia a partir de la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01 (EsSalud, 2020), del manual de anotación v2 y del plan de tesis.
+
+La pestaña Tablero reúne el ciclo en una sola vista. Muestra los eventos identificados, validados y confirmados, la Matriz vigente con sus niveles Verde, Amarillo y Rojo (num. 19.12), los planes en ejecución y vencidos, los grupos gestionados y la gestión efectiva o no efectiva. La proyección necesita al menos 6 meses de serie y 8 ERSP; con menos, la aplicación lo dice y no proyecta.
 
 ## 2. Cómo ejecutar la demostración
 
@@ -24,7 +30,7 @@ Los comandos se ejecutan desde la raíz del repositorio con Python 3.13. La apli
    ```bash
    pip install -r prototipo/requirements.txt
    ```
-2) Entrenar el modelo de demostración con 600 epicrisis inventadas, de las cuales 322 tienen un evento, lo que toma unos segundos.
+2) Entrenar el modelo de demostración con 600 historias clínicas inventadas en español, de las cuales 302 tienen un evento. El mismo comando entrena el modelo que propone el Id. de Evento, con 13 eventos del Anexo N.° 02. Toma unos segundos.
    ```bash
    python -m prototipo.modelo_demo
    ```
@@ -32,9 +38,10 @@ Los comandos se ejecutan desde la raíz del repositorio con Python 3.13. La apli
    ```bash
    streamlit run prototipo/app.py
    ```
-4) En la barra lateral, cargar las 10 epicrisis inventadas y los ERSP inventados del semestre. En la interfaz, cada caso se llama “historia clínica”, porque reúne la epicrisis, las 18 variables de la hospitalización y los códigos CIE del alta; por eso los botones dicen “historias clínicas inventadas”. El botón de la tanda al azar solo se activa con el modelo de demostración, y las cargas de demostración no reemplazan un identificador que un usuario ya cargó. También se puede cargar una tanda de 100 epicrisis inventadas al azar, que cambia con cada clic y reemplaza a la anterior. Esas epicrisis salen de la misma plantilla del entrenamiento, no llevan códigos CIE y no sirven para medir el desempeño del modelo.
-5) En la pestaña de revisión, elegir una epicrisis de la cola “Posible evento sin código”, copiar de su texto la cita ancla, completar el formulario, registrar el evento y cerrar el caso. Si la epicrisis no tiene ningún evento anotable, el caso se cierra sin eventos y con su motivo.
-6) En la pestaña de priorización, revisar la Matriz con la fecha de corte del día y descargarla en CSV o en Excel. Si no se configuró la tabla local de impactos (sección 10, limitación 5), antes se valoran los cuatro impactos de cada evento en la tabla que muestra la misma pestaña.
+4) En la barra lateral, pulsar “Cargar la demostración completa”, que carga las 10 historias clínicas inventadas, 100 más al azar y un historial inventado de 24 meses con planes de acción. También se pueden cargar por separado. En la interfaz, cada caso se llama “historia clínica”, porque reúne la epicrisis, las 18 variables de la hospitalización y los códigos CIE del alta; por eso los botones dicen “historias clínicas inventadas”. El botón de la tanda al azar solo se activa con el modelo de demostración, y las cargas de demostración no reemplazan un identificador que un usuario ya cargó. También se puede cargar una tanda de 100 epicrisis inventadas al azar, que cambia con cada clic y reemplaza a la anterior. Esas epicrisis salen de la misma plantilla del entrenamiento, no llevan códigos CIE y no sirven para medir el desempeño del modelo.
+5) En “2 · Validar”, confirmar o no confirmar cada evento identificado. Al no confirmar, el motivo es obligatorio.
+6) En “3 · Priorizar”, revisar la Matriz con la fecha de corte del día y descargarla en CSV o en Excel. Si no se configuró la tabla local de impactos (sección 10, limitación 5), antes se valoran los cuatro impactos de cada evento en la tabla que muestra la misma pestaña.
+7) En “4 · Gestionar”, registrar el plan de acción de un grupo de la Matriz y su avance. En “5 · Verificar y proyectar”, revisar si el evento persiste, si la gestión fue efectiva y la proyección a 3, 6 y 12 meses.
 
 La base de datos, la bitácora y los modelos se guardan en la carpeta local del prototipo, que por defecto es `~/.mia14_prototipo` y se puede cambiar con la variable PROTOTIPO_DATOS del `.env`. De esta manera, ninguno de esos archivos entra al repositorio.
 
@@ -44,22 +51,22 @@ Las 10 epicrisis de `prototipo/datos_demo/epicrisis_demo.csv` se redactaron para
 
 Tabla 2. Epicrisis inventadas y resultado esperado de la revisión
 
-| Epicrisis | Caso | Códigos CIE-10 | Cola con el modelo de demostración | Resultado esperado de la revisión |
-|---|---|---|---|---|
-| DEMO-01 | Artroplastia de cadera con caída en el hospital y fractura de radio | M16.11; Z96.641; I10 | Posible evento sin código | 202 · Caída de paciente |
-| DEMO-02 | Insuficiencia cardíaca sin evento | I50.23; I25.5 | No marcada | Sin evento |
-| DEMO-03 | Lesión renal aguda atribuida a la vancomicina | L03.115; N17.9; E11.9 | Posible evento sin código | 7021 · Reacción adversa al medicamento |
-| DEMO-04 | Colecistectomía laparoscópica con infección de la herida operatoria | K80.20; T81.41XA; B95.61 | Marcada, con código de evento | 604 · Infección del sitio quirúrgico superficial |
-| DEMO-05 | Choque séptico con lesión renal aguda multifactorial | R65.21; N17.9; B96.20 | Posible evento sin código | Sin evento, por explicación competidora (R-11, nexo C2) |
-| DEMO-06 | Neumotórax tras la colocación de un catéter venoso central | K26.4; D62 | Posible evento sin código | 8016 · Neumotórax |
-| DEMO-07 | Artroplastia de rodilla sin complicaciones | M17.12; Z96.652 | No marcada | Sin evento |
-| DEMO-08 | Úlcera por presión sacra en estadio 3 adquirida en el hospital | J44.1; Z99.81 | Posible evento sin código | 2018 · UPP III |
-| DEMO-09 | Dosis duplicada de insulina glargina con hipoglucemia | E11.621; L08.9; E11.649 | Posible evento sin código | 705 · Dosis o frecuencia errónea |
-| DEMO-10 | Fractura del cuello femoral con anafilaxia a la cefazolina | S72.001A; T88.6XXA; Z88.1 | Marcada, con código de evento | 7021 · Reacción adversa al medicamento |
+| Historia | Caso | Códigos CIE-10 | Cola con el modelo de demostración | Id. de Evento que propone el sistema | Resultado esperado de la validación |
+|---|---|---|---|---|---|
+| DEMO-01 | Artroplastia de cadera con caída en el hospital y fractura de radio | M16.11; Z96.641; I10 | Posible evento sin código | 202 | 202 · Caída de paciente |
+| DEMO-02 | Insuficiencia cardíaca sin evento | I50.23; I25.5 | No marcada | Ninguno | Sin evento |
+| DEMO-03 | Lesión renal aguda atribuida a la vancomicina | L03.115; N17.9; E11.9 | Posible evento sin código | 7021 | 7021 · Reacción adversa al medicamento |
+| DEMO-04 | Colecistectomía laparoscópica con infección de la herida operatoria | K80.20; T81.41XA; B95.61 | Marcada, con código de evento | 604 | 604 · Infección del sitio quirúrgico superficial |
+| DEMO-05 | Choque séptico con lesión renal aguda multifactorial | R65.21; N17.9; B96.20 | Posible evento sin código | 7021 y 602 | No se confirma: explicación competidora (R-11, nexo C2) |
+| DEMO-06 | Neumotórax tras la colocación de un catéter venoso central | K26.4; D62 | Posible evento sin código | 8016 | 8016 · Neumotórax |
+| DEMO-07 | Artroplastia de rodilla sin complicaciones | M17.12; Z96.652 | No marcada | Ninguno | Sin evento |
+| DEMO-08 | Úlcera por presión sacra en estadio 3 adquirida en el hospital | J44.1; Z99.81 | Posible evento sin código | 2018 y 2017 | 2018 · UPP III |
+| DEMO-09 | Dosis duplicada de insulina glargina con hipoglucemia | E11.621; L08.9; E11.649 | Posible evento sin código | 705 | 705 · Dosis o frecuencia errónea |
+| DEMO-10 | Fractura del cuello femoral con anafilaxia a la cefazolina | S72.001A; T88.6XXA; Z88.1 | Marcada, con código de evento | 7021 | 7021 · Reacción adversa al medicamento |
 
-Fuente: elaboración propia. La cola es la que asignó el modelo de demostración en la prueba del 11 de noviembre de 2026.
+Fuente: elaboración propia. La cola y el Id. de Evento son los que asignaron los modelos de demostración en español en la prueba del 11 de diciembre de 2026.
 
-Asimismo, el botón de ERSP inventados carga 48 registros de 16 grupos de proceso e Id. de Evento, con fechas dentro de los 178 días que terminan en la fecha del día. De ellos, 8 grupos tienen un registro en los 14 días que terminan en esa fecha, de modo que la Matriz de la demostración parte con 8 filas, a las que se suman los eventos que se confirmen en la revisión. Cada vez que se pulsa, el botón reemplaza los ERSP inventados que se cargaron antes, con el fin de no duplicar la frecuencia de ningún grupo.
+Asimismo, el botón del historial carga 289 ERSP inventados de 24 meses, de 10 grupos de evento y servicio con tendencias distintas, y cinco planes de acción. Las fechas se cuentan hacia atrás desde el día de la carga. Con la carga del 11 de diciembre de 2026, dos planes resultaron efectivos, uno no efectivo, uno vencido sin verificación y uno en ejecución. Cada vez que se pulsa, el botón reemplaza el historial que se cargó antes, para no duplicar la frecuencia de ningún grupo.
 
 ## 4. Detección por lote
 
@@ -73,19 +80,25 @@ Con `--guardar`, las epicrisis y sus detecciones se registran en la base local p
 
 La epicrisis que no cumple el contrato no detiene el lote, ya que se informa en la consola con su motivo y con su identificador o, si este no es válido, con su número de fila. En cambio, un identificador válido repetido detiene el lote antes de calcular, porque no se sabría a qué epicrisis corresponde cada detección.
 
+Además del CSV, la pestaña “1 · Identificar” recibe historias clínicas por dos vías de interoperabilidad. La primera es un Bundle de HL7 FHIR R4 con los recursos Encounter, Patient, Condition (CIE-10, CIE-10-CM o CIE-9-CM), DocumentReference o Composition (resumen de alta, LOINC 18842-5) y MedicationRequest. La pestaña ofrece un Bundle de ejemplo con las 10 historias inventadas.
+
+La segunda es una consulta a una base de datos de historias clínicas. Solo se aceptan consultas SELECT o WITH, la base SQLite se abre en modo de solo lectura y otros motores se conectan con SQLAlchemy. En el servidor solo se ofrece la base de demostración.
+
+En las tres vías manda el dato estructurado de la fuente, y el texto completa lo que falta. En la entrada de una sola historia nadie llena variables a mano: se toman del texto y lo que no consta no se considera. Por último, los ERSP confirmados se exportan como un Bundle de HL7 FHIR R4 con un recurso AdverseEvent por evento, con el código del Anexo N.° 02 en un sistema de codificación local.
+
 ## 5. Contrato de entrada y salida
 
-La Tabla 3 resume el contrato del detector (versión 1.0), el cual se valida antes de calcular cualquier probabilidad. La epicrisis que no lo cumple no se procesa, y la aplicación informa el motivo sin detener el resto del lote.
+La Tabla 3 resume el contrato del detector (versión 1.1), el cual se valida antes de calcular cualquier probabilidad. La epicrisis que no lo cumple no se procesa, y la aplicación informa el motivo sin detener el resto del lote.
 
 Tabla 3. Contrato de entrada y salida del detector
 
 | Campo | Contenido | Regla |
 |---|---|---|
 | id_epicrisis | Identificador que asigna el usuario | De 1 a 64 letras, dígitos, guiones, guiones bajos o puntos. El contrato pide no usar un identificador de MIMIC-IV, lo cual queda a cargo del usuario, porque la aplicación no lo comprueba |
-| texto | Epicrisis en inglés | 100 caracteres o más, el largo mínimo con que se armó el corpus de entrenamiento |
-| 18 variables de la hospitalización | Edad, horas en emergencia, número de servicios, estancia, traslados, unidades, días en UCI, medicamentos y cultivos; sexo, tipo de ingreso, procedencia, seguro, servicio al ingreso y al alta, y destino al alta; paso por un servicio quirúrgico y por UCI | Opcionales. Las numéricas deben ser números finitos y no negativos, y las de paso valen 0 o 1. El faltante se imputa igual que en el entrenamiento, y la categoría que el modelo no vio pasa a la categoría infrecuente, si el codificador la formó, o se codifica con ceros |
+| texto | Epicrisis en el idioma del modelo: español con el modelo de demostración e inglés con el modelo local de MIMIC-IV | 100 caracteres o más, el largo mínimo con que se armó el corpus de entrenamiento |
+| 18 variables de la hospitalización | Edad, horas en emergencia, número de servicios, estancia, traslados, unidades, días en UCI, medicamentos y cultivos; sexo, tipo de ingreso, procedencia, seguro, servicio al ingreso y al alta, y destino al alta; paso por un servicio quirúrgico y por UCI | Opcionales. Si la fuente no las trae, se toman del texto cuando este las consigna, y lo que no consta no se considera. Las numéricas deben ser números finitos y no negativos, y las de paso valen 0 o 1. El faltante se imputa igual que en el entrenamiento, y la categoría que el modelo no vio pasa a la categoría infrecuente, si el codificador la formó, o se codifica con ceros |
 | codigos_cie y version_cie | Códigos CIE del alta, separados por punto y coma, y su versión | La versión vale 10 por defecto, o 9 |
-| Salida | Probabilidad, marca, indicador de “sin código”, cola, códigos de evento, corte, huella SHA-256 y tipo del modelo, versión del contrato, fecha y hora | No repite el texto de la epicrisis |
+| Salida | Probabilidad, marca, indicador de “sin código”, cola, códigos de evento, Id. de Evento propuestos con su probabilidad, corte, huella SHA-256 y tipo del modelo, versión del contrato, fecha y hora | No repite el texto de la epicrisis |
 
 Fuente: elaboración propia a partir del contrato del detector.
 
@@ -147,7 +160,7 @@ Las reglas de bloqueo del manual impiden, entre otros casos, registrar un evento
 
 ## 9. Contraste con el marco del autor para proyectos de salud
 
-El marco del autor para proyectos de salud reúne cuatro criterios propios, con los cuales se contrasta toda incorporación de tecnología. Como se aprecia en la Tabla 4, el prototipo cumple parte de ellos, no cumple la interoperabilidad en esta etapa y deja pendiente el ensayo con revisores y con el modelo local.
+El marco del autor para proyectos de salud reúne cuatro criterios propios, con los cuales se contrasta toda incorporación de tecnología. Como se aprecia en la Tabla 4, el prototipo cumple parte de ellos, cubre la interoperabilidad solo en parte y deja pendiente el ensayo con revisores y con el modelo local.
 
 Tabla 4. Contraste del prototipo con el marco del autor
 
@@ -156,28 +169,38 @@ Tabla 4. Contraste del prototipo con el marco del autor
 | 1. Simulación en los tres enfoques de seguridad del paciente | En el enfoque proactivo (S3), la demostración con epicrisis inventadas permite ensayar el recorrido completo antes de usarlo con epicrisis reales; falta repetir ese ensayo con revisores y con el modelo local. Los enfoques reactivo (S1) y cotidiano (S2) no aplican a esta etapa. |
 | 2. Competencias no delegables a la IA | El juicio clínico adaptativo queda en el revisor, porque el modelo solo marca y ninguna epicrisis pasa a la Matriz sin su decisión. La alianza terapéutica, la seguridad psicológica y la paradoja tecnológica no aplican a esta etapa. |
 | 3. Tres estrategias de impacto hacia 2027 | Se alinea con la seguridad integrada al proceso, por la trazabilidad de cada decisión y la analítica de los ERSP confirmados que hace la Matriz. El hospital diseñado alrededor del flujo y la experiencia con continuidad no aplican. |
-| 4. Tecnología avanzada: invertir donde cambia el resultado | El problema que atiende es el evento adverso no registrado, que el plan de tesis define como el “evento confirmado en la revisión ciega en una hospitalización sin ningún código de evento adverso”. La interoperabilidad no se cumple en esta etapa, porque el prototipo no se conecta a la historia clínica electrónica. La gobernanza de la IA comprende la validación clínica prevista en la revisión ciega, la privacidad, la supervisión humana y la auditoría por medio de la bitácora. |
+| 4. Tecnología avanzada: invertir donde cambia el resultado | El problema que atiende es el evento adverso no registrado, que el plan de tesis define como el “evento confirmado en la revisión ciega en una hospitalización sin ningún código de evento adverso”. La interoperabilidad se cubre en parte: el prototipo importa historias clínicas en HL7 FHIR R4, lee bases de datos en solo lectura y exporta los ERSP como AdverseEvent, pero falta probarlo con la historia clínica electrónica de una IPRESS. La gobernanza de la IA comprende la validación clínica prevista en la revisión ciega, la privacidad, la supervisión humana y la auditoría por medio de la bitácora. |
 
 Fuente: elaboración propia a partir del marco del autor para proyectos de salud.
 
 ## 10. Limitaciones
 
 1) El modelo de demostración se entrenó con 600 epicrisis inventadas por plantillas y no tiene valor clínico, ya que su único fin es mostrar el recorrido del sistema.
-2) El detector solo admite epicrisis en inglés, como las de MIMIC-IV, por lo que su uso con epicrisis de EsSalud exigiría un modelo entrenado y validado con ellas.
+2) El modelo de demostración trabaja en español, pero el modelo local solo admite epicrisis en inglés, como las de MIMIC-IV. Su uso con historias clínicas de EsSalud exigiría un modelo entrenado y validado con ellas.
 3) La regla de “sin código” aproxima la población de la HE2 y la HE3, pero no la reproduce, porque las tablas de la etiqueta se arman por hospitalización con el *pipeline* de la tesis y el prototipo solo conoce los códigos que se ingresan. Por ejemplo, un código de la equivalencia validado con evento, como J18.9 (neumonía, organismo no especificado) o A41.9 (septicemia no especificada), saca la epicrisis de esa cola aunque la condición haya sido el motivo del ingreso. En ese caso, el revisor la encuentra en la cola de marcadas con código. En sentido contrario, el criterio de la sección 7 sobre los códigos validados como “no es evento adverso” deja en la cola epicrisis que la población del plan excluiría.
 4) La sugerencia de Id. de Evento sale de la equivalencia y no indica si la condición estaba presente al ingreso, por lo que el revisor la confirma o la cambia.
 5) La tabla de impactos del Anexo N.° 02 no está en el repositorio, y sin ella el usuario valora los cuatro impactos de cada evento con la escala del num. 19.11 b. Además, la tabla extraída del Anexo N.° 02 trae un evento, el 6024, con valores fuera de esa escala, cuyo impacto se calcula con la suma ponderada de esos valores (sección 7, criterio 7) y se señala en pantalla.
 6) La fecha de cada ERSP es la que registra el revisor, que por defecto es la del día, y con ella se decide si el ERSP entra al periodo de corte y al semestre.
 7) Con pocos grupos, los percentiles casi no separan los niveles. Por ello, a criterio del autor, la aplicación avisa cuando la Matriz tiene menos de cuatro grupos, aunque la Directiva no fija un mínimo.
 8) El Dockerfile y los archivos de Compose no se probaron, porque la máquina de desarrollo no tiene Docker.
+9) El modelo que propone el Id. de Evento conoce solo los 13 eventos de la plantilla de demostración. Con historias reales haría falta entrenarlo con eventos confirmados.
+10) Las variables se toman del texto con reglas sobre encabezados y frases habituales, como “Servicio:”, “Destino al alta:” o “Mujer de 78 años”. Una redacción distinta puede quedar sin leer, y entonces esa variable no se considera.
+11) La proyección supone que la tendencia observada sigue igual. No incluye estacionalidad, y con menos de 6 meses de serie o menos de 8 ERSP no se calcula. Tampoco se calcula si los ERSP caen en menos de 3 meses distintos o si la tendencia ajustada los multiplica o divide por más de 10 en un año, porque en la prueba una serie con 8 ERSP en un solo mes llegó a proyectar 16 495 ERSP en 12 meses.
+12) El plazo de 10 días hábiles se cuenta de lunes a viernes y no descuenta los feriados. En una semana con feriado, el límite real es posterior al que muestra la aplicación.
+13) En SQLite, la consulta a la base de historias clínicas se detiene a los 15 segundos y no se aceptan textos de más de 100 000 caracteres. En otros motores, la solo lectura y el tiempo máximo dependen de la cuenta con que se conecta, que debe ser una cuenta que solo pueda leer.
 
 ## 11. Estructura y pruebas
 
 ```
 prototipo/
- ├── app.py               # interfaz local (Streamlit): detección, revisión, priorización y acerca del sistema
- ├── contrato.py          # contrato de entrada y salida del detector (versión 1.0)
- ├── detector.py          # carga del modelo con verificación de la huella y cálculo de la probabilidad
+ ├── app.py               # interfaz (Streamlit): tablero, identificar, validar, priorizar, gestionar, verificar y acerca del sistema
+ ├── vistas_ciclo.py      # pantallas del tablero, la validación, la gestión y la verificación
+ ├── ciclo.py             # plazos de los num. 21.3 y 21.6, persistencia por trimestre, verificación y proyección
+ ├── anexo02_texto.py     # modelo que propone el Id. de Evento del Anexo N.° 02 a partir del texto
+ ├── extraccion.py        # variables de la hospitalización tomadas del texto
+ ├── interoperabilidad.py # HL7 FHIR R4 de entrada y salida, y lectura de bases de historias clínicas
+ ├── contrato.py          # contrato de entrada y salida del detector (versión 1.1)
+ ├── detector.py          # carga de los modelos con verificación de la huella y cálculo de la probabilidad
  ├── codigos.py           # regla de “sin código”: familias de la etiqueta y equivalencia validada
  ├── revision.py          # criterios y reglas de bloqueo del manual de anotación v2
  ├── gemses.py            # Matriz de Priorización (num. 19.9 a 19.13 y Anexo N.° 03)
@@ -190,10 +213,10 @@ prototipo/
  ├── datos_demo/          # las 10 epicrisis inventadas
  ├── .streamlit/          # config.toml: atiende solo en 127.0.0.1 y sin estadísticas de uso
  └── requirements.txt, Dockerfile, compose.yaml y compose.vps.yml
-tests/                    # 43 pruebas (pytest)
+tests/                    # 79 pruebas (pytest)
 ```
 
-Las 43 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+Las 79 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. También cubren el ciclo de gestión: el generador en español, el modelo del Id. de Evento, la validación, los planes y sus plazos, la persistencia por trimestre, la proyección, las variables tomadas del texto y la entrada y salida FHIR y por base de datos. Una parte reproduce los casos que halló la auditoría del 11-12-2026, como las negaciones de UCI, el tablero sin Id. de Evento y las series con ERSP concentrados. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
 
 ## 12. Demostración en el servidor
 

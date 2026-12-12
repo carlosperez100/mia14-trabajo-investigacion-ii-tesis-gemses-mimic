@@ -20,5 +20,5 @@ COPY prototipo/ prototipo/
 RUN useradd --create-home prototipo && mkdir -p /datos && chown prototipo /datos
 USER prototipo
 EXPOSE 8501
-# Al primer arranque entrena el modelo de demostración si aún no está en /datos.
-CMD ["sh", "-c", "test -f /datos/modelo_demo.joblib || python -m prototipo.modelo_demo; exec streamlit run prototipo/app.py --server.address=0.0.0.0"]
+# Al primer arranque entrena el modelo de demostración y el del Id. de Evento si falta alguno en /datos.
+CMD ["sh", "-c", "test -f /datos/modelo_demo.joblib -a -f /datos/modelo_demo_anexo02.joblib || python -m prototipo.modelo_demo; exec streamlit run prototipo/app.py --server.address=0.0.0.0"]

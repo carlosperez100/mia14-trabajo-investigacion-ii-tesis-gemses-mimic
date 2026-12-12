@@ -161,7 +161,7 @@ def test_tanda_al_azar_de_epicrisis_inventadas(modelo, tmp_path, monkeypatch):
     assert (s1, s2) == (123, 456) and len(a) == modelo_demo.N_AZAR == 100
     assert [e.id_epicrisis for e in a] == [f"AZAR-{i:03d}" for i in range(1, 101)]
     assert all(not contrato.validar(e) and not e.codigos_cie for e in a)
-    assert all(e.texto.startswith("Invented discharge summary for demonstration. No real patient.") for e in a)
+    assert all(e.texto.startswith("Historia clínica inventada para demostración. No corresponde a ningún paciente real.") for e in a)
     assert [e.texto for e in a] == [e.texto for e in a_otra_vez] and [e.texto for e in a] != [e.texto for e in b]
     rng = modelo_demo.np.random.default_rng                     # la semilla nueva nunca es la del entrenamiento
     monkeypatch.setattr(modelo_demo.np.random, "default_rng",

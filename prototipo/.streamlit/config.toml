@@ -21,4 +21,7 @@ showErrorDetails = "type"
 
 [theme]
 base = "light"
-primaryColor = "#1F4E79"
+# Colores de marca GEMSES: esmeralda (primario), tinta (texto) y un fondo secundario verde muy claro.
+primaryColor = "#0E6E5C"
+textColor = "#0C2624"
+secondaryBackgroundColor = "#EEF4F1"

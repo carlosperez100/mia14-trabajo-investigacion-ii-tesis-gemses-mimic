@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-INTERFAZ LOCAL del prototipo (Streamlit): 1) detección, 2) revisión y 3) priorización con la Matriz de Priorización
-GEMSES, según la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01.
+INTERFAZ del prototipo (Streamlit): el ciclo completo de los eventos adversos de la historia clínica, según la Directiva
+N.° 7-OGCyH-ESSALUD-2020 V.01: tablero, 1) identificar (texto, CSV, HL7 FHIR R4 o base de datos), 2) validar (confirmar o
+no confirmar con motivo), 3) priorizar con la Matriz de Priorización GEMSES, 4) gestionar con el plan de acción y
+5) verificar si el evento reaparece y proyectar la tendencia a 3, 6 y 12 meses.
 
 Ejecutar desde la raíz del repositorio:   streamlit run prototipo/app.py
 Atiende solo en 127.0.0.1 (prototipo/.streamlit/config.toml, que Streamlit lee desde la carpeta del script) y se
@@ -11,6 +13,7 @@ demostración y avisa que no se ingresen epicrisis reales.
 """
 import html
 import io
+import json
 import os
 import sys
 from datetime import date
@@ -24,10 +27,11 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from prototipo import almacen, catalogo, contrato, detector, gemses, modelo_demo, revision  # noqa: E402
-from prototipo.rutas import DEMO, modo_servidor  # noqa: E402
+from prototipo import (almacen, catalogo, contrato, detector, extraccion, gemses, interoperabilidad, modelo_demo,  # noqa: E402
+                       revision, vistas_ciclo)
+from prototipo.rutas import DEMO, dir_datos, modo_servidor  # noqa: E402
 
-st.set_page_config(page_title="Prototipo · eventos adversos y Matriz GEMSES", page_icon="🩺", layout="wide")
+st.set_page_config(page_title="Eventos adversos en la historia clínica · ciclo de gestión", page_icon="🩺", layout="wide")
 
 # Privacidad: fuera del contenedor, la aplicación solo atiende en esta máquina. En el contenedor escucha en 0.0.0.0: en
 # local el puerto se publica solo en 127.0.0.1 (compose.yaml) y en el servidor no se publica (compose.vps.yml, Traefik
@@ -48,10 +52,20 @@ try { const d = window.parent.document; d.documentElement.setAttribute('translat
 
 st.markdown("""<style>
 .epicrisis {white-space: pre-wrap; font-family: Consolas, 'Courier New', monospace; font-size: 0.86rem; line-height: 1.45;}
-.banda-demo {background: #9B2226; color: #fff; padding: 0.45rem 0.8rem; border-radius: 6px; font-weight: 600;}
+.banda-demo {background: #FBF3DC; color: #0C2624; border-left: 5px solid #C9A227; padding: 0.45rem 0.8rem;
+              border-radius: 4px; font-weight: 600;}
+h1, h2, h3, h4, h5 {color: #0A2A4A;}
+[data-testid="stMetricValue"] {color: #0E6E5C;}
+[data-testid="stSidebar"] {border-right: 3px solid #C9A227;}
+.stTabs [data-baseweb="tab"] p {font-weight: 600;}
 </style>""", unsafe_allow_html=True)
 
-COLOR_NIVEL = {"I": "#d4edda", "II": "#fff3cd", "III": "#f5c6cb"}
+COLOR_NIVEL = vistas_ciclo.TINTE_NIVEL      # Verde, Amarillo y Rojo del num. 19.12, en tintes claros
+# La cola guardada no cambia (contrato.COLAS); en pantalla se dice de qué código se trata: el CIE del alta, no el Id. de
+# Evento del Anexo N.° 02.
+COLA_TEXTO = {contrato.COLAS["sin_codigo"]: "Marcada, sin código CIE de evento en el alta (posible evento no codificado)",
+              contrato.COLAS["con_codigo"]: "Marcada, con código CIE de evento en el alta",
+              contrato.COLAS["no_marcada"]: "No marcada"}
 CLAVES_EVENTO = {"ev_cita": "", "ev_grav": "E", "ev_d2b": "b", "ev_nexo": "C4", "ev_vb0": False, "ev_vb1": False,
                  "ev_vb2": False, "ev_d3": "No", "ev_ersp": "EA", "ev_crit": "", "ev_cdes": "", "ev_e0": False,
                  "ev_e1": False, "ev_e2": False, "ev_e3": False, "ev_proc": "Hospitalización", "ev_serv": "",
@@ -142,12 +156,22 @@ def _cargar_epicrisis_al_azar():
                                            + _aviso_omitidas(omitidas))
 
 
-def _cargar_ersp_demo():
-    tabla = modelo_demo.ersp_demo(date.today())
+def _cargar_historial_demo():
+    eventos, planes = modelo_demo.historial_demo(date.today())
     with almacen.conexion() as con:
-        almacen.cargar_ersp_demo(con, tabla)
-    avisar("aviso_lateral", "success", f"{len(tabla)} ERSP inventados cargados en los últimos seis meses; los cargados antes "
-                                       "se reemplazaron.")
+        almacen.cargar_historial_demo(con, eventos, planes)
+    avisar("aviso_lateral", "success", f"Historial inventado de 24 meses: {len(eventos)} ERSP confirmados y {len(planes)} planes "
+                                       "de acción; el historial cargado antes se reemplazó.")
+
+
+def _cargar_todo_demo():
+    _cargar_epicrisis_demo()
+    _cargar_epicrisis_al_azar()
+    _cargar_historial_demo()
+    with almacen.conexion() as con:
+        n = len(almacen.identificados(con, ["pendiente"]))
+    avisar("aviso_lateral", "success", f"Demostración completa cargada: {len(ejemplos())} historias de ejemplo, "
+                                       f"{modelo_demo.N_AZAR} al azar y el historial de 24 meses. {n} eventos esperan validación.")
 
 
 def _borrar_demo():
@@ -167,30 +191,22 @@ def _prefill_ejemplo():
     if not sel:
         return
     fila = ejemplos().set_index("id_epicrisis").loc[sel]
-    det, _ = obtener_detector()
-    cats = det.categorias() if det else {}
     st.session_state.update(f_id=sel, f_texto=fila.texto, f_codigos=fila.codigos_cie, f_version=int(fila.version_cie or 10),
                             f_reemplazar=False)         # reemplazar borra la revisión: solo si el revisor lo marca
-    for n in contrato.NUMERICAS:
-        st.session_state[f"f_{n}"] = fila.get(n, "")
-    for n in contrato.CATEGORICAS:
-        v = fila.get(n, "")
-        st.session_state[f"f_{n}"] = v if v in cats.get(n, []) else ""
-    for n in contrato.BINARIAS:
-        st.session_state[f"f_{n}"] = fila.get(n, "")
 
 
 def _detectar_una():
     det, _ = obtener_detector()
     s = st.session_state
-    variables = {n: s.get(f"f_{n}", "") for n in contrato.VARIABLES}
-    ep = contrato.Epicrisis(s.get("f_id", "").strip(), s.get("f_texto", ""), {k: v for k, v in variables.items() if v != ""},
+    ep = contrato.Epicrisis(s.get("f_id", "").strip(), s.get("f_texto", ""), {},
                             contrato.leer_codigos(s.get("f_codigos", "")), int(s.get("f_version", 10)))
+    ep, tomadas = extraccion.completar(ep, det.categorias())        # nadie llena variables a mano: salen del texto
     dets, errores = detector.detectar(det, [ep])
     if errores:
         s["res_una"] = {"errores": sum(errores.values(), [])}
         return
-    res = {"deteccion": dets[0].como_dict(), "avisos": detector.categorias_no_vistas(det, [ep])}
+    res = {"deteccion": dets[0].como_dict(), "avisos": detector.categorias_no_vistas(det, [ep]),
+           "variables": extraccion.resumen({}, tomadas)}
     with almacen.conexion() as con:
         if almacen.existe(con, ep.id_epicrisis) and not s.get("f_reemplazar"):
             res["info"] = (f"La historia clínica {ep.id_epicrisis} ya estaba registrada: la detección se muestra, pero no se guardó. "
@@ -266,7 +282,7 @@ def _guardar_impactos(tabla):
 def barra_lateral(det, error):
     with st.sidebar:
         st.markdown("### Prototipo del sistema")
-        st.caption("Detección → revisión → Matriz de Priorización")
+        st.caption("Identificar → validar → priorizar → gestionar → verificar")
         if det is None:
             st.error(error)
             st.button("Entrenar el modelo de demostración", on_click=_entrenar_demo, type="primary", width="stretch")
@@ -282,6 +298,9 @@ def barra_lateral(det, error):
         st.text_input("Revisor", key="revisor", help="Nombre o código de quien revisa; queda en la bitácora.")
         st.divider()
         st.markdown("**Datos de demostración**")
+        st.button("Cargar la demostración completa", on_click=_cargar_todo_demo, type="primary", width="stretch",
+                  disabled=det is None or not det.es_demo,
+                  help="Las 10 historias de ejemplo, 100 al azar y un historial inventado de 24 meses con planes de acción.")
         st.button("Cargar o reiniciar las 10 historias clínicas inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
                   width="stretch")
         st.button(f"Cargar {modelo_demo.N_AZAR} historias clínicas inventadas al azar", on_click=_cargar_epicrisis_al_azar,
@@ -290,7 +309,8 @@ def barra_lateral(det, error):
                        "modelo y reemplaza la anterior, con los eventos y cierres que se hayan registrado en ella. No "
                        "llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven para medir el "
                        "desempeño del modelo.")
-        st.button("Cargar o reiniciar los ERSP inventados del semestre", on_click=_cargar_ersp_demo, width="stretch")
+        st.button("Cargar o reiniciar el historial inventado de 24 meses (ERSP y planes)", on_click=_cargar_historial_demo,
+                  width="stretch")
         st.button("Borrar los datos de demostración", on_click=_borrar_demo, width="stretch")
         if modo_servidor():
             st.button("Borrar todo lo cargado (también lo que pegaron o subieron otros usuarios)", on_click=_borrar_todo,
@@ -300,26 +320,29 @@ def barra_lateral(det, error):
 
 # ---------------------------------------------------------------- 1. detección
 def tab_deteccion(det):
-    st.markdown("#### 1 · Detección")
+    st.markdown("#### 1 · Identificar eventos adversos en la historia clínica")
     st.caption("El modelo calcula la probabilidad de evento adverso de la historia clínica y la marca con el corte de 0.5. "
-               "Si la historia clínica marcada no tiene ningún código de evento, pasa a la cola “Posible evento sin código”. "
-               "El modelo solo marca; la decisión es del revisor.")
+               + ("En las marcadas, propone el Id. de Evento del Anexo N.° 02 que describe el texto, y los códigos CIE de "
+                  "evento proponen el suyo. " if det is not None and det.anexo02 else "")
+               + "Cada evento identificado pasa a la pestaña “2 · Validar”, donde una persona lo confirma o no.")
     if det is None:
         st.info("Primero se necesita un modelo (ver la barra lateral).")
         return
-    modo = st.radio("Entrada", ["Una historia clínica", "Lote (CSV)"], horizontal=True, key="modo_entrada")
+    modo = st.radio("Entrada", ["Una historia clínica", "Lote (CSV)", "HL7 FHIR R4", "Base de datos de historias clínicas"],
+                    horizontal=True, key="modo_entrada")
     if modo == "Una historia clínica":
         formulario_una(det)
-    else:
+    elif modo == "Lote (CSV)":
         formulario_lote(det)
+    elif modo == "HL7 FHIR R4":
+        formulario_fhir(det)
+    else:
+        formulario_base(det)
     st.markdown("##### Historias clínicas procesadas")
     tabla_detecciones()
 
 
 def formulario_una(det):
-    cats = det.categorias()
-    for n in contrato.VARIABLES:
-        st.session_state.setdefault(f"f_{n}", "")
     st.selectbox("Cargar una historia clínica inventada de ejemplo", [""] + ejemplos().id_epicrisis.tolist(), key="ejemplo_sel",
                  on_change=_prefill_ejemplo)
     with st.form("f_detectar"):
@@ -328,15 +351,9 @@ def formulario_una(det):
         c1.text_input("Códigos CIE del alta, separados por “;”", key="f_codigos")
         c1.radio("Versión CIE", [10, 9], horizontal=True, key="f_version")
         c1.checkbox("Reemplazar si el identificador ya existe", key="f_reemplazar")
-        c2.text_area("Epicrisis de la historia clínica (texto en inglés)", height=300, key="f_texto", max_chars=20000 if modo_servidor() else None)
-        with st.expander("Variables de la hospitalización (opcionales; el faltante se imputa como en el entrenamiento)"):
-            cols = st.columns(3)
-            for i, n in enumerate(contrato.NUMERICAS):
-                cols[i % 3].text_input(contrato.ETIQUETAS[n], key=f"f_{n}")
-            for i, n in enumerate(contrato.CATEGORICAS):
-                cols[i % 3].selectbox(contrato.ETIQUETAS[n], [""] + cats.get(n, []), key=f"f_{n}")
-            for i, n in enumerate(contrato.BINARIAS):
-                cols[i % 3].selectbox(contrato.ETIQUETAS[n], ["", "0", "1"], key=f"f_{n}")
+        c2.text_area(f"Epicrisis de la historia clínica (texto en {det.idioma})", height=300, key="f_texto", max_chars=20000 if modo_servidor() else None)
+        c1.caption("Las variables de la hospitalización (edad, sexo, servicio, destino al alta, estancia, UCI…) se toman "
+                   "del texto. Lo que la historia no consigna no se considera.")
         st.form_submit_button("Detectar", type="primary", on_click=_detectar_una)
     res = st.session_state.pop("res_una", None)
     if res and res.get("errores"):
@@ -348,14 +365,32 @@ def formulario_una(det):
         c1, c2, c3 = st.columns(3)
         c1.metric("Probabilidad", f"{d['probabilidad']:.3f}")
         c2.metric("Marca (corte 0.5)", "Sí" if d["marca"] else "No")
-        c3.metric("Cola", d["cola"])
+        c3.metric("Código CIE de evento en el alta", "—" if not d["marca"] else "No tiene" if d["sin_codigo"] else "Sí tiene",
+                  help="Se refiere a los códigos CIE del alta, no al Id. de Evento del Anexo N.° 02.")
+        if d["marca"] and d["sin_codigo"]:
+            st.caption("El modelo marcó la historia y el alta no trae ningún código CIE de evento adverso: es un posible "
+                       "evento no codificado. El Id. de Evento del Anexo N.° 02 es otra cosa: lo propone el texto.")
+        if d.get("eventos_anexo02"):
+            st.success("Evento identificado (Anexo N.° 02): " + "; ".join(
+                f"{catalogo.etiqueta(e['id_ev'])}, probabilidad {e['probabilidad']:.2f}" for e in d["eventos_anexo02"])
+                + ". Pasa a “2 · Validar”.")
+        elif d["marca"] and det.anexo02:
+            st.info("El modelo marcó la historia, pero no propone un Id. de Evento con probabilidad de 0.5 o más. Pasa a "
+                    "“2 · Validar” como evento por tipificar.")
         codigos_evento = [c for c in d["codigos_evento"] if c["es_evento"]]
         if codigos_evento:
             st.write("Códigos de evento encontrados: " + "; ".join(f"{c['codigo']} ({c['motivo']})" for c in codigos_evento))
         else:
-            st.write("La historia clínica no tiene ningún código de evento.")
+            st.write("El alta no trae ningún código CIE de evento adverso.")
         for a in res.get("avisos", []):
             st.warning(a)
+        if res.get("variables"):
+            v = pd.DataFrame(res["variables"])
+            n = int((v.Valor != "No consta").sum())
+            with st.expander(f"Variables tomadas de la historia clínica: {n} de {len(v)} (lo que no consta no se considera)",
+                             expanded=True):
+                st.dataframe(v.sort_values("Valor", key=lambda s: s.eq("No consta"), kind="stable"), hide_index=True,
+                             width="stretch")
 
 
 def _procesar_lote():
@@ -366,7 +401,8 @@ def _procesar_lote():
     if falta:
         s["res_lote"] = {"error": f"Faltan las columnas {sorted(falta)}."}
         return
-    eps = [contrato.desde_fila(r) for r in df.to_dict("records")]
+    cats = det.categorias()
+    eps = [extraccion.completar(contrato.desde_fila(r), cats)[0] for r in df.to_dict("records")]   # el texto completa lo que falta
     if len({e.id_epicrisis for e in eps}) < len(eps):
         s["res_lote"] = {"error": "El CSV repite identificadores de historia clínica."}
         return
@@ -391,13 +427,107 @@ def formulario_lote(det):
         return
     dets = res["dets"]
     st.success(f"{len(dets)} historias clínicas procesadas; {sum(d.marca for d in dets)} marcadas; "
-               f"{sum(d.marca and d.sin_codigo for d in dets)} pasan a la cola “Posible evento sin código”.")
+               f"{sum(d.marca and d.sin_codigo for d in dets)} marcadas no tienen código CIE de evento en el alta.")
     if res["errores"]:
         st.error("No cumplen el contrato: " + "; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items()))
     if res["omitidas"]:
         st.warning(f"Ya existían y no se reemplazaron: {', '.join(res['omitidas'])}.")
     st.download_button("Descargar el resultado del lote (CSV, sin texto)", res["csv"], "resultado_lote.csv", "text/csv",
                        on_click="ignore")
+
+
+def _guardar_importadas(det, eps, origen, reemplazar):
+    if len({e.id_epicrisis for e in eps}) < len(eps):
+        return {"error": "La fuente repite identificadores de historia clínica."}
+    cats = det.categorias()
+    eps = [extraccion.completar(e, cats)[0] for e in eps]          # la fuente manda; el texto completa lo que falta
+    dets, errores = detector.detectar(det, eps)
+    with almacen.conexion() as con:
+        omitidas = almacen.guardar_lote(con, eps, dets, origen, reemplazar=reemplazar, accion=f"{origen}_procesado")
+    return {"dets": dets, "errores": errores, "omitidas": omitidas, "avisos": detector.categorias_no_vistas(det, eps)}
+
+
+def _mostrar_importadas(res):
+    if res.get("error"):
+        st.error(res["error"])
+        return
+    dets = res["dets"]
+    n_ev = sum(len(d.eventos_anexo02) for d in dets)
+    st.success(f"{len(dets)} historias clínicas procesadas; {sum(d.marca for d in dets)} marcadas; {n_ev} eventos "
+               "identificados con su Id. del Anexo N.° 02. Pasan a “2 · Validar”.")
+    if res["errores"]:
+        st.error("No cumplen el contrato: " + "; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items()))
+    if res["omitidas"]:
+        st.warning(f"Ya existían y no se reemplazaron: {', '.join(res['omitidas'][:20])}.")
+    for a in res.get("avisos", [])[:10]:
+        st.caption(a)
+
+
+def formulario_fhir(det):
+    st.caption("Bundle de HL7 FHIR R4 en JSON. Cada Encounter es una hospitalización; el texto de la epicrisis sale del "
+               "DocumentReference o la Composition enlazada (preferentemente LOINC 18842-5, resumen de alta), los códigos CIE "
+               "de los Condition (sistemas icd-10, icd-10-cm o icd-9-cm), el sexo y la edad del Patient, y la estancia, el "
+               "tipo de ingreso, la procedencia, el destino y el servicio del Encounter. Lo que falta se imputa como en el "
+               "entrenamiento.")
+    ejemplo = interoperabilidad.bundle_desde_tabla(ejemplos())
+    st.download_button("Descargar un Bundle FHIR de ejemplo (las 10 historias inventadas)",
+                       json.dumps(ejemplo, ensure_ascii=False, indent=1).encode("utf-8"), "historias_demo_fhir.json",
+                       "application/fhir+json", on_click="ignore")
+    archivo = st.file_uploader("Bundle FHIR R4 (JSON)", type=["json"], key="f_fhir")
+    reemplazar = st.checkbox("Reemplazar las historias clínicas que ya existan", key="f_fhir_reemplazar")
+    if st.button("Leer y procesar el Bundle", type="primary", disabled=archivo is None):
+        try:
+            eps, informe = interoperabilidad.leer_fhir(archivo.getvalue())
+            st.session_state["res_fhir"] = _guardar_importadas(det, eps, "fhir", reemplazar) | {"informe": informe}
+        except interoperabilidad.ErrorInteroperabilidad as e:
+            st.session_state["res_fhir"] = {"error": str(e)}
+    res = st.session_state.get("res_fhir")
+    if res:
+        if res.get("informe"):
+            i = res["informe"]
+            st.write(f"Recursos leídos: {i['recursos']} · hospitalizaciones: {i['hospitalizaciones']} · con texto de epicrisis: "
+                     f"{i['con_texto']} (resumen de alta LOINC 18842-5: {i['con_resumen_alta_loinc']}) · con códigos CIE: "
+                     f"{i['con_codigos_cie']}.")
+            if i["sin_texto"]:
+                st.warning("Sin texto de epicrisis, no se procesan: " + ", ".join(i["sin_texto"][:20]))
+        _mostrar_importadas(res)
+
+
+def _base_demo():
+    """Base SQLite inventada (tabla «historias») con las 10 historias de ejemplo y 100 al azar."""
+    ruta = dir_datos() / "historias_demo.sqlite"
+    _, eps = modelo_demo.epicrisis_al_azar(semilla=modelo_demo.SEMILLA + 7)
+    azar = pd.DataFrame([{"id_epicrisis": e.id_epicrisis.replace("AZAR", "BD"), "texto": e.texto} | e.variables for e in eps])
+    tabla = pd.concat([ejemplos(), azar], ignore_index=True)
+    return interoperabilidad.crear_base_demo(ruta, tabla)
+
+
+def formulario_base(det):
+    st.caption("Consulta de solo lectura a la base de datos de historias clínicas. La consulta devuelve las columnas del "
+               "contrato (id_epicrisis, texto, las variables, codigos_cie y version_cie), renombradas con AS si hace falta. "
+               "SQLite se abre en solo lectura; PostgreSQL, SQL Server, Oracle o MySQL se conectan con una URL de SQLAlchemy "
+               "y el controlador del motor instalado.")
+    if modo_servidor():
+        st.info("En el servidor de demostración solo se consulta la base inventada de demostración (tabla «historias», con "
+                "las 10 historias de ejemplo y 100 al azar).")
+        url = str(_base_demo())
+        st.text_input("Base de datos", value="Base inventada de demostración (SQLite)", disabled=True)
+    else:
+        if st.button("Crear la base inventada de demostración"):
+            st.session_state["f_bd_url"] = str(_base_demo())
+        url = st.text_input("Archivo SQLite o URL de SQLAlchemy", key="f_bd_url",
+                            placeholder="C:/datos/historias.sqlite  o  postgresql+psycopg://usuario@servidor/base")
+    consulta = st.text_area("Consulta SQL (solo SELECT)", value="SELECT * FROM historias", key="f_bd_sql", height=90)
+    limite = st.number_input("Máximo de historias", 1, 5000, 200, step=50, key="f_bd_lim")
+    reemplazar = st.checkbox("Reemplazar las historias clínicas que ya existan", key="f_bd_reemplazar")
+    if st.button("Consultar y procesar", type="primary", disabled=not url):
+        try:
+            eps = interoperabilidad.leer_base(url, consulta, int(limite))
+            st.session_state["res_bd"] = _guardar_importadas(det, eps, "base", reemplazar)
+        except interoperabilidad.ErrorInteroperabilidad as e:
+            st.session_state["res_bd"] = {"error": str(e)}
+    if st.session_state.get("res_bd"):
+        _mostrar_importadas(st.session_state["res_bd"])
 
 
 def tabla_detecciones():
@@ -407,27 +537,31 @@ def tabla_detecciones():
         st.info("Aún no hay historias clínicas procesadas.")
         return
     t["codigos"] = t.codigos_evento.map(lambda l: "; ".join(c["codigo"] for c in l if c["es_evento"]) or "ninguno")
+    t["propuesto"] = t.eventos_anexo02.map(lambda l: "; ".join(f"{e['id_ev']} · {catalogo.nombre(e['id_ev'])}" for e in l))
     t["revision"] = t.cierre.map({"con_eventos": "Cerrada con eventos", "sin_eventos": "Cerrada sin eventos"}).fillna("Pendiente")
-    vista = t[["id_epicrisis", "probabilidad", "cola", "codigos", "n_eventos", "revision", "modelo_tipo", "fecha_hora"]]
+    vista = t.assign(cola=t.cola.map(lambda c: COLA_TEXTO.get(c, c)))[["id_epicrisis", "probabilidad", "cola", "propuesto", "codigos",
+                                                                     "n_eventos", "origen", "fecha_hora"]]
     st.dataframe(vista, hide_index=True, width="stretch", column_config={
         "id_epicrisis": "Historia clínica", "probabilidad": st.column_config.NumberColumn("Probabilidad", format="%.3f"),
-        "cola": "Cola", "codigos": "Códigos de evento", "n_eventos": "Eventos registrados", "revision": "Revisión",
-        "modelo_tipo": "Modelo", "fecha_hora": "Fecha y hora"})
-    salida = t.drop(columns=["codigos_evento", "codigos", "revision", "motivo_cierre"])
+        "cola": "Codificación CIE del alta", "propuesto": "Evento identificado (Anexo N.° 02)", "codigos": "Códigos CIE de evento",
+        "n_eventos": "ERSP confirmados", "origen": "Origen", "fecha_hora": "Fecha y hora"})
+    salida = t.drop(columns=["codigos_evento", "codigos", "revision", "motivo_cierre"]).assign(
+        eventos_anexo02=t.eventos_anexo02.map(lambda l: "; ".join(str(e["id_ev"]) for e in l)))
     st.download_button("Descargar las detecciones (CSV, sin texto)", salida.to_csv(index=False).encode("utf-8-sig"),
                        "detecciones.csv", "text/csv", on_click="ignore")
 
 
 # ---------------------------------------------------------------- 2. revisión
 def tab_revision():
-    st.markdown("#### 2 · Revisión")
+    st.markdown("##### Registro detallado con el manual de anotación v2")
     st.caption("El revisor decide con los tres criterios del manual de anotación v2: daño de gravedad E o mayor (D1), "
                "asociación con la atención con nexo C3 o C4, resolviendo antes el deslinde con la enfermedad de base (D2), "
                "y carácter no intencional (D3). Luego tipifica el evento con el Anexo N.° 02 (num. 19.5), el proceso "
                "(num. 19.6) y el servicio (num. 19.7). Una historia clínica puede tener varios eventos.")
     with almacen.conexion() as con:
         t = almacen.detecciones(con)
-    colas = st.multiselect("Colas", list(contrato.COLAS.values()), default=[contrato.COLAS["sin_codigo"]], key="rev_colas")
+    colas = st.multiselect("Colas", list(contrato.COLAS.values()), default=[contrato.COLAS["sin_codigo"]], key="rev_colas",
+                           format_func=lambda c: COLA_TEXTO.get(c, c))
     pendientes = st.toggle("Solo casos sin cerrar", value=True, key="rev_pend")
     if not t.empty:
         t = t[t.cola.isin(colas)]
@@ -561,7 +695,7 @@ def mostrar_dudosos():
 
 # ---------------------------------------------------------------- 3. priorización
 def tab_priorizacion():
-    st.markdown("#### 3 · Priorización con la Matriz de Priorización GEMSES (Directiva N.° 7-OGCyH-ESSALUD-2020)")
+    st.markdown("#### 3 · Priorizar con la Matriz de Priorización GEMSES (Directiva N.° 7-OGCyH-ESSALUD-2020)")
     st.caption("Agrupa los ERSP confirmados por proceso e Id. de Evento (num. 19.9 y 19.11 a), hace el corte de 15 días "
                "(num. 19.10), calcula la Matriz según el num. 19.11 y el Anexo N.° 03, y asigna el nivel de gestión "
                "(num. 19.12) y el comité (num. 19.13).")
@@ -573,9 +707,9 @@ def tab_priorizacion():
         ev = almacen.eventos(con)
         imp_usuario = almacen.impactos_usuario(con)
     if ev.empty:
-        st.info("Aún no hay ERSP confirmados. Para ver la Matriz con datos inventados, se usa el botón “Cargar o reiniciar los "
-                "ERSP inventados del semestre”.")
-        return
+        st.info("Aún no hay ERSP confirmados. Se confirman en “2 · Validar” o, con datos inventados, con “Cargar la "
+                "demostración completa”.")
+        return None
     try:
         imp_anexo, info = catalogo.impactos()
     except ValueError as e:
@@ -596,7 +730,7 @@ def tab_priorizacion():
     for a in m.avisos:
         st.warning(a)
     if m.tabla.empty:
-        return
+        return m
     if m.percentiles:
         c = st.columns(4)
         c[0].metric("Grupos con impacto", int(m.tabla.J.notna().sum()))
@@ -631,6 +765,8 @@ def tab_priorizacion():
             st.write(f"Grupos que cambian de nivel: {int(s.cambia_nivel.sum())} de {len(s)}.")
     with st.expander("Criterios aplicados donde la Directiva no resuelve o no coincide con sus anexos"):
         st.markdown(CRITERIOS)
+    st.caption("El plan de acción de cada grupo se registra en “4 · Gestionar”.")
+    return m
 
 
 def editor_impactos(ev, fecha, imp_usuario):
@@ -683,19 +819,35 @@ PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contrase
 def tab_acerca(det):
     st.markdown("#### Acerca del prototipo")
     st.markdown("""
-El prototipo lee los datos de la historia clínica que se le ingresan (la epicrisis, 18 variables de la hospitalización y
-los códigos CIE del alta), marca las que probablemente tienen un evento adverso sin código, permite que una persona
-confirme y tipifique cada evento, y prioriza los eventos confirmados con la Matriz de Priorización GEMSES, según la Directiva.
+El sistema cierra el ciclo de los eventos adversos de la historia clínica:
+1) Identificar: lee la historia clínica (la epicrisis, 18 variables de la hospitalización y los códigos CIE del alta), marca
+   las que probablemente tienen un evento adverso y propone el Id. de Evento del Anexo N.° 02.
+2) Validar: una persona confirma o no confirma cada evento, con el motivo.
+3) Priorizar: los ERSP confirmados entran a la Matriz de Priorización GEMSES (num. 19.9 a 19.13).
+4) Gestionar: el plan de acción de cada grupo (Anexo N.° 04), con los plazos de los num. 21.3 y 21.6.
+5) Verificar: si el evento reaparece en el trimestre siguiente, la gestión no fue efectiva; y la tendencia se proyecta a 3,
+   6 y 12 meses en el escenario sin intervención.
+
+Interoperabilidad: recibe historias clínicas en HL7 FHIR R4 (Bundle con Encounter, Patient, Condition, DocumentReference o
+Composition y MedicationRequest), en CSV o desde una base de datos por consulta de solo lectura, y entrega los ERSP
+confirmados como recursos FHIR AdverseEvent. Usa la CIE-10 o la CIE-9-MC para los diagnósticos y LOINC 18842-5 para el
+resumen de alta. El Id. de Evento del Anexo N.° 02 va como código de un sistema local, porque no tiene un URI oficial.
+
+Modelos: el de la tesis lee epicrisis en inglés (MIMIC-IV) y solo dice si hay evento adverso. El de demostración lee
+historias clínicas inventadas en español y lo acompaña un segundo modelo, también entrenado con historias inventadas, que
+propone el Id. de Evento; ninguno de los dos tiene validación clínica.
 
 Gobernanza del modelo:
 1) Validación clínica: prevista en la revisión ciega de la tesis (HE2 y HE3), que evalúa el modelo adoptado; el modelo de
    demostración no tiene validación clínica.
 2) Privacidad: {privacidad}
-3) Supervisión humana: ningún evento entra a la Matriz sin la decisión del revisor, salvo los ERSP inventados de la demostración.
+3) Supervisión humana: ningún evento entra a la Matriz sin la decisión de una persona en “2 · Validar”, salvo el historial
+   inventado de la demostración. El sistema propone; no notifica ni decide.
 4) Auditoría: la bitácora registra cada acción con su fecha, las decisiones de revisión con el revisor, cada detección con la
    huella del modelo y cada reemplazo de una historia clínica con el número de eventos y de cierres que se borraron.
 
-El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se conecta a ningún sistema de historia clínica electrónica y no notifica a nadie.
+El sistema no muestra términos, coeficientes ni resaltados del modelo, solo lee de las fuentes de historias clínicas (no
+escribe en ellas) y no notifica a nadie.
 """.replace("{privacidad}", PRIVACIDAD_SERVIDOR if modo_servidor() else PRIVACIDAD_LOCAL))
     if det is not None:
         with st.expander("Ficha del modelo"):
@@ -708,7 +860,7 @@ El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se 
 # ---------------------------------------------------------------- página
 det, error = obtener_detector()
 barra_lateral(det, error)
-st.markdown("### Detección y priorización de eventos adversos en la historia clínica electrónica")
+st.markdown("### Eventos adversos en la historia clínica electrónica: identificar, validar, priorizar, gestionar y verificar")
 if modo_servidor():
     st.warning("Demostración en el servidor: está pensada para usarse solo con las historias clínicas inventadas y el modelo "
                "entrenado con ellas. No ingrese historias clínicas ni datos de pacientes reales, ni notas de MIMIC-IV. Lo que se "
@@ -716,12 +868,24 @@ if modo_servidor():
 if det is not None and det.es_demo:
     st.markdown('<div class="banda-demo">DEMOSTRACIÓN: el modelo activo se entrenó con historias clínicas inventadas y no tiene valor clínico.</div>',
                 unsafe_allow_html=True)
-t1, t2, t3, t4 = st.tabs(["1 · Detección", "2 · Revisión", "3 · Priorización", "Acerca del sistema"])
+def _texto_de(id_epicrisis):
+    with almacen.conexion() as con:
+        return almacen.epicrisis(con, id_epicrisis)
+
+
+t0, t1, t2, t3, t4, t5, t6 = st.tabs(["Tablero", "1 · Identificar", "2 · Validar", "3 · Priorizar", "4 · Gestionar",
+                                      "5 · Verificar y proyectar", "Acerca del sistema"])
+with t0:
+    vistas_ciclo.tab_tablero()
 with t1:
     tab_deteccion(det)
 with t2:
-    tab_revision()
+    vistas_ciclo.tab_validar(det, _texto_de, tab_revision)
 with t3:
-    tab_priorizacion()
+    matriz = tab_priorizacion()
 with t4:
+    vistas_ciclo.tab_gestionar(matriz)
+with t5:
+    vistas_ciclo.tab_verificar()
+with t6:
     tab_acerca(det)

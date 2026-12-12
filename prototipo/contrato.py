@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-CONTRATO DE ENTRADA Y SALIDA del detector (versión 1.0).
+CONTRATO DE ENTRADA Y SALIDA del detector (versión 1.1).
 
 Entrada, una fila por epicrisis:
   id_epicrisis  identificador que asigna el usuario: letras, dígitos, guion, guion bajo o punto, hasta 64 caracteres.
                 No debe ser un identificador de MIMIC-IV.
-  texto         la epicrisis en inglés, de 100 caracteres o más. El corpus de entrenamiento descartó las notas más cortas
+  texto         la epicrisis, de 100 caracteres o más, en el idioma del modelo cargado: inglés el de la tesis (MIMIC-IV) y
+                español el de demostración (su ficha declara el idioma). El corpus de entrenamiento descartó las notas más cortas
                 (config/config.yaml, preprocesado.largo_min_texto).
   variables     las 18 variables de la hospitalización del bloque C (src/variables_dominio.py), todas opcionales. El
                 faltante se imputa igual que en el entrenamiento (src/features.py): mediana y marca de faltante en las
                 numéricas, “Sin dato” en las categóricas y 0 en las binarias. Las numéricas deben ser finitas y no
-                negativas, y las binarias, 0 o 1. Las categorías son las de MIMIC-IV; una categoría que el modelo no vio
+                negativas, y las binarias, 0 o 1. Las categorías son las del entrenamiento del modelo (MIMIC-IV en el de la
+                tesis; las de prototipo/modelo_demo.py en el de demostración); una categoría que el modelo no vio
                 va a la categoría “infrecuente” si el codificador la formó en el entrenamiento y, si no, queda en ceros.
   codigos_cie   códigos CIE del alta (opcional), con o sin punto; version_cie 9 o 10 (por defecto, 10).
 Una fila que no cumple el contrato se rechaza con su motivo, sin detener el resto del lote. Si su identificador no es
@@ -19,6 +21,10 @@ válido, se la nombra por su número de fila, para no repetir en pantalla un val
 Salida, una fila por epicrisis: la probabilidad, la marca (probabilidad de 0.5 o más, el corte de la detección del
 plan de tesis), los códigos de evento encontrados, la cola a la que pasa y la huella SHA-256 del modelo que la calculó.
 La salida no repite el texto de la epicrisis.
+
+Versión 1.1: la salida agrega eventos_anexo02, los Id. de Evento del Anexo N.° 02 que propone el modelo que acompaña al
+de demostración (prototipo/anexo02_texto.py), con su probabilidad, solo en las historias marcadas. Con el modelo de la
+tesis, que no identifica el evento, la lista queda vacía.
 """
 import math
 import re
@@ -28,7 +34,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-VERSION = "1.0"
+VERSION = "1.1"
 CORTE = 0.5          # detección = probabilidad de 0.5 o más (plan de tesis, Tabla 1, definición de términos)
 LARGO_MIN = 100      # config/config.yaml, preprocesado.largo_min_texto
 
@@ -79,6 +85,7 @@ class Deteccion:
     corte: float
     modelo_sha256: str
     modelo_tipo: str
+    eventos_anexo02: list = field(default_factory=list)
     version_contrato: str = VERSION
     fecha_hora: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
@@ -194,6 +201,7 @@ def tabla_salida(detecciones):
     for d in detecciones:
         f = d.como_dict()
         f["codigos_evento"] = "; ".join(c["codigo"] for c in d.codigos_evento if c.get("es_evento"))
+        f["eventos_anexo02"] = "; ".join(f"{e['id_ev']} ({e['probabilidad']:.2f})" for e in d.eventos_anexo02)
         filas.append(f)
     return pd.DataFrame(filas, columns=list(Deteccion.__dataclass_fields__))
 
