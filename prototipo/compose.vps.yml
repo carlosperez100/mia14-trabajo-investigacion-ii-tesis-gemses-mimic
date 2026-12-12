@@ -1,13 +1,16 @@
-# Demostración del prototipo en el servidor (VPS con Coolify y Traefik).
+# Demostración del prototipo en el servidor (VPS con Coolify y Traefik), como módulo de GEM·VigIA.
+# Atiende en https://<PROTOTIPO_DOMINIO>/<PROTOTIPO_RUTA>/, por ejemplo https://vigia.metacalidad.cloud/tesis/.
 # Desde la raíz del repositorio, con el archivo de variables fuera del repositorio:
 #   docker compose --env-file /opt/mia14-prototipo.env -f prototipo/compose.vps.yml up -d --build
 # Variables del archivo de entorno (nunca van al repositorio):
-#   PROTOTIPO_DOMINIO      subdominio de la demostración, por ejemplo eventos.metacalidad.cloud
+#   PROTOTIPO_DOMINIO      dominio que comparte con GEM·VigIA, por ejemplo vigia.metacalidad.cloud
+#   PROTOTIPO_RUTA         ruta de la demostración, sin barras, por ejemplo tesis
 #   PROTOTIPO_BASIC_AUTH   usuario:hash apr1, con cada “$” escrito como “$$”
 # Reglas de esta copia:
 #   - Solo el modelo de demostración y las epicrisis inventadas (PROTOTIPO_SERVIDOR=1). El modelo entrenado con
 #     MIMIC-IV no se publica: no se montan su carpeta ni la de data/, y la aplicación no lo abre aunque se fije.
-#   - No se publica ningún puerto. Traefik llega por la red interna “coolify”, con HTTPS y una contraseña de acceso.
+#   - No se publica ningún puerto. Traefik llega por la red interna “coolify”, con HTTPS y una contraseña propia.
+#     El router pide la ruta completa y tiene prioridad sobre el de GEM·VigIA, que atiende el resto del dominio.
 #   - La base, la bitácora y el modelo de demostración quedan en el volumen “datos”.
 name: mia14-prototipo
 services:
@@ -21,11 +24,12 @@ services:
     environment:
       PROTOTIPO_DATOS: /datos
       PROTOTIPO_SERVIDOR: "1"
+      STREAMLIT_SERVER_BASE_URL_PATH: ${PROTOTIPO_RUTA:?falta PROTOTIPO_RUTA}
     volumes:
       - datos:/datos
     mem_limit: 1g
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/${PROTOTIPO_RUTA}/_stcore/health', timeout=4)"]
       interval: 30s
       timeout: 5s
       start_period: 60s
@@ -35,14 +39,17 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=coolify
-      - traefik.http.routers.mia14proto.rule=Host(`${PROTOTIPO_DOMINIO:?falta PROTOTIPO_DOMINIO}`)
+      - traefik.http.routers.mia14proto.rule=Host(`${PROTOTIPO_DOMINIO:?falta PROTOTIPO_DOMINIO}`) && (Path(`/${PROTOTIPO_RUTA}`) || PathPrefix(`/${PROTOTIPO_RUTA}/`))
+      - traefik.http.routers.mia14proto.priority=1000
       - traefik.http.routers.mia14proto.entrypoints=https
       - traefik.http.routers.mia14proto.tls=true
       - traefik.http.routers.mia14proto.tls.certresolver=letsencrypt
       - traefik.http.routers.mia14proto.middlewares=mia14proto-auth
       - traefik.http.middlewares.mia14proto-auth.basicauth.users=${PROTOTIPO_BASIC_AUTH:?falta PROTOTIPO_BASIC_AUTH}
+      - traefik.http.middlewares.mia14proto-auth.basicauth.realm=Detector de la tesis
       - traefik.http.services.mia14proto.loadbalancer.server.port=8501
-      - traefik.http.routers.mia14proto-http.rule=Host(`${PROTOTIPO_DOMINIO}`)
+      - traefik.http.routers.mia14proto-http.rule=Host(`${PROTOTIPO_DOMINIO}`) && (Path(`/${PROTOTIPO_RUTA}`) || PathPrefix(`/${PROTOTIPO_RUTA}/`))
+      - traefik.http.routers.mia14proto-http.priority=1000
       - traefik.http.routers.mia14proto-http.entrypoints=http
       - traefik.http.routers.mia14proto-http.middlewares=mia14proto-redirect
       - traefik.http.middlewares.mia14proto-redirect.redirectscheme.scheme=https
