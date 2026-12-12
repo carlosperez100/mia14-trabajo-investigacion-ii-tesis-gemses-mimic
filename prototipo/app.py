@@ -109,7 +109,7 @@ def _cargar_epicrisis_demo():
     if errores:
         avisar("aviso_lateral", "error", "No cumplen el contrato: " + ", ".join(errores))
     else:
-        avisar("aviso_lateral", "success", f"{len(dets)} epicrisis inventadas procesadas por el modelo; sus revisiones "
+        avisar("aviso_lateral", "success", f"{len(dets)} historias clínicas inventadas procesadas por el modelo; sus revisiones "
                                            "anteriores se reiniciaron.")
 
 
@@ -124,7 +124,7 @@ def _cargar_epicrisis_al_azar():
         avisar("aviso_lateral", "error", "No cumplen el contrato: " + ", ".join(errores))
     else:
         marcadas = sum(1 for d in dets if d.marca)
-        avisar("aviso_lateral", "success", f"{len(dets)} epicrisis inventadas al azar (semilla {semilla}); el modelo marcó "
+        avisar("aviso_lateral", "success", f"{len(dets)} historias clínicas inventadas al azar (semilla {semilla}); el modelo marcó "
                                            f"{marcadas}. La tanda anterior y sus revisiones se reemplazaron.")
 
 
@@ -139,13 +139,13 @@ def _cargar_ersp_demo():
 def _borrar_demo():
     with almacen.conexion() as con:
         n_e, n_v = almacen.borrar_demo(con)
-    avisar("aviso_lateral", "info", f"Datos de demostración borrados: {n_e} epicrisis y {n_v} ERSP.")
+    avisar("aviso_lateral", "info", f"Datos de demostración borrados: {n_e} historias clínicas y {n_v} ERSP.")
 
 
 def _borrar_todo():
     with almacen.conexion() as con:
         n_e, n_v = almacen.borrar_todo(con)
-    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} epicrisis y {n_v} eventos.")
+    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} historias clínicas y {n_v} eventos.")
 
 
 def _prefill_ejemplo():
@@ -179,7 +179,7 @@ def _detectar_una():
     res = {"deteccion": dets[0].como_dict(), "avisos": detector.categorias_no_vistas(det, [ep])}
     with almacen.conexion() as con:
         if almacen.existe(con, ep.id_epicrisis) and not s.get("f_reemplazar"):
-            res["info"] = (f"La epicrisis {ep.id_epicrisis} ya estaba registrada: la detección se muestra, pero no se guardó. "
+            res["info"] = (f"La historia clínica {ep.id_epicrisis} ya estaba registrada: la detección se muestra, pero no se guardó. "
                            "Para guardarla de nuevo y reiniciar su revisión, se marca “Reemplazar”.")
             s["res_una"] = res
             return
@@ -258,7 +258,7 @@ def barra_lateral(det, error):
             st.button("Entrenar el modelo de demostración", on_click=_entrenar_demo, type="primary", width="stretch")
         else:
             if det.es_demo:
-                st.markdown('<div class="banda-demo">DEMOSTRACIÓN · modelo entrenado con epicrisis inventadas, sin valor clínico</div>',
+                st.markdown('<div class="banda-demo">DEMOSTRACIÓN · modelo entrenado con historias clínicas inventadas, sin valor clínico</div>',
                             unsafe_allow_html=True)
             else:
                 st.success("Modelo local: configuración actual (D2, A+B+C, corte 0.5)")
@@ -268,9 +268,9 @@ def barra_lateral(det, error):
         st.text_input("Revisor", key="revisor", help="Nombre o código de quien revisa; queda en la bitácora.")
         st.divider()
         st.markdown("**Datos de demostración**")
-        st.button("Cargar o reiniciar las 10 epicrisis inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
+        st.button("Cargar o reiniciar las 10 historias clínicas inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
                   width="stretch")
-        st.button(f"Cargar {modelo_demo.N_AZAR} epicrisis inventadas al azar", on_click=_cargar_epicrisis_al_azar,
+        st.button(f"Cargar {modelo_demo.N_AZAR} historias clínicas inventadas al azar", on_click=_cargar_epicrisis_al_azar,
                   disabled=det is None, width="stretch",
                   help="Cada clic genera una tanda nueva con la plantilla del modelo de demostración y reemplaza la "
                        "anterior. No llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven "
@@ -286,18 +286,18 @@ def barra_lateral(det, error):
 # ---------------------------------------------------------------- 1. detección
 def tab_deteccion(det):
     st.markdown("#### 1 · Detección")
-    st.caption("El modelo calcula la probabilidad de evento adverso de la epicrisis y la marca con el corte de 0.5. "
-               "Si la epicrisis marcada no tiene ningún código de evento, pasa a la cola “Posible evento sin código”. "
+    st.caption("El modelo calcula la probabilidad de evento adverso de la historia clínica y la marca con el corte de 0.5. "
+               "Si la historia clínica marcada no tiene ningún código de evento, pasa a la cola “Posible evento sin código”. "
                "El modelo solo marca; la decisión es del revisor.")
     if det is None:
         st.info("Primero se necesita un modelo (ver la barra lateral).")
         return
-    modo = st.radio("Entrada", ["Una epicrisis", "Lote (CSV)"], horizontal=True, key="modo_entrada")
-    if modo == "Una epicrisis":
+    modo = st.radio("Entrada", ["Una historia clínica", "Lote (CSV)"], horizontal=True, key="modo_entrada")
+    if modo == "Una historia clínica":
         formulario_una(det)
     else:
         formulario_lote(det)
-    st.markdown("##### Epicrisis procesadas")
+    st.markdown("##### Historias clínicas procesadas")
     tabla_detecciones()
 
 
@@ -305,7 +305,7 @@ def formulario_una(det):
     cats = det.categorias()
     for n in contrato.VARIABLES:
         st.session_state.setdefault(f"f_{n}", "")
-    st.selectbox("Cargar una epicrisis inventada de ejemplo", [""] + ejemplos().id_epicrisis.tolist(), key="ejemplo_sel",
+    st.selectbox("Cargar una historia clínica inventada de ejemplo", [""] + ejemplos().id_epicrisis.tolist(), key="ejemplo_sel",
                  on_change=_prefill_ejemplo)
     with st.form("f_detectar"):
         c1, c2 = st.columns([1, 2])
@@ -313,7 +313,7 @@ def formulario_una(det):
         c1.text_input("Códigos CIE del alta, separados por “;”", key="f_codigos")
         c1.radio("Versión CIE", [10, 9], horizontal=True, key="f_version")
         c1.checkbox("Reemplazar si el identificador ya existe", key="f_reemplazar")
-        c2.text_area("Epicrisis (en inglés)", height=300, key="f_texto", max_chars=20000 if modo_servidor() else None)
+        c2.text_area("Epicrisis de la historia clínica (texto en inglés)", height=300, key="f_texto", max_chars=20000 if modo_servidor() else None)
         with st.expander("Variables de la hospitalización (opcionales; el faltante se imputa como en el entrenamiento)"):
             cols = st.columns(3)
             for i, n in enumerate(contrato.NUMERICAS):
@@ -325,7 +325,7 @@ def formulario_una(det):
         st.form_submit_button("Detectar", type="primary", on_click=_detectar_una)
     res = st.session_state.pop("res_una", None)
     if res and res.get("errores"):
-        st.error("La epicrisis no cumple el contrato de entrada:\n\n" + "\n".join(f"- {e}" for e in res["errores"]))
+        st.error("La historia clínica no cumple el contrato de entrada:\n\n" + "\n".join(f"- {e}" for e in res["errores"]))
     elif res:
         if res.get("info"):
             st.info(res["info"])
@@ -338,7 +338,7 @@ def formulario_una(det):
         if codigos_evento:
             st.write("Códigos de evento encontrados: " + "; ".join(f"{c['codigo']} ({c['motivo']})" for c in codigos_evento))
         else:
-            st.write("La epicrisis no tiene ningún código de evento.")
+            st.write("La historia clínica no tiene ningún código de evento.")
         for a in res.get("avisos", []):
             st.warning(a)
 
@@ -353,7 +353,7 @@ def _procesar_lote():
         return
     eps = [contrato.desde_fila(r) for r in df.to_dict("records")]
     if len({e.id_epicrisis for e in eps}) < len(eps):
-        s["res_lote"] = {"error": "El CSV repite identificadores de epicrisis."}
+        s["res_lote"] = {"error": "El CSV repite identificadores de historia clínica."}
         return
     dets, errores = detector.detectar(det, eps)
     with almacen.conexion() as con:
@@ -366,7 +366,7 @@ def formulario_lote(det):
     st.caption("Columnas: id_epicrisis, texto, las 18 variables (opcionales), codigos_cie (separados por “;”) y version_cie. "
                "La salida no repite el texto. Ejemplo: prototipo/datos_demo/epicrisis_demo.csv.")
     st.file_uploader("CSV de entrada", type=["csv"], key="f_lote", on_change=lambda: st.session_state.pop("res_lote", None))
-    st.checkbox("Reemplazar las epicrisis que ya existan", key="f_lote_reemplazar")
+    st.checkbox("Reemplazar las historias clínicas que ya existan", key="f_lote_reemplazar")
     st.button("Procesar el lote", type="primary", on_click=_procesar_lote, disabled=st.session_state.get("f_lote") is None)
     res = st.session_state.get("res_lote")
     if not res:
@@ -375,7 +375,7 @@ def formulario_lote(det):
         st.error(res["error"])
         return
     dets = res["dets"]
-    st.success(f"{len(dets)} epicrisis procesadas; {sum(d.marca for d in dets)} marcadas; "
+    st.success(f"{len(dets)} historias clínicas procesadas; {sum(d.marca for d in dets)} marcadas; "
                f"{sum(d.marca and d.sin_codigo for d in dets)} pasan a la cola “Posible evento sin código”.")
     if res["errores"]:
         st.error("No cumplen el contrato: " + "; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items()))
@@ -389,13 +389,13 @@ def tabla_detecciones():
     with almacen.conexion() as con:
         t = almacen.detecciones(con)
     if t.empty:
-        st.info("Aún no hay epicrisis procesadas.")
+        st.info("Aún no hay historias clínicas procesadas.")
         return
     t["codigos"] = t.codigos_evento.map(lambda l: "; ".join(c["codigo"] for c in l if c["es_evento"]) or "ninguno")
     t["revision"] = t.cierre.map({"con_eventos": "Cerrada con eventos", "sin_eventos": "Cerrada sin eventos"}).fillna("Pendiente")
     vista = t[["id_epicrisis", "probabilidad", "cola", "codigos", "n_eventos", "revision", "modelo_tipo", "fecha_hora"]]
     st.dataframe(vista, hide_index=True, width="stretch", column_config={
-        "id_epicrisis": "Epicrisis", "probabilidad": st.column_config.NumberColumn("Probabilidad", format="%.3f"),
+        "id_epicrisis": "Historia clínica", "probabilidad": st.column_config.NumberColumn("Probabilidad", format="%.3f"),
         "cola": "Cola", "codigos": "Códigos de evento", "n_eventos": "Eventos registrados", "revision": "Revisión",
         "modelo_tipo": "Modelo", "fecha_hora": "Fecha y hora"})
     salida = t.drop(columns=["codigos_evento", "codigos", "revision", "motivo_cierre"])
@@ -409,7 +409,7 @@ def tab_revision():
     st.caption("El revisor decide con los tres criterios del manual de anotación v2: daño de gravedad E o mayor (D1), "
                "asociación con la atención con nexo C3 o C4, resolviendo antes el deslinde con la enfermedad de base (D2), "
                "y carácter no intencional (D3). Luego tipifica el evento con el Anexo N.° 02 (num. 19.5), el proceso "
-               "(num. 19.6) y el servicio (num. 19.7). Una epicrisis puede tener varios eventos.")
+               "(num. 19.6) y el servicio (num. 19.7). Una historia clínica puede tener varios eventos.")
     with almacen.conexion() as con:
         t = almacen.detecciones(con)
     colas = st.multiselect("Colas", list(contrato.COLAS.values()), default=[contrato.COLAS["sin_codigo"]], key="rev_colas")
@@ -419,13 +419,13 @@ def tab_revision():
         if pendientes:
             t = t[t.cierre.isna()]
     if t.empty:
-        st.info("No hay epicrisis en las colas elegidas.")
+        st.info("No hay historias clínicas en las colas elegidas.")
         mostrar_dudosos()
         return
     prob = dict(zip(t.id_epicrisis, t.probabilidad))
     if st.session_state.get("rev_sel") not in prob:
         st.session_state["rev_sel"] = t.id_epicrisis.iloc[0]
-    sel = st.selectbox("Epicrisis", list(prob), format_func=lambda i: f"{i} · probabilidad {prob[i]:.3f}", key="rev_sel",
+    sel = st.selectbox("Historia clínica", list(prob), format_func=lambda i: f"{i} · probabilidad {prob[i]:.3f}", key="rev_sel",
                        on_change=_reset_evento)
     with almacen.conexion() as con:
         ep = almacen.epicrisis(con, sel)
@@ -461,7 +461,7 @@ def formulario_evento(ep, fila):
     st.session_state.setdefault("ev_fecha", date.today())
     with st.form("f_evento"):
         st.markdown("**Registrar un evento**")
-        st.text_area("Cita ancla: frase literal de la epicrisis que contiene el daño (§4.1)", key="ev_cita", height=90)
+        st.text_area("Cita ancla: frase literal del texto que contiene el daño (§4.1)", key="ev_cita", height=90)
         st.selectbox("D1 · Gravedad (escala NCC MERP/IHI; se anota E o mayor)", list(revision.GRAVEDADES),
                      format_func=revision.GRAVEDADES.get, key="ev_grav")
         st.radio("D2b · Deslinde con la enfermedad de base (se resuelve primero)", list(revision.D2B),
@@ -504,7 +504,7 @@ def formulario_evento(ep, fila):
 def eventos_del_caso(evs, cerrado=False):
     if evs.empty:
         return
-    st.markdown("**Eventos registrados en esta epicrisis**")
+    st.markdown("**Eventos registrados en esta historia clínica**")
     for f in evs.itertuples():
         c1, c2 = st.columns([5, 1])
         c1.write(f"{f.id}. {catalogo.etiqueta(f.id_ev)} · gravedad {f.gravedad} · {f.nexo} · {f.ersp} · {f.proceso} · "
@@ -524,7 +524,7 @@ def cierre_del_caso(sel, fila, evs):
     c1.button("Cerrar con eventos", on_click=_cerrar, args=(sel, "con_eventos"), disabled=evs.empty, width="stretch")
     c2.selectbox("Motivo del cierre sin eventos", [""] + list(revision.MOTIVOS_SIN_EVENTO), key="rev_motivo",
                  format_func=lambda k: revision.MOTIVOS_SIN_EVENTO.get(k, "Sin elegir"))
-    confirma = c2.checkbox("Leí la epicrisis completa y no hay ningún evento anotable", key="rev_confirma")
+    confirma = c2.checkbox("Leí el texto completo y no hay ningún evento anotable", key="rev_confirma")
     c2.button("Cerrar sin eventos", on_click=_cerrar, args=(sel, "sin_eventos"), width="stretch",
               disabled=not confirma or not evs.empty or not st.session_state.get("rev_motivo"))
 
@@ -662,13 +662,14 @@ CRITERIOS = """
 PRIVACIDAD_LOCAL = ("la aplicación corre solo en esta máquina, el modelo entrenado con MIMIC-IV no se publica y la "
                     "bitácora no guarda texto.")
 PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contraseña de acceso. Solo abre el modelo de "
-                       "demostración y está pensada para usarse con epicrisis inventadas. El modelo entrenado con "
+                       "demostración y está pensada para usarse con historias clínicas inventadas. El modelo entrenado con "
                        "MIMIC-IV no se publica ni se abre aquí, y la bitácora no guarda texto.")
 
 def tab_acerca(det):
     st.markdown("#### Acerca del prototipo")
     st.markdown("""
-El prototipo lee la epicrisis, marca las que probablemente tienen un evento adverso sin código, permite que una persona
+El prototipo lee la historia clínica electrónica (la epicrisis y 18 variables de la hospitalización), marca las que
+probablemente tienen un evento adverso sin código, permite que una persona
 confirme y tipifique cada evento, y prioriza los eventos confirmados con la Matriz de Priorización GEMSES, según la Directiva.
 
 Gobernanza del modelo:
@@ -677,9 +678,9 @@ Gobernanza del modelo:
 2) Privacidad: {privacidad}
 3) Supervisión humana: ningún evento entra a la Matriz sin la decisión del revisor, salvo los ERSP inventados de la demostración.
 4) Auditoría: la bitácora registra cada acción con su fecha, las decisiones de revisión con el revisor, cada detección con la
-   huella del modelo y cada reemplazo de una epicrisis con el número de eventos y de cierres que se borraron.
+   huella del modelo y cada reemplazo de una historia clínica con el número de eventos y de cierres que se borraron.
 
-El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se conecta a la historia clínica y no notifica a nadie.
+El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se conecta a ningún sistema de historia clínica electrónica y no notifica a nadie.
 """.replace("{privacidad}", PRIVACIDAD_SERVIDOR if modo_servidor() else PRIVACIDAD_LOCAL))
     if det is not None:
         with st.expander("Ficha del modelo"):
@@ -692,13 +693,13 @@ El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se 
 # ---------------------------------------------------------------- página
 det, error = obtener_detector()
 barra_lateral(det, error)
-st.markdown("### Detección y priorización de eventos adversos en epicrisis")
+st.markdown("### Detección y priorización de eventos adversos en la historia clínica electrónica")
 if modo_servidor():
-    st.warning("Demostración en el servidor: está pensada para usarse solo con las epicrisis inventadas y el modelo "
-               "entrenado con ellas. No ingrese epicrisis ni datos de pacientes reales, ni notas de MIMIC-IV. Lo que se "
+    st.warning("Demostración en el servidor: está pensada para usarse solo con las historias clínicas inventadas y el modelo "
+               "entrenado con ellas. No ingrese historias clínicas ni datos de pacientes reales, ni notas de MIMIC-IV. Lo que se "
                "cargue lo ven todos los usuarios con acceso, y el botón «Borrar todo lo cargado» lo elimina.")
 if det is not None and det.es_demo:
-    st.markdown('<div class="banda-demo">DEMOSTRACIÓN: el modelo activo se entrenó con epicrisis inventadas y no tiene valor clínico.</div>',
+    st.markdown('<div class="banda-demo">DEMOSTRACIÓN: el modelo activo se entrenó con historias clínicas inventadas y no tiene valor clínico.</div>',
                 unsafe_allow_html=True)
 t1, t2, t3, t4 = st.tabs(["1 · Detección", "2 · Revisión", "3 · Priorización", "Acerca del sistema"])
 with t1:
