@@ -105,12 +105,20 @@ def _cargar_epicrisis_demo():
     eps = {e.id_epicrisis: e for e in (contrato.desde_fila(r) for r in ejemplos().to_dict("records"))}
     dets, errores = detector.detectar(det, list(eps.values()))
     with almacen.conexion() as con:
-        almacen.guardar_lote(con, list(eps.values()), dets, "demo", reemplazar=True, accion="demo_epicrisis_cargadas")
+        omitidas = almacen.guardar_lote(con, list(eps.values()), dets, "demo", reemplazar=True,
+                                        accion="demo_epicrisis_cargadas", solo_origen="demo")
     if errores:
         avisar("aviso_lateral", "error", "No cumplen el contrato: " + ", ".join(errores))
     else:
-        avisar("aviso_lateral", "success", f"{len(dets)} historias clínicas inventadas procesadas por el modelo; sus revisiones "
-                                           "anteriores se reiniciaron.")
+        avisar("aviso_lateral", "success", f"{len(dets) - len(omitidas)} historias clínicas inventadas procesadas por el "
+                                           "modelo; sus revisiones anteriores se reiniciaron." + _aviso_omitidas(omitidas))
+
+
+def _aviso_omitidas(omitidas):
+    if not omitidas:
+        return ""
+    return (f" No se tocaron {len(omitidas)} identificadores que ya existían con datos cargados por un usuario: "
+            + ", ".join(omitidas[:5]) + ("…" if len(omitidas) > 5 else "") + ".")
 
 
 def _cargar_epicrisis_al_azar():
@@ -118,14 +126,20 @@ def _cargar_epicrisis_al_azar():
     semilla, eps = modelo_demo.epicrisis_al_azar()
     dets, errores = detector.detectar(det, eps)
     with almacen.conexion() as con:
-        almacen.guardar_lote(con, eps, dets, "demo", reemplazar=True, accion="demo_azar_cargadas")
-        almacen.registrar(con, "demo_azar_semilla", None, f"semilla={semilla}; n={len(eps)}")
+        habia_tanda = con.execute("SELECT COUNT(*) FROM epicrisis WHERE id_epicrisis LIKE 'AZAR-%' AND origen = 'demo'"
+                                  ).fetchone()[0] > 0
+        omitidas = almacen.guardar_lote(con, eps, dets, "demo", reemplazar=True, accion="demo_azar_cargadas",
+                                        solo_origen="demo")
+        almacen.registrar(con, "demo_azar_semilla", None, f"semilla={semilla}; n={len(eps)}; omitidas={len(omitidas)}")
     if errores:
         avisar("aviso_lateral", "error", "No cumplen el contrato: " + ", ".join(errores))
     else:
-        marcadas = sum(1 for d in dets if d.marca)
-        avisar("aviso_lateral", "success", f"{len(dets)} historias clínicas inventadas al azar (semilla {semilla}); el modelo marcó "
-                                           f"{marcadas}. La tanda anterior y sus revisiones se reemplazaron.")
+        guardadas = [d for d in dets if d.id_epicrisis not in set(omitidas)]
+        marcadas = sum(1 for d in guardadas if d.marca)
+        avisar("aviso_lateral", "success", f"{len(guardadas)} historias clínicas inventadas al azar (semilla {semilla}); el "
+                                           f"modelo marcó {marcadas}."
+                                           + (" La tanda anterior, con sus eventos y cierres, se reemplazó." if habia_tanda else "")
+                                           + _aviso_omitidas(omitidas))
 
 
 def _cargar_ersp_demo():
@@ -271,10 +285,11 @@ def barra_lateral(det, error):
         st.button("Cargar o reiniciar las 10 historias clínicas inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
                   width="stretch")
         st.button(f"Cargar {modelo_demo.N_AZAR} historias clínicas inventadas al azar", on_click=_cargar_epicrisis_al_azar,
-                  disabled=det is None, width="stretch",
-                  help="Cada clic genera una tanda nueva con la plantilla del modelo de demostración y reemplaza la "
-                       "anterior. No llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven "
-                       "para medir el desempeño del modelo.")
+                  disabled=det is None or not det.es_demo, width="stretch",
+                  help="Solo con el modelo de demostración. Cada clic genera una tanda nueva con la plantilla de ese "
+                       "modelo y reemplaza la anterior, con los eventos y cierres que se hayan registrado en ella. No "
+                       "llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven para medir el "
+                       "desempeño del modelo.")
         st.button("Cargar o reiniciar los ERSP inventados del semestre", on_click=_cargar_ersp_demo, width="stretch")
         st.button("Borrar los datos de demostración", on_click=_borrar_demo, width="stretch")
         if modo_servidor():
@@ -668,8 +683,8 @@ PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contrase
 def tab_acerca(det):
     st.markdown("#### Acerca del prototipo")
     st.markdown("""
-El prototipo lee la historia clínica electrónica (la epicrisis y 18 variables de la hospitalización), marca las que
-probablemente tienen un evento adverso sin código, permite que una persona
+El prototipo lee los datos de la historia clínica que se le ingresan (la epicrisis, 18 variables de la hospitalización y
+los códigos CIE del alta), marca las que probablemente tienen un evento adverso sin código, permite que una persona
 confirme y tipifique cada evento, y prioriza los eventos confirmados con la Matriz de Priorización GEMSES, según la Directiva.
 
 Gobernanza del modelo:

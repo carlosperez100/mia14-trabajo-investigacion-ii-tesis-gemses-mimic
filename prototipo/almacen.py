@@ -138,12 +138,20 @@ def guardar_deteccion(con, d):
     registrar(con, "deteccion", d.id_epicrisis, f"p={d.probabilidad:.4f}; cola={d.cola}; modelo={d.modelo_sha256[:12]}")
 
 
-def guardar_lote(con, epicrisis, detecciones, origen, reemplazar=False, accion="lote_procesado"):
-    """Guarda cada epicrisis válida con su detección. Devuelve los identificadores omitidos porque ya existían."""
+def origen_de(con, id_epicrisis):
+    f = con.execute("SELECT origen FROM epicrisis WHERE id_epicrisis = ?", (id_epicrisis,)).fetchone()
+    return f["origen"] if f else None
+
+
+def guardar_lote(con, epicrisis, detecciones, origen, reemplazar=False, accion="lote_procesado", solo_origen=None):
+    """Guarda cada epicrisis válida con su detección. Devuelve los identificadores omitidos porque ya existían. Con
+    solo_origen, solo se reemplazan las que ya existían con ese origen; las de otro origen se omiten, para que una carga de
+    demostración no borre lo que cargó un usuario con el mismo identificador."""
     por_id = {e.id_epicrisis: e for e in epicrisis}
     omitidas = []
     for d in detecciones:
-        if existe(con, d.id_epicrisis) and not reemplazar:
+        previo = origen_de(con, d.id_epicrisis)
+        if previo is not None and (not reemplazar or (solo_origen is not None and previo != solo_origen)):
             omitidas.append(d.id_epicrisis)
             continue
         guardar_epicrisis(con, por_id[d.id_epicrisis], origen, reemplazar=True)

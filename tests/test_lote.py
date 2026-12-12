@@ -153,7 +153,8 @@ def test_lote_rechaza_ids_repetidos(modelo, tmp_path, capsys):
 
 
 def test_tanda_al_azar_de_epicrisis_inventadas(modelo, tmp_path, monkeypatch):
-    """Cada tanda trae 100 epicrisis válidas, se repite con la misma semilla y reemplaza a la anterior al guardarse."""
+    """Cada tanda trae 100 epicrisis válidas y se repite con la misma semilla. Al guardarse reemplaza a la anterior con
+    sus eventos y cierres, pero no toca un identificador que cargó un usuario."""
     s1, a = modelo_demo.epicrisis_al_azar(semilla=123)
     _, a_otra_vez = modelo_demo.epicrisis_al_azar(semilla=123)
     s2, b = modelo_demo.epicrisis_al_azar(semilla=456)
@@ -162,12 +163,29 @@ def test_tanda_al_azar_de_epicrisis_inventadas(modelo, tmp_path, monkeypatch):
     assert all(not contrato.validar(e) and not e.codigos_cie for e in a)
     assert all(e.texto.startswith("Invented discharge summary for demonstration. No real patient.") for e in a)
     assert [e.texto for e in a] == [e.texto for e in a_otra_vez] and [e.texto for e in a] != [e.texto for e in b]
-    assert modelo_demo.epicrisis_al_azar(n=3)[0] != modelo_demo.SEMILLA
+    rng = modelo_demo.np.random.default_rng                     # la semilla nueva nunca es la del entrenamiento
+    monkeypatch.setattr(modelo_demo.np.random, "default_rng",
+                        lambda s=None: type("R", (), {"integers": lambda *_: modelo_demo.SEMILLA})() if s is None else rng(s))
+    assert modelo_demo.epicrisis_al_azar(n=3)[0] == modelo_demo.SEMILLA + 1
+    monkeypatch.undo()
     det = detector.cargar(modelo, _huella(modelo))
+    ev = {"id_ev": 202, "proceso": "Hospitalización", "servicio": "Traumatología", "fecha": "2026-12-11",
+          "cita_ancla": "cita", "gravedad": "F", "nexo": "C4", "ersp": "EA", "dudoso": False, "revisor": "R1"}
     with almacen.conexion(tmp_path / "prueba.sqlite") as con:
-        for eps in (a, b):
-            dets, errores = detector.detectar(det, eps)
-            assert not errores and len(dets) == 100
-            almacen.guardar_lote(con, eps, dets, "demo", reemplazar=True)
+        dets, errores = detector.detectar(det, a)
+        assert not errores and len(dets) == 100
+        almacen.guardar_lote(con, a, dets, "demo", reemplazar=True, solo_origen="demo")
+        almacen.guardar_evento(con, ev | {"id_epicrisis": "AZAR-001", "origen": "demo"})
+        almacen.cerrar(con, "AZAR-001", "con_eventos", "R1")
+        con.execute("DELETE FROM epicrisis WHERE id_epicrisis = 'AZAR-007'")         # un usuario cargó su propia AZAR-007
+        almacen.guardar_epicrisis(con, contrato.Epicrisis("AZAR-007", a[6].texto, {}), "usuario")
+        almacen.guardar_evento(con, ev | {"id_epicrisis": "AZAR-007", "origen": "usuario"})
+        dets, errores = detector.detectar(det, b)
+        omitidas = almacen.guardar_lote(con, b, dets, "demo", reemplazar=True, solo_origen="demo")
+        assert omitidas == ["AZAR-007"]
         assert con.execute("SELECT COUNT(*) FROM epicrisis WHERE id_epicrisis LIKE 'AZAR-%'").fetchone()[0] == 100
         assert almacen.epicrisis(con, "AZAR-001")["texto"] == b[0].texto
+        assert con.execute("SELECT COUNT(*) FROM eventos WHERE id_epicrisis = 'AZAR-001'").fetchone()[0] == 0
+        assert con.execute("SELECT COUNT(*) FROM cierres WHERE id_epicrisis = 'AZAR-001'").fetchone()[0] == 0
+        assert almacen.origen_de(con, "AZAR-007") == "usuario"
+        assert con.execute("SELECT COUNT(*) FROM eventos WHERE id_epicrisis = 'AZAR-007'").fetchone()[0] == 1
