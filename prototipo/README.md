@@ -137,7 +137,7 @@ Dado que un archivo `.joblib` puede ejecutar código al abrirse, el modelo solo 
 
 Además, la huella se calcula sobre los mismos *bytes* que luego se abren. Por otra parte, la aplicación no muestra términos, coeficientes ni resaltados del modelo, de modo que cada caso se decide con la lectura de la epicrisis.
 
-La aplicación atiende solo en la dirección local de la máquina (127.0.0.1), salvo la copia del servidor (sección 12), y no envía estadísticas de uso. Fuera del contenedor, se detiene si la dirección de escucha es otra, y en el contenedor el puerto se publica solo en 127.0.0.1. Asimismo, ante un error no controlado, el navegador muestra solo el tipo de excepción y un mensaje genérico, mientras que el mensaje completo, que podría repetir texto de la epicrisis, se imprime solo en la consola local.
+La aplicación atiende solo en la dirección local de la máquina (127.0.0.1) y no envía estadísticas de uso. Fuera del contenedor, se detiene si la dirección de escucha es otra, y con `prototipo/compose.yaml` el puerto se publica solo en 127.0.0.1. La copia del servidor (sección 12) es la excepción: escucha en la red interna del servidor y no publica ningún puerto. Asimismo, ante un error no controlado, el navegador muestra solo el tipo de excepción y un mensaje genérico. El mensaje completo, que podría repetir texto de la epicrisis, va solo a la consola local o, en el servidor, al registro del contenedor.
 
 La base de datos y los modelos quedan fuera del repositorio, y la bitácora nunca guarda el texto de una epicrisis ni las citas. La bitácora registra cada acción con su fecha e identificador, las decisiones de revisión con el revisor, las detecciones con los primeros 12 caracteres de la huella del modelo y cada reemplazo de una epicrisis con el número de eventos y cierres borrados.
 
@@ -169,7 +169,7 @@ Fuente: elaboración propia a partir del marco del autor para proyectos de salud
 5) La tabla de impactos del Anexo N.° 02 no está en el repositorio, y sin ella el usuario valora los cuatro impactos de cada evento con la escala del num. 19.11 b. Además, la tabla extraída del Anexo N.° 02 trae un evento, el 6024, con valores fuera de esa escala, cuyo impacto se calcula con la suma ponderada de esos valores (sección 7, criterio 7) y se señala en pantalla.
 6) La fecha de cada ERSP es la que registra el revisor, que por defecto es la del día, y con ella se decide si el ERSP entra al periodo de corte y al semestre.
 7) Con pocos grupos, los percentiles casi no separan los niveles. Por ello, a criterio del autor, la aplicación avisa cuando la Matriz tiene menos de cuatro grupos, aunque la Directiva no fija un mínimo.
-8) El Dockerfile y el archivo de Compose no se probaron, porque la máquina de desarrollo no tiene Docker.
+8) El Dockerfile y los archivos de Compose no se probaron, porque la máquina de desarrollo no tiene Docker.
 
 ## 11. Estructura y pruebas
 
@@ -190,18 +190,18 @@ prototipo/
  ├── datos_demo/          # las 10 epicrisis inventadas
  ├── .streamlit/          # config.toml: atiende solo en 127.0.0.1 y sin estadísticas de uso
  └── requirements.txt, Dockerfile, compose.yaml y compose.vps.yml
-tests/                    # 40 pruebas (pytest)
+tests/                    # 42 pruebas (pytest)
 ```
 
-Las 40 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+Las 42 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
 
 ## 12. Demostración en el servidor
 
 Para mostrar el recorrido sin instalar nada, el prototipo puede correr en un servidor con el archivo `prototipo/compose.vps.yml`. Esa copia usa la misma imagen del `Dockerfile` y fija la variable PROTOTIPO_SERVIDOR en 1. Se presenta como un módulo de GEM·VigIA y atiende en una ruta del mismo dominio, por ejemplo `/tesis/`, que se fija con PROTOTIPO_RUTA.
 
-En ese modo, la aplicación solo abre el modelo de demostración, aunque el `.env` fije el modelo local (`prototipo/rutas.py` y `prototipo/detector.py`). Además, muestra un aviso para que no se ingresen epicrisis ni datos de pacientes reales. El modelo entrenado con MIMIC-IV no se publica, y no se montan la carpeta `data/` ni la del modelo local.
+En ese modo, la aplicación solo abre el modelo de demostración, aunque el `.env` fije el modelo local. Lo comprueba por la ruta y por el tipo que declara la ficha (`prototipo/rutas.py` y `prototipo/detector.py`). Además, muestra un aviso para que no se ingresen epicrisis ni datos de pacientes reales, ni notas de MIMIC-IV, y limita el texto y los archivos que se pueden cargar. El modelo entrenado con MIMIC-IV no se publica, y no se montan la carpeta `data/` ni la del modelo local.
 
-La copia no publica ningún puerto. El proxy Traefik del servidor la atiende por HTTPS y pide un usuario y una contraseña propios antes de abrirla. Su regla pide la ruta completa y tiene prioridad sobre la de GEM·VigIA, que atiende el resto del dominio. La copia no comparte base, sesión ni código con GEM·VigIA. El dominio y la contraseña cifrada se fijan en un archivo de variables que queda fuera del repositorio. Todos los usuarios con acceso comparten la misma base, de modo que lo que uno carga lo ven los demás.
+La copia no publica ningún puerto. El proxy Traefik del servidor la atiende por HTTPS y pide un usuario y una contraseña propios antes de abrirla. Su regla pide la ruta completa y tiene prioridad sobre la de GEM·VigIA, que atiende el resto del dominio. La copia no comparte base, sesión de usuario ni código con GEM·VigIA. Sí comparte el origen del navegador, por lo que Traefik le agrega cabeceras de seguridad propias. El dominio y la contraseña cifrada se fijan en un archivo de variables que queda fuera del repositorio. Todos los usuarios con acceso comparten la misma base, de modo que lo que uno carga lo ven los demás. Por ello, en este modo la barra lateral ofrece además un botón que borra todo lo cargado.
 
 En el servidor, la copia se levanta desde la raíz del repositorio:
 
@@ -209,7 +209,7 @@ En el servidor, la copia se levanta desde la raíz del repositorio:
 docker compose --env-file /opt/mia14-prototipo.env -f prototipo/compose.vps.yml up -d --build
 ```
 
-Una prueba verifica que, en este modo, solo se abre el modelo de demostración, aunque se indiquen la ruta y la huella del modelo local.
+Dos pruebas verifican que, en este modo, solo se abre el modelo de demostración, aunque se indiquen la ruta y la huella del modelo local o se ponga otro modelo en la ruta del de demostración. Otra verifica el borrado total.
 
 ## Referencias
 

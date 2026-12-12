@@ -93,6 +93,8 @@ def cargar(ruta=None, huella_esperada=None):
     ficha = json.loads(ruta_ficha.read_text(encoding="utf-8")) if ruta_ficha.exists() else {}
     if not ficha.get("sha256"):
         raise ErrorModelo("El modelo no tiene ficha con su huella registrada: no se abre.")
+    if modo_servidor() and ficha.get("tipo") != "demostracion":
+        raise ErrorModelo("En el servidor de demostración solo se abre el modelo de demostración.")
     referencias = [ficha["sha256"]]
     if _misma_ruta(ruta, ruta_modelo_local()):
         if not sha256_esperado():

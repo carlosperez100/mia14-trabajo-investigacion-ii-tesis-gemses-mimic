@@ -248,6 +248,17 @@ def cargar_ersp_demo(con, tabla):
     registrar(con, "demo_ersp_cargados", None, f"n={len(tabla)}; reemplazados={previos}")
 
 
+def borrar_todo(con):
+    """Servidor de demostración: borra todas las epicrisis, detecciones, eventos y cierres, también los que pegó o
+    subió un usuario. La bitácora, que no guarda texto, y las valoraciones de impacto se conservan."""
+    n_e = con.execute("SELECT COUNT(*) FROM epicrisis").fetchone()[0]
+    n_v = con.execute("SELECT COUNT(*) FROM eventos").fetchone()[0]
+    for tabla in ("cierres", "eventos", "detecciones", "epicrisis"):
+        con.execute(f"DELETE FROM {tabla}")
+    registrar(con, "servidor_borrado_total", None, f"epicrisis={n_e}; eventos={n_v}")
+    return n_e, n_v
+
+
 def borrar_demo(con):
     n_e = con.execute("SELECT COUNT(*) FROM epicrisis WHERE origen = 'demo'").fetchone()[0]
     n_v = con.execute("SELECT COUNT(*) FROM eventos WHERE origen = 'demo'").fetchone()[0]

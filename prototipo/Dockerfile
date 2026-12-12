@@ -2,8 +2,9 @@
 # Construir desde la raíz del repositorio:  docker build -f prototipo/Dockerfile -t mia14-prototipo .
 # Ejecutar solo en esta máquina:            docker run -p 127.0.0.1:8501:8501 mia14-prototipo
 # O con Compose:                            docker compose -f prototipo/compose.yaml up --build
-# Dentro del contenedor la aplicación atiende en 0.0.0.0, por lo que el puerto se publica siempre con 127.0.0.1
-# (nunca con -p 8501:8501 ni con -P, que lo abrirían a la red).
+# Dentro del contenedor la aplicación atiende en 0.0.0.0. En una máquina local el puerto se publica siempre con
+# 127.0.0.1 (nunca con -p 8501:8501 ni con -P, que lo abrirían a la red). En el servidor no se publica ningún puerto:
+# Traefik llega por la red interna, con HTTPS y contraseña (prototipo/compose.vps.yml).
 # El contexto es una lista blanca (.dockerignore de la raíz): no entran data/ con MIMIC-IV, modelos ni el .env.
 FROM python:3.13-slim
 

@@ -75,6 +75,20 @@ def test_almacen_flujo_completo(tmp_path):
         assert almacen.detecciones(con).empty
 
 
+def test_borrado_total_del_servidor(tmp_path):
+    with almacen.conexion(tmp_path / "prueba.sqlite") as con:
+        almacen.guardar_epicrisis(con, Epicrisis("DEMO-X", TEXTO, {}, []), "demo")
+        almacen.guardar_epicrisis(con, Epicrisis("USR-1", TEXTO, {}, []), "usuario")
+        almacen.guardar_deteccion(con, Deteccion("USR-1", 0.91, True, True, "Posible evento sin código", [], 0.5, "ab" * 32, "demostracion"))
+        almacen.cerrar(con, "USR-1", "sin_eventos", "R1", "prueba")
+        almacen.cargar_ersp_demo(con, pd.DataFrame({"id_ev": [202], "proceso": ["Emergencia"], "servicio": ["Emergencia"],
+                                                    "fecha": ["2026-11-01"]}))
+        assert almacen.borrar_todo(con) == (2, 1)
+        for tabla in ("epicrisis", "detecciones", "eventos", "cierres"):
+            assert con.execute(f"SELECT COUNT(*) FROM {tabla}").fetchone()[0] == 0
+        assert "servidor_borrado_total" in set(almacen.bitacora(con).accion)
+
+
 def test_estado_inicial_centinela_va_a_adjudicacion():
     assert revision.estado_inicial({"ersp": "EA", "dudoso": False}) == "confirmado"
     assert revision.estado_inicial({"ersp": "EA", "dudoso": True}) == "dudoso"

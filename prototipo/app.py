@@ -29,7 +29,9 @@ from prototipo.rutas import DEMO, modo_servidor  # noqa: E402
 
 st.set_page_config(page_title="Prototipo · eventos adversos y Matriz GEMSES", page_icon="🩺", layout="wide")
 
-# Privacidad: fuera del contenedor (que publica el puerto solo en 127.0.0.1), la aplicación solo atiende en esta máquina.
+# Privacidad: fuera del contenedor, la aplicación solo atiende en esta máquina. En el contenedor escucha en 0.0.0.0: en
+# local el puerto se publica solo en 127.0.0.1 (compose.yaml) y en el servidor no se publica (compose.vps.yml, Traefik
+# con contraseña).
 if os.environ.get("PROTOTIPO_CONTENEDOR") != "1" and st.get_option("server.address") not in ("127.0.0.1", "localhost", "::1"):
     st.error("Por privacidad, el prototipo solo atiende en esta máquina (127.0.0.1), como fija prototipo/.streamlit/config.toml. "
              "Se detuvo porque la dirección de escucha es otra.")
@@ -123,6 +125,12 @@ def _borrar_demo():
     with almacen.conexion() as con:
         n_e, n_v = almacen.borrar_demo(con)
     avisar("aviso_lateral", "info", f"Datos de demostración borrados: {n_e} epicrisis y {n_v} ERSP.")
+
+
+def _borrar_todo():
+    with almacen.conexion() as con:
+        n_e, n_v = almacen.borrar_todo(con)
+    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} epicrisis y {n_v} eventos.")
 
 
 def _prefill_ejemplo():
@@ -249,6 +257,9 @@ def barra_lateral(det, error):
                   width="stretch")
         st.button("Cargar o reiniciar los ERSP inventados del semestre", on_click=_cargar_ersp_demo, width="stretch")
         st.button("Borrar los datos de demostración", on_click=_borrar_demo, width="stretch")
+        if modo_servidor():
+            st.button("Borrar todo lo cargado (también lo que pegaron o subieron otros usuarios)", on_click=_borrar_todo,
+                      width="stretch")
         mostrar_aviso("aviso_lateral")
 
 
@@ -282,7 +293,7 @@ def formulario_una(det):
         c1.text_input("Códigos CIE del alta, separados por “;”", key="f_codigos")
         c1.radio("Versión CIE", [10, 9], horizontal=True, key="f_version")
         c1.checkbox("Reemplazar si el identificador ya existe", key="f_reemplazar")
-        c2.text_area("Epicrisis (en inglés)", height=300, key="f_texto")
+        c2.text_area("Epicrisis (en inglés)", height=300, key="f_texto", max_chars=20000 if modo_servidor() else None)
         with st.expander("Variables de la hospitalización (opcionales; el faltante se imputa como en el entrenamiento)"):
             cols = st.columns(3)
             for i, n in enumerate(contrato.NUMERICAS):
@@ -630,9 +641,9 @@ CRITERIOS = """
 # ---------------------------------------------------------------- 4. acerca del sistema
 PRIVACIDAD_LOCAL = ("la aplicación corre solo en esta máquina, el modelo entrenado con MIMIC-IV no se publica y la "
                     "bitácora no guarda texto.")
-PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contraseña de acceso, y solo con el modelo de "
-                       "demostración y epicrisis inventadas. El modelo entrenado con MIMIC-IV no se publica ni se "
-                       "abre aquí, y la bitácora no guarda texto.")
+PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contraseña de acceso. Solo abre el modelo de "
+                       "demostración y está pensada para usarse con epicrisis inventadas. El modelo entrenado con "
+                       "MIMIC-IV no se publica ni se abre aquí, y la bitácora no guarda texto.")
 
 def tab_acerca(det):
     st.markdown("#### Acerca del prototipo")
@@ -663,9 +674,9 @@ det, error = obtener_detector()
 barra_lateral(det, error)
 st.markdown("### Detección y priorización de eventos adversos en epicrisis")
 if modo_servidor():
-    st.warning("Demostración en el servidor: el sistema usa solo epicrisis inventadas y el modelo entrenado con ellas. "
-               "No ingrese epicrisis ni datos de pacientes reales. Los datos que se carguen los ven todos los usuarios "
-               "con acceso.")
+    st.warning("Demostración en el servidor: está pensada para usarse solo con las epicrisis inventadas y el modelo "
+               "entrenado con ellas. No ingrese epicrisis ni datos de pacientes reales, ni notas de MIMIC-IV. Lo que se "
+               "cargue lo ven todos los usuarios con acceso, y el botón «Borrar todo lo cargado» lo elimina.")
 if det is not None and det.es_demo:
     st.markdown('<div class="banda-demo">DEMOSTRACIÓN: el modelo activo se entrenó con epicrisis inventadas y no tiene valor clínico.</div>',
                 unsafe_allow_html=True)

@@ -1,7 +1,8 @@
 # Prototipo local: solo atiende en esta máquina (127.0.0.1), no abre el navegador por su cuenta y no envía
 # estadísticas de uso. Streamlit lee este archivo desde la carpeta del script (prototipo/.streamlit/), con prioridad
 # sobre ~/.streamlit y sobre la carpeta desde donde se arranca. En el contenedor, la dirección se cambia en la orden de
-# arranque (prototipo/Dockerfile) y el puerto se publica solo en 127.0.0.1 (prototipo/compose.yaml).
+# arranque (prototipo/Dockerfile). En local el puerto se publica solo en 127.0.0.1 (prototipo/compose.yaml), y en el
+# servidor no se publica ningún puerto (prototipo/compose.vps.yml).
 [server]
 address = "127.0.0.1"
 port = 8501

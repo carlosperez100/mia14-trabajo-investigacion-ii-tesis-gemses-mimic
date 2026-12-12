@@ -11,6 +11,8 @@
 #     MIMIC-IV no se publica: no se montan su carpeta ni la de data/, y la aplicación no lo abre aunque se fije.
 #   - No se publica ningún puerto. Traefik llega por la red interna “coolify”, con HTTPS y una contraseña propia.
 #     El router pide la ruta completa y tiene prioridad sobre el de GEM·VigIA, que atiende el resto del dominio.
+#     Como comparte el origen del navegador con GEM·VigIA, Traefik le agrega cabeceras de seguridad propias.
+#   - PROTOTIPO_RUTA va sin barras (tesis, no /tesis). Antes de levantar, revisar la regla y el hash con «config».
 #   - La base, la bitácora y el modelo de demostración quedan en el volumen “datos”.
 name: mia14-prototipo
 services:
@@ -25,9 +27,14 @@ services:
       PROTOTIPO_DATOS: /datos
       PROTOTIPO_SERVIDOR: "1"
       STREAMLIT_SERVER_BASE_URL_PATH: ${PROTOTIPO_RUTA:?falta PROTOTIPO_RUTA}
+      STREAMLIT_SERVER_MAX_UPLOAD_SIZE: "2"
     volumes:
       - datos:/datos
     mem_limit: 1g
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/${PROTOTIPO_RUTA}/_stcore/health', timeout=4)"]
       interval: 30s
@@ -44,9 +51,13 @@ services:
       - traefik.http.routers.mia14proto.entrypoints=https
       - traefik.http.routers.mia14proto.tls=true
       - traefik.http.routers.mia14proto.tls.certresolver=letsencrypt
-      - traefik.http.routers.mia14proto.middlewares=mia14proto-auth
+      - traefik.http.routers.mia14proto.middlewares=mia14proto-auth,mia14proto-cabeceras
       - traefik.http.middlewares.mia14proto-auth.basicauth.users=${PROTOTIPO_BASIC_AUTH:?falta PROTOTIPO_BASIC_AUTH}
       - traefik.http.middlewares.mia14proto-auth.basicauth.realm=Detector de la tesis
+      - traefik.http.middlewares.mia14proto-cabeceras.headers.customFrameOptionsValue=SAMEORIGIN
+      - traefik.http.middlewares.mia14proto-cabeceras.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.mia14proto-cabeceras.headers.referrerPolicy=same-origin
+      - traefik.http.middlewares.mia14proto-cabeceras.headers.stsSeconds=31536000
       - traefik.http.services.mia14proto.loadbalancer.server.port=8501
       - traefik.http.routers.mia14proto-http.rule=Host(`${PROTOTIPO_DOMINIO}`) && (Path(`/${PROTOTIPO_RUTA}`) || PathPrefix(`/${PROTOTIPO_RUTA}/`))
       - traefik.http.routers.mia14proto-http.priority=1000

@@ -93,6 +93,20 @@ def test_servidor_solo_abre_el_modelo_de_demostracion(modelo, tmp_path, monkeypa
         detector.cargar(local, _huella(modelo))                          # ni siquiera con su ruta y su huella
 
 
+def test_servidor_exige_que_la_ficha_sea_de_demostracion(modelo, tmp_path, monkeypatch):
+    """Otro modelo puesto en la ruta del de demostración tampoco se abre en el servidor."""
+    monkeypatch.setenv("PROTOTIPO_DATOS", str(tmp_path))
+    demo = _copiar(modelo, tmp_path / "modelo_demo.joblib")
+    ficha = demo.with_suffix(".ficha.json")
+    datos = json.loads(ficha.read_text(encoding="utf-8"))
+    datos["tipo"] = "local"
+    ficha.write_text(json.dumps(datos), encoding="utf-8")
+    assert detector.cargar().tipo == "local"                             # fuera del servidor se abre
+    monkeypatch.setenv("PROTOTIPO_SERVIDOR", "1")
+    with pytest.raises(detector.ErrorModelo, match="servidor"):
+        detector.cargar()
+
+
 def test_lote_sin_texto_y_guardado(modelo, tmp_path, monkeypatch):
     monkeypatch.setenv("PROTOTIPO_DATOS", str(tmp_path))
     salida = tmp_path / "salida.csv"
