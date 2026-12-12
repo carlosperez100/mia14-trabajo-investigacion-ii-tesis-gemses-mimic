@@ -150,3 +150,24 @@ def test_lote_rechaza_ids_repetidos(modelo, tmp_path, capsys):
     pd.read_csv(DEMO / "epicrisis_demo.csv").assign(id_epicrisis="DEMO-01").to_csv(entrada, index=False)
     assert lote.main([str(entrada), str(tmp_path / "s.csv"), "--modelo", str(modelo), "--sha256", _huella(modelo)]) == 2
     assert "repite" in capsys.readouterr().err
+
+
+def test_tanda_al_azar_de_epicrisis_inventadas(modelo, tmp_path, monkeypatch):
+    """Cada tanda trae 100 epicrisis válidas, se repite con la misma semilla y reemplaza a la anterior al guardarse."""
+    s1, a = modelo_demo.epicrisis_al_azar(semilla=123)
+    _, a_otra_vez = modelo_demo.epicrisis_al_azar(semilla=123)
+    s2, b = modelo_demo.epicrisis_al_azar(semilla=456)
+    assert (s1, s2) == (123, 456) and len(a) == modelo_demo.N_AZAR == 100
+    assert [e.id_epicrisis for e in a] == [f"AZAR-{i:03d}" for i in range(1, 101)]
+    assert all(not contrato.validar(e) and not e.codigos_cie for e in a)
+    assert all(e.texto.startswith("Invented discharge summary for demonstration. No real patient.") for e in a)
+    assert [e.texto for e in a] == [e.texto for e in a_otra_vez] and [e.texto for e in a] != [e.texto for e in b]
+    assert modelo_demo.epicrisis_al_azar(n=3)[0] != modelo_demo.SEMILLA
+    det = detector.cargar(modelo, _huella(modelo))
+    with almacen.conexion(tmp_path / "prueba.sqlite") as con:
+        for eps in (a, b):
+            dets, errores = detector.detectar(det, eps)
+            assert not errores and len(dets) == 100
+            almacen.guardar_lote(con, eps, dets, "demo", reemplazar=True)
+        assert con.execute("SELECT COUNT(*) FROM epicrisis WHERE id_epicrisis LIKE 'AZAR-%'").fetchone()[0] == 100
+        assert almacen.epicrisis(con, "AZAR-001")["texto"] == b[0].texto

@@ -14,6 +14,7 @@ Uso:  python -m prototipo.modelo_demo
 import numpy as np
 import pandas as pd
 
+from . import contrato
 from .entrenar_local import entrenar
 from .rutas import ruta_modelo_demo
 
@@ -163,6 +164,26 @@ def generar_epicrisis(n=N_EPICRISIS, semilla=SEMILLA):
             "n_cultivos": int(rng.integers(0, 4)) + (int(rng.integers(0, 2)) if y else 0),
         })
     return pd.DataFrame(filas)
+
+
+N_AZAR = 100
+
+
+def epicrisis_al_azar(n=N_AZAR, semilla=None):
+    """Tanda de n epicrisis inventadas con la misma plantilla del entrenamiento y una semilla nueva, o la indicada para
+    repetir una tanda. Devuelve (semilla, epicrisis del contrato). Los identificadores van de AZAR-001 en adelante, de
+    modo que cada tanda reemplaza a la anterior. No llevan códigos CIE, y la etiqueta inventada no se guarda, para no
+    sesgar la revisión."""
+    if semilla is None:
+        semilla = int(np.random.default_rng().integers(1, 1_000_000_000))
+        if semilla == SEMILLA:                       # la semilla del entrenamiento no se repite
+            semilla += 1
+    d = generar_epicrisis(n, int(semilla))
+    eps = []
+    for i, f in enumerate(d.to_dict("records"), start=1):
+        variables = {k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in f.items() if k in contrato.VARIABLES}
+        eps.append(contrato.Epicrisis(id_epicrisis=f"AZAR-{i:03d}", texto=f["text"], variables=variables))
+    return int(semilla), eps
 
 
 # ---------------------------------------------------------------- ERSP inventados para la Matriz

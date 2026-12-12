@@ -113,6 +113,21 @@ def _cargar_epicrisis_demo():
                                            "anteriores se reiniciaron.")
 
 
+def _cargar_epicrisis_al_azar():
+    det, _ = obtener_detector()
+    semilla, eps = modelo_demo.epicrisis_al_azar()
+    dets, errores = detector.detectar(det, eps)
+    with almacen.conexion() as con:
+        almacen.guardar_lote(con, eps, dets, "demo", reemplazar=True, accion="demo_azar_cargadas")
+        almacen.registrar(con, "demo_azar_semilla", None, f"semilla={semilla}; n={len(eps)}")
+    if errores:
+        avisar("aviso_lateral", "error", "No cumplen el contrato: " + ", ".join(errores))
+    else:
+        marcadas = sum(1 for d in dets if d.marca)
+        avisar("aviso_lateral", "success", f"{len(dets)} epicrisis inventadas al azar (semilla {semilla}); el modelo marcó "
+                                           f"{marcadas}. La tanda anterior y sus revisiones se reemplazaron.")
+
+
 def _cargar_ersp_demo():
     tabla = modelo_demo.ersp_demo(date.today())
     with almacen.conexion() as con:
@@ -255,6 +270,11 @@ def barra_lateral(det, error):
         st.markdown("**Datos de demostración**")
         st.button("Cargar o reiniciar las 10 epicrisis inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
                   width="stretch")
+        st.button(f"Cargar {modelo_demo.N_AZAR} epicrisis inventadas al azar", on_click=_cargar_epicrisis_al_azar,
+                  disabled=det is None, width="stretch",
+                  help="Cada clic genera una tanda nueva con la plantilla del modelo de demostración y reemplaza la "
+                       "anterior. No llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven "
+                       "para medir el desempeño del modelo.")
         st.button("Cargar o reiniciar los ERSP inventados del semestre", on_click=_cargar_ersp_demo, width="stretch")
         st.button("Borrar los datos de demostración", on_click=_borrar_demo, width="stretch")
         if modo_servidor():

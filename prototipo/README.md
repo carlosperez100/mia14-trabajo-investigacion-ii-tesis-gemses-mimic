@@ -32,7 +32,7 @@ Los comandos se ejecutan desde la raíz del repositorio con Python 3.13. La apli
    ```bash
    streamlit run prototipo/app.py
    ```
-4) En la barra lateral, cargar las 10 epicrisis inventadas y los ERSP inventados del semestre.
+4) En la barra lateral, cargar las 10 epicrisis inventadas y los ERSP inventados del semestre. También se puede cargar una tanda de 100 epicrisis inventadas al azar, que cambia con cada clic y reemplaza a la anterior. Esas epicrisis salen de la misma plantilla del entrenamiento, no llevan códigos CIE y no sirven para medir el desempeño del modelo.
 5) En la pestaña de revisión, elegir una epicrisis de la cola “Posible evento sin código”, copiar de su texto la cita ancla, completar el formulario, registrar el evento y cerrar el caso. Si la epicrisis no tiene ningún evento anotable, el caso se cierra sin eventos y con su motivo.
 6) En la pestaña de priorización, revisar la Matriz con la fecha de corte del día y descargarla en CSV o en Excel. Si no se configuró la tabla local de impactos (sección 10, limitación 5), antes se valoran los cuatro impactos de cada evento en la tabla que muestra la misma pestaña.
 
@@ -190,10 +190,10 @@ prototipo/
  ├── datos_demo/          # las 10 epicrisis inventadas
  ├── .streamlit/          # config.toml: atiende solo en 127.0.0.1 y sin estadísticas de uso
  └── requirements.txt, Dockerfile, compose.yaml y compose.vps.yml
-tests/                    # 42 pruebas (pytest)
+tests/                    # 43 pruebas (pytest)
 ```
 
-Las 42 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+Las 43 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
 
 ## 12. Demostración en el servidor
 
