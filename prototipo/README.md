@@ -203,6 +203,8 @@ En ese modo, la aplicación solo abre el modelo de demostración, aunque el `.en
 
 La copia no publica ningún puerto. El proxy Traefik del servidor la atiende por HTTPS y pide un usuario y una contraseña propios antes de abrirla. Su regla pide la ruta completa y tiene prioridad sobre la de GEM·VigIA, que atiende el resto del dominio. La copia no comparte base, sesión de usuario ni código con GEM·VigIA. Sí comparte el origen del navegador, por lo que Traefik le agrega cabeceras de seguridad propias. El dominio y la contraseña cifrada se fijan en un archivo de variables que queda fuera del repositorio. Todos los usuarios con acceso comparten la misma base, de modo que lo que uno carga lo ven los demás. Por ello, en este modo la barra lateral ofrece además un botón que borra todo lo cargado.
 
+La tabla de impactos del Anexo N.° 02 tampoco está en el repositorio. Para que la Matriz calcule los impactos sin valorarlos a mano, el CSV se copia al volumen de datos y su ruta se fija en PROTOTIPO_IMPACTOS_CSV, dentro del mismo archivo de variables. La pestaña de priorización muestra la huella SHA-256 del archivo que usa. Sin esa variable, la copia del servidor pide valorar los cuatro impactos, como la copia local.
+
 En el servidor, la copia se levanta desde la raíz del repositorio:
 
 ```bash

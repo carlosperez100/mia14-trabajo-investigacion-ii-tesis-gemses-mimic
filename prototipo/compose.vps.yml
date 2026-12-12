@@ -6,6 +6,8 @@
 #   PROTOTIPO_DOMINIO      dominio que comparte con GEM·VigIA, por ejemplo vigia.metacalidad.cloud
 #   PROTOTIPO_RUTA         ruta de la demostración, sin barras, por ejemplo tesis
 #   PROTOTIPO_BASIC_AUTH   usuario:hash apr1, con cada “$” escrito como “$$”
+#   PROTOTIPO_IMPACTOS_CSV opcional: ruta, dentro del contenedor, de la tabla de impactos del Anexo N.° 02, por ejemplo
+#                          /datos/anexo02_impactos.csv. La tabla no está en el repositorio: se copia al volumen aparte.
 # Reglas de esta copia:
 #   - Solo el modelo de demostración y las epicrisis inventadas (PROTOTIPO_SERVIDOR=1). El modelo entrenado con
 #     MIMIC-IV no se publica: no se montan su carpeta ni la de data/, y la aplicación no lo abre aunque se fije.
@@ -28,6 +30,7 @@ services:
       PROTOTIPO_SERVIDOR: "1"
       STREAMLIT_SERVER_BASE_URL_PATH: ${PROTOTIPO_RUTA:?falta PROTOTIPO_RUTA}
       STREAMLIT_SERVER_MAX_UPLOAD_SIZE: "2"
+      PROTOTIPO_IMPACTOS_CSV: ${PROTOTIPO_IMPACTOS_CSV:-}
     volumes:
       - datos:/datos
     mem_limit: 1g
