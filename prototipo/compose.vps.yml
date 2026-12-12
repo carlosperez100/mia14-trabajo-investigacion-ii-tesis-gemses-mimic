@@ -1,0 +1,54 @@
+# Demostración del prototipo en el servidor (VPS con Coolify y Traefik).
+# Desde la raíz del repositorio, con el archivo de variables fuera del repositorio:
+#   docker compose --env-file /opt/mia14-prototipo.env -f prototipo/compose.vps.yml up -d --build
+# Variables del archivo de entorno (nunca van al repositorio):
+#   PROTOTIPO_DOMINIO      subdominio de la demostración, por ejemplo eventos.metacalidad.cloud
+#   PROTOTIPO_BASIC_AUTH   usuario:hash apr1, con cada “$” escrito como “$$”
+# Reglas de esta copia:
+#   - Solo el modelo de demostración y las epicrisis inventadas (PROTOTIPO_SERVIDOR=1). El modelo entrenado con
+#     MIMIC-IV no se publica: no se montan su carpeta ni la de data/, y la aplicación no lo abre aunque se fije.
+#   - No se publica ningún puerto. Traefik llega por la red interna “coolify”, con HTTPS y una contraseña de acceso.
+#   - La base, la bitácora y el modelo de demostración quedan en el volumen “datos”.
+name: mia14-prototipo
+services:
+  prototipo:
+    build:
+      context: ..
+      dockerfile: prototipo/Dockerfile
+    image: mia14-prototipo:latest
+    container_name: mia14-prototipo
+    restart: unless-stopped
+    environment:
+      PROTOTIPO_DATOS: /datos
+      PROTOTIPO_SERVIDOR: "1"
+    volumes:
+      - datos:/datos
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    networks:
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.routers.mia14proto.rule=Host(`${PROTOTIPO_DOMINIO:?falta PROTOTIPO_DOMINIO}`)
+      - traefik.http.routers.mia14proto.entrypoints=https
+      - traefik.http.routers.mia14proto.tls=true
+      - traefik.http.routers.mia14proto.tls.certresolver=letsencrypt
+      - traefik.http.routers.mia14proto.middlewares=mia14proto-auth
+      - traefik.http.middlewares.mia14proto-auth.basicauth.users=${PROTOTIPO_BASIC_AUTH:?falta PROTOTIPO_BASIC_AUTH}
+      - traefik.http.services.mia14proto.loadbalancer.server.port=8501
+      - traefik.http.routers.mia14proto-http.rule=Host(`${PROTOTIPO_DOMINIO}`)
+      - traefik.http.routers.mia14proto-http.entrypoints=http
+      - traefik.http.routers.mia14proto-http.middlewares=mia14proto-redirect
+      - traefik.http.middlewares.mia14proto-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.mia14proto-redirect.redirectscheme.permanent=true
+networks:
+  coolify:
+    external: true
+volumes:
+  datos:

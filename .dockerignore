@@ -10,6 +10,8 @@
 **/*.joblib
 **/*.ficha.json
 **/*.sqlite
+**/.env
+**/*.env
 **/*.sqlite-journal
 prototipo/**/*.csv
 !prototipo/datos_demo/epicrisis_demo.csv

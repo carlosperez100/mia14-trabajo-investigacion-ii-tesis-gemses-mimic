@@ -1,6 +1,6 @@
 # Prototipo del sistema de detección y priorización de eventos adversos
 
-El prototipo integra en una aplicación local los tres pasos del sistema, que son la detección de posibles eventos adversos en la epicrisis, la revisión de cada caso por una persona y la priorización de los eventos confirmados. La priorización se aplica a los ERSP (eventos relacionados con la seguridad del paciente) por medio de la Matriz de Priorización GEMSES, calculada según los num. 19.9 a 19.13 y el Anexo N.° 03 de la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01. La aplicación corre solo en la máquina del usuario, y la demostración usa epicrisis inventadas y un modelo entrenado con ellas, por lo que sus resultados no tienen valor clínico.
+El prototipo integra en una aplicación local los tres pasos del sistema, que son la detección de posibles eventos adversos en la epicrisis, la revisión de cada caso por una persona y la priorización de los eventos confirmados. La priorización se aplica a los ERSP (eventos relacionados con la seguridad del paciente) por medio de la Matriz de Priorización GEMSES, calculada según los num. 19.9 a 19.13 y el Anexo N.° 03 de la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01. La aplicación corre solo en la máquina del usuario, salvo la copia de demostración del servidor (sección 12), y la demostración usa epicrisis inventadas y un modelo entrenado con ellas, por lo que sus resultados no tienen valor clínico.
 
 ## 1. Flujo del sistema
 
@@ -137,7 +137,7 @@ Dado que un archivo `.joblib` puede ejecutar código al abrirse, el modelo solo 
 
 Además, la huella se calcula sobre los mismos *bytes* que luego se abren. Por otra parte, la aplicación no muestra términos, coeficientes ni resaltados del modelo, de modo que cada caso se decide con la lectura de la epicrisis.
 
-La aplicación atiende solo en la dirección local de la máquina (127.0.0.1) y no envía estadísticas de uso. Fuera del contenedor, se detiene si la dirección de escucha es otra, y en el contenedor el puerto se publica solo en 127.0.0.1. Asimismo, ante un error no controlado, el navegador muestra solo el tipo de excepción y un mensaje genérico, mientras que el mensaje completo, que podría repetir texto de la epicrisis, se imprime solo en la consola local.
+La aplicación atiende solo en la dirección local de la máquina (127.0.0.1), salvo la copia del servidor (sección 12), y no envía estadísticas de uso. Fuera del contenedor, se detiene si la dirección de escucha es otra, y en el contenedor el puerto se publica solo en 127.0.0.1. Asimismo, ante un error no controlado, el navegador muestra solo el tipo de excepción y un mensaje genérico, mientras que el mensaje completo, que podría repetir texto de la epicrisis, se imprime solo en la consola local.
 
 La base de datos y los modelos quedan fuera del repositorio, y la bitácora nunca guarda el texto de una epicrisis ni las citas. La bitácora registra cada acción con su fecha e identificador, las decisiones de revisión con el revisor, las detecciones con los primeros 12 caracteres de la huella del modelo y cada reemplazo de una epicrisis con el número de eventos y cierres borrados.
 
@@ -189,11 +189,27 @@ prototipo/
  ├── rutas.py             # carpeta local y variables del .env
  ├── datos_demo/          # las 10 epicrisis inventadas
  ├── .streamlit/          # config.toml: atiende solo en 127.0.0.1 y sin estadísticas de uso
- └── requirements.txt, Dockerfile y compose.yaml
-tests/                    # 39 pruebas (pytest)
+ └── requirements.txt, Dockerfile, compose.yaml y compose.vps.yml
+tests/                    # 40 pruebas (pytest)
 ```
 
-Las 39 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+Las 40 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+
+## 12. Demostración en el servidor
+
+Para mostrar el recorrido sin instalar nada, el prototipo puede correr en un servidor con el archivo `prototipo/compose.vps.yml`. Esa copia usa la misma imagen del `Dockerfile` y fija la variable PROTOTIPO_SERVIDOR en 1.
+
+En ese modo, la aplicación solo abre el modelo de demostración, aunque el `.env` fije el modelo local (`prototipo/rutas.py` y `prototipo/detector.py`). Además, muestra un aviso para que no se ingresen epicrisis ni datos de pacientes reales. El modelo entrenado con MIMIC-IV no se publica, y no se montan la carpeta `data/` ni la del modelo local.
+
+La copia no publica ningún puerto. El proxy Traefik del servidor la atiende por HTTPS y pide un usuario y una contraseña antes de abrirla. El dominio y la contraseña cifrada se fijan en un archivo de variables que queda fuera del repositorio. Todos los usuarios con acceso comparten la misma base, de modo que lo que uno carga lo ven los demás.
+
+En el servidor, la copia se levanta desde la raíz del repositorio:
+
+```bash
+docker compose --env-file /opt/mia14-prototipo.env -f prototipo/compose.vps.yml up -d --build
+```
+
+Una prueba verifica que, en este modo, solo se abre el modelo de demostración, aunque se indiquen la ruta y la huella del modelo local.
 
 ## Referencias
 

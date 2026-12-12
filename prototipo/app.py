@@ -6,7 +6,8 @@ GEMSES, según la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01.
 Ejecutar desde la raíz del repositorio:   streamlit run prototipo/app.py
 Atiende solo en 127.0.0.1 (prototipo/.streamlit/config.toml, que Streamlit lee desde la carpeta del script) y se
 detiene si la dirección de escucha es otra, salvo en el contenedor. No muestra términos, coeficientes ni resaltados del
-modelo.
+modelo. En el servidor de demostración (PROTOTIPO_SERVIDOR=1, prototipo/compose.vps.yml) usa solo el modelo de
+demostración y avisa que no se ingresen epicrisis reales.
 """
 import html
 import io
@@ -24,7 +25,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from prototipo import almacen, catalogo, contrato, detector, gemses, modelo_demo, revision  # noqa: E402
-from prototipo.rutas import DEMO  # noqa: E402
+from prototipo.rutas import DEMO, modo_servidor  # noqa: E402
 
 st.set_page_config(page_title="Prototipo · eventos adversos y Matriz GEMSES", page_icon="🩺", layout="wide")
 
@@ -627,6 +628,12 @@ CRITERIOS = """
 
 
 # ---------------------------------------------------------------- 4. acerca del sistema
+PRIVACIDAD_LOCAL = ("la aplicación corre solo en esta máquina, el modelo entrenado con MIMIC-IV no se publica y la "
+                    "bitácora no guarda texto.")
+PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contraseña de acceso, y solo con el modelo de "
+                       "demostración y epicrisis inventadas. El modelo entrenado con MIMIC-IV no se publica ni se "
+                       "abre aquí, y la bitácora no guarda texto.")
+
 def tab_acerca(det):
     st.markdown("#### Acerca del prototipo")
     st.markdown("""
@@ -636,13 +643,13 @@ confirme y tipifique cada evento, y prioriza los eventos confirmados con la Matr
 Gobernanza del modelo:
 1) Validación clínica: prevista en la revisión ciega de la tesis (HE2 y HE3), que evalúa el modelo adoptado; el modelo de
    demostración no tiene validación clínica.
-2) Privacidad: la aplicación corre solo en esta máquina, el modelo entrenado con MIMIC-IV no se publica y la bitácora no guarda texto.
+2) Privacidad: {privacidad}
 3) Supervisión humana: ningún evento entra a la Matriz sin la decisión del revisor, salvo los ERSP inventados de la demostración.
 4) Auditoría: la bitácora registra cada acción con su fecha, las decisiones de revisión con el revisor, cada detección con la
    huella del modelo y cada reemplazo de una epicrisis con el número de eventos y de cierres que se borraron.
 
 El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se conecta a la historia clínica y no notifica a nadie.
-""")
+""".replace("{privacidad}", PRIVACIDAD_SERVIDOR if modo_servidor() else PRIVACIDAD_LOCAL))
     if det is not None:
         with st.expander("Ficha del modelo"):
             st.json({k: v for k, v in det.ficha.items() if k != "procedencia"} | {"sha256_calculado": det.sha256})
@@ -655,6 +662,10 @@ El prototipo no muestra términos, coeficientes ni resaltados del modelo, no se 
 det, error = obtener_detector()
 barra_lateral(det, error)
 st.markdown("### Detección y priorización de eventos adversos en epicrisis")
+if modo_servidor():
+    st.warning("Demostración en el servidor: el sistema usa solo epicrisis inventadas y el modelo entrenado con ellas. "
+               "No ingrese epicrisis ni datos de pacientes reales. Los datos que se carguen los ven todos los usuarios "
+               "con acceso.")
 if det is not None and det.es_demo:
     st.markdown('<div class="banda-demo">DEMOSTRACIÓN: el modelo activo se entrenó con epicrisis inventadas y no tiene valor clínico.</div>',
                 unsafe_allow_html=True)

@@ -9,6 +9,7 @@ abre si su SHA-256 coincide con todas las huellas que exige su origen:
   - modelo local (PROTOTIPO_MODELO): la de su ficha y la fijada en el .env (PROTOTIPO_MODELO_SHA256), sin la cual no
     se abre, porque quien pueda cambiar el modelo también puede cambiar la ficha que está a su lado;
   - cualquier otra ruta (por ejemplo, --modelo del lote): la de su ficha y la huella esperada que indica el usuario.
+En el servidor de demostración (PROTOTIPO_SERVIDOR=1) solo se abre el modelo de demostración.
 La huella se calcula sobre los mismos bytes que luego se abren, sin volver a leer el archivo.
 
 El detector solo marca. No muestra términos, coeficientes ni resaltados del texto, y la decisión es del revisor.
@@ -25,7 +26,7 @@ import numpy as np
 import sklearn
 
 from . import codigos, contrato
-from .rutas import SRC, ruta_modelo_demo, ruta_modelo_local, sha256_esperado
+from .rutas import SRC, modo_servidor, ruta_modelo_demo, ruta_modelo_local, sha256_esperado
 
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))          # el pipeline guardado usa las clases de src/features.py
@@ -82,6 +83,8 @@ def _misma_ruta(a, b):
 def cargar(ruta=None, huella_esperada=None):
     """Abre el modelo solo si su huella SHA-256 coincide con todas las que exige su origen (ver el docstring del módulo)."""
     ruta = Path(ruta) if ruta else ruta_activa()
+    if modo_servidor() and not _misma_ruta(ruta, ruta_modelo_demo()):
+        raise ErrorModelo("En el servidor de demostración solo se abre el modelo de demostración.")
     if not ruta.exists():
         raise ErrorModelo(f"No se encontró el modelo {ruta.name}. Para la demostración, ejecutar: python -m prototipo.modelo_demo")
     datos = ruta.read_bytes()                          # una sola lectura: lo que se verifica es lo que se abre

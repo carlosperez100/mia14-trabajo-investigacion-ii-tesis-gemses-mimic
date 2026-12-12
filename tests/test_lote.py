@@ -78,6 +78,21 @@ def test_modelo_local_exige_la_huella_del_env(modelo, tmp_path, monkeypatch):
     assert detector.cargar().sha256 == _huella(modelo)
 
 
+def test_servidor_solo_abre_el_modelo_de_demostracion(modelo, tmp_path, monkeypatch):
+    """En el servidor (PROTOTIPO_SERVIDOR=1) el modelo local no se usa aunque esté fijado con su huella."""
+    monkeypatch.setenv("PROTOTIPO_DATOS", str(tmp_path))
+    demo = _copiar(modelo, tmp_path / "modelo_demo.joblib")
+    local = _copiar(modelo, tmp_path / "modelo_local_todo.joblib")
+    monkeypatch.setenv("PROTOTIPO_MODELO", str(local))
+    monkeypatch.setenv("PROTOTIPO_MODELO_SHA256", _huella(modelo))
+    assert detector.cargar().ruta == local                               # fuera del servidor se usa el modelo local
+    monkeypatch.setenv("PROTOTIPO_SERVIDOR", "1")
+    assert detector.ruta_activa() == demo
+    assert detector.cargar().ruta == demo                                # en el servidor, el de demostración
+    with pytest.raises(detector.ErrorModelo, match="servidor"):
+        detector.cargar(local, _huella(modelo))                          # ni siquiera con su ruta y su huella
+
+
 def test_lote_sin_texto_y_guardado(modelo, tmp_path, monkeypatch):
     monkeypatch.setenv("PROTOTIPO_DATOS", str(tmp_path))
     salida = tmp_path / "salida.csv"

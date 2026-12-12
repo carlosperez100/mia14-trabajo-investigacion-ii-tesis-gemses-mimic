@@ -40,8 +40,16 @@ def ruta_modelo_demo():
     return dir_datos() / "modelo_demo.joblib"
 
 
+def modo_servidor():
+    """Demostración en el servidor (PROTOTIPO_SERVIDOR=1): solo el modelo de demostración y epicrisis inventadas."""
+    return os.environ.get("PROTOTIPO_SERVIDOR", "").strip() == "1"
+
+
 def ruta_modelo_local():
-    """Modelo entrenado con MIMIC-IV en la máquina del investigador (PROTOTIPO_MODELO). Nunca va al repositorio."""
+    """Modelo entrenado con MIMIC-IV en la máquina del investigador (PROTOTIPO_MODELO). Nunca va al repositorio.
+    En el servidor no se usa, aunque la variable esté fijada, porque ese modelo no se publica."""
+    if modo_servidor():
+        return None
     return _ruta_env("PROTOTIPO_MODELO")
 
 
