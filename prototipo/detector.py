@@ -14,6 +14,10 @@ Con el modelo de demostración se abre además, si está y sus huellas coinciden
 del Anexo N.° 02 (prototipo/anexo02_texto.py). El modelo de la tesis es binario y no lo tiene.
 La huella se calcula sobre los mismos bytes que luego se abren, sin volver a leer el archivo.
 
+Si el modelo tiene la estructura esperada, la inferencia separa el texto en palabras una sola vez para todos sus
+vectorizadores (prototipo/texto_compartido.py). Esa vía se comprueba al cargar contra el pipeline original y, si no da
+probabilidades idénticas, no se usa.
+
 El detector marca y, con el modelo de demostración, propone el Id. de Evento. No muestra términos, coeficientes ni
 resaltados del texto, y la decisión de confirmar o no el evento es de una persona.
 """
@@ -28,7 +32,7 @@ import joblib
 import numpy as np
 import sklearn
 
-from . import anexo02_texto, codigos, contrato
+from . import anexo02_texto, codigos, contrato, texto_compartido
 from .rutas import SRC, modo_servidor, ruta_modelo_demo, ruta_modelo_local, sha256_esperado
 
 if str(SRC) not in sys.path:
@@ -47,6 +51,7 @@ class Detector:
     ruta: Path
     avisos: list = field(default_factory=list)
     anexo02: object = None          # modelo del Id. de Evento (solo con el de demostración)
+    texto_compartido: object = field(default=None, repr=False)   # vía rápida comprobada al cargar, o None
 
     @property
     def tipo(self):
@@ -133,6 +138,9 @@ def cargar(ruta=None, huella_esperada=None):
             det.avisos.append(f"{e} El Id. de Evento lo elige quien valida.")
     else:
         det.avisos.append("Este modelo no propone el Id. de Evento del Anexo N.° 02: lo elige quien valida.")
+    det.texto_compartido, aviso = texto_compartido.preparar(pipe, det.anexo02.pipe if det.anexo02 else None)
+    if aviso:
+        det.avisos.append(aviso)
     return det
 
 
@@ -147,8 +155,14 @@ def detectar(detector, epicrisis):
             validas.append(ep)
     if not validas:
         return [], errores
-    p = detector.probabilidades(contrato.a_tabla(validas))
-    propuestas = detector.anexo02.proponer([e.texto for e in validas]) if detector.anexo02 else [[] for _ in validas]
+    tabla = contrato.a_tabla(validas)
+    via = detector.texto_compartido
+    if via is not None and (detector.anexo02 is None) == (via.eventos is None):
+        p, P = via.inferir(tabla[["text"] + contrato.VARIABLES])
+        propuestas = detector.anexo02.propuestas(P) if detector.anexo02 else [[] for _ in validas]
+    else:
+        p = detector.probabilidades(tabla)
+        propuestas = detector.anexo02.proponer([e.texto for e in validas]) if detector.anexo02 else [[] for _ in validas]
     salida = []
     for ep, prob, prop in zip(validas, p, propuestas):
         sin_codigo, anotados = codigos.revisar(ep.codigos_cie, ep.version_cie)

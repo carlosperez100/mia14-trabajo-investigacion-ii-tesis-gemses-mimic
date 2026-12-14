@@ -88,14 +88,14 @@ En las tres vías manda el dato estructurado de la fuente, y el texto completa l
 
 ## 5. Contrato de entrada y salida
 
-La Tabla 3 resume el contrato del detector (versión 1.1), el cual se valida antes de calcular cualquier probabilidad. La epicrisis que no lo cumple no se procesa, y la aplicación informa el motivo sin detener el resto del lote.
+La Tabla 3 resume el contrato del detector (versión 1.2), el cual se valida antes de calcular cualquier probabilidad. La epicrisis que no lo cumple no se procesa, y la aplicación informa el motivo sin detener el resto del lote.
 
 Tabla 3. Contrato de entrada y salida del detector
 
 | Campo | Contenido | Regla |
 |---|---|---|
 | id_epicrisis | Identificador que asigna el usuario | De 1 a 64 letras, dígitos, guiones, guiones bajos o puntos. El contrato pide no usar un identificador de MIMIC-IV, lo cual queda a cargo del usuario, porque la aplicación no lo comprueba |
-| texto | Epicrisis en el idioma del modelo: español con el modelo de demostración e inglés con el modelo local de MIMIC-IV | 100 caracteres o más, el largo mínimo con que se armó el corpus de entrenamiento |
+| texto | Epicrisis en el idioma del modelo: español con el modelo de demostración e inglés con el modelo local de MIMIC-IV | De 100 a 100 000 caracteres. El mínimo es el largo con que se armó el corpus de entrenamiento y se cuenta sin los espacios de los bordes. El máximo se cuenta sobre el texto completo, que es lo que procesa el detector. La epicrisis más larga del corpus tiene 58 156 caracteres, la historia de 100 000 respondió en 101 ms en la prueba de carga de la semana 15, y 100 000 era el tope que ya aplicaba la lectura desde una base. En el servidor de demostración, el cuadro de texto de la pantalla admite hasta 20 000 caracteres |
 | 18 variables de la hospitalización | Edad, horas en emergencia, número de servicios, estancia, traslados, unidades, días en UCI, medicamentos y cultivos; sexo, tipo de ingreso, procedencia, seguro, servicio al ingreso y al alta, y destino al alta; paso por un servicio quirúrgico y por UCI | Opcionales. Si la fuente no las trae, se toman del texto cuando este las consigna, y lo que no consta no se considera. Las numéricas deben ser números finitos y no negativos, y las de paso valen 0 o 1. El faltante se imputa igual que en el entrenamiento, y la categoría que el modelo no vio pasa a la categoría infrecuente, si el codificador la formó, o se codifica con ceros |
 | codigos_cie y version_cie | Códigos CIE del alta, separados por punto y coma, y su versión | La versión vale 10 por defecto, o 9 |
 | Salida | Probabilidad, marca, indicador de “sin código”, cola, códigos de evento, Id. de Evento propuestos con su probabilidad, corte, huella SHA-256 y tipo del modelo, versión del contrato, fecha y hora | No repite el texto de la epicrisis |
@@ -187,7 +187,7 @@ Fuente: elaboración propia a partir del marco del autor para proyectos de salud
 10) Las variables se toman del texto con reglas sobre encabezados y frases habituales, como “Servicio:”, “Destino al alta:” o “Mujer de 78 años”. Una redacción distinta puede quedar sin leer, y entonces esa variable no se considera.
 11) La proyección supone que la tendencia observada sigue igual. No incluye estacionalidad, y con menos de 6 meses de serie o menos de 8 ERSP no se calcula. Tampoco se calcula si los ERSP caen en menos de 3 meses distintos o si la tendencia ajustada los multiplica o divide por más de 10 en un año, porque en la prueba una serie con 8 ERSP en un solo mes llegó a proyectar 16 495 ERSP en 12 meses.
 12) El plazo de 10 días hábiles se cuenta de lunes a viernes y no descuenta los feriados. En una semana con feriado, el límite real es posterior al que muestra la aplicación.
-13) En SQLite, la consulta a la base de historias clínicas se detiene a los 15 segundos y no se aceptan textos de más de 100 000 caracteres. En otros motores, la solo lectura y el tiempo máximo dependen de la cuenta con que se conecta, que debe ser una cuenta que solo pueda leer.
+13) En SQLite, la consulta a la base de historias clínicas se detiene a los 15 segundos. En todos los motores, la consulta se rechaza entera si alguna historia pasa de 100 000 caracteres, porque eso indica que no devuelve epicrisis; en las demás entradas, solo se rechaza esa historia. En otros motores, la solo lectura y el tiempo máximo dependen de la cuenta con que se conecta, que debe ser una cuenta que solo pueda leer.
 
 ## 11. Estructura y pruebas
 
@@ -199,8 +199,9 @@ prototipo/
  ├── anexo02_texto.py     # modelo que propone el Id. de Evento del Anexo N.° 02 a partir del texto
  ├── extraccion.py        # variables de la hospitalización tomadas del texto
  ├── interoperabilidad.py # HL7 FHIR R4 de entrada y salida, y lectura de bases de historias clínicas
- ├── contrato.py          # contrato de entrada y salida del detector (versión 1.1)
+ ├── contrato.py          # contrato de entrada y salida del detector (versión 1.2)
  ├── detector.py          # carga de los modelos con verificación de la huella y cálculo de la probabilidad
+ ├── texto_compartido.py  # el texto se separa en palabras una vez para todos los vectorizadores, comprobado al cargar
  ├── codigos.py           # regla de “sin código”: familias de la etiqueta y equivalencia validada
  ├── revision.py          # criterios y reglas de bloqueo del manual de anotación v2
  ├── gemses.py            # Matriz de Priorización (num. 19.9 a 19.13 y Anexo N.° 03)
@@ -213,10 +214,10 @@ prototipo/
  ├── datos_demo/          # las 10 epicrisis inventadas
  ├── .streamlit/          # config.toml: atiende solo en 127.0.0.1 y sin estadísticas de uso
  └── requirements.txt, Dockerfile, compose.yaml y compose.vps.yml
-tests/                    # 79 pruebas (pytest)
+tests/                    # 89 pruebas (pytest)
 ```
 
-Las 79 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. También cubren el ciclo de gestión: el generador en español, el modelo del Id. de Evento, la validación, los planes y sus plazos, la persistencia por trimestre, la proyección, las variables tomadas del texto y la entrada y salida FHIR y por base de datos. Una parte reproduce los casos que halló la auditoría del 11-12-2026, como las negaciones de UCI, el tablero sin Id. de Evento y las series con ERSP concentrados. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+Las 89 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. También cubren el ciclo de gestión: el generador en español, el modelo del Id. de Evento, la validación, los planes y sus plazos, la persistencia por trimestre, la proyección, las variables tomadas del texto y la entrada y salida FHIR y por base de datos. Una parte reproduce los casos que halló la auditoría del 11-12-2026, como las negaciones de UCI, el tablero sin Id. de Evento y las series con ERSP concentrados. Otra comprueba que el texto compartido da exactamente las mismas probabilidades que el *pipeline* original, con y sin el modelo del Id. de Evento, que el detector la usa solo si cubre los modelos cargados, y que el texto de más de 100 000 caracteres se rechaza sin leerlo. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
 
 ## 12. Demostración en el servidor
 

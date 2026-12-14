@@ -25,6 +25,7 @@ python -m latencia.carga --workers 1 4 --salida carga_rep2.json
 python -m latencia.carga --workers 1 4 --salida carga_rep3.json
 python -m latencia.resumen_carga       # mediana y rango de las tres repeticiones
 python -m latencia.graficos            # figuras
+python -m latencia.medir_prototipo     # después del informe: el texto compartido ya llevado al prototipo
 ```
 
 El primer script entrena los dos modelos de demostración en `latencia/_modelos/` (fuera de git), con el mismo comando que usa el
@@ -32,6 +33,11 @@ contenedor (`python -m prototipo.modelo_demo`). El campo `commit` de los resulta
 esta carpeta se guardan en la rama `sprint5-semana15-latencia`. `comun.py` se ajustó después de medir etapas, lotes y arranque, y
 genera los mismos juegos de textos (mismo largo por percentil). Cada script deja un JSON en `latencia/resultados/` con el entorno (CPU, memoria,
 versiones, commit), las huellas SHA-256 de los modelos y los percentiles.
+
+En la rama `sprint5-prototipo-mejoras-latencia`, el detector del prototipo ya usa el texto compartido y el contrato rechaza los
+textos de más de 100 000 caracteres. Por ello, en esa rama los scripts que llaman a `detector.detectar()` (etapas, lotes,
+arranque, `assume_finite`, servicio mínimo y carga) ya no reproducen el sistema medido en el informe, y el caso límite de
+1 000 000 de caracteres responde 422. Para reproducir el informe se usa la rama `sprint5-semana15-latencia`.
 
 Durante la prueba de carga conviene que la máquina no tenga otra carga. El cliente y el servicio corren en la misma máquina. En la
 medición del 14-12-2026 la máquina siguió en uso para tareas ligeras durante las tres repeticiones, y así lo declara el informe. Los archivos `carga_preliminar_1.json` y `carga_preliminar_2.json` son dos corridas anteriores a la versión final de `carga.py` (sin calentamiento ni latencia censurada); la primera se hizo con la máquina en uso para otras tareas.
@@ -51,3 +57,4 @@ medición del 14-12-2026 la máquina siguió en uso para tareas ligeras durante 
 | `carga.py` | Cliente asíncrono con llegada a tasa fija, escalones de 10 a 100 peticiones por segundo, entradas inválidas y casos límite |
 | `resumen_carga.py` | Mediana y rango de las repeticiones de la prueba de carga |
 | `graficos.py` | Figuras del informe |
+| `medir_prototipo.py` | Después del informe, en la rama `sprint5-prototipo-mejoras-latencia`: `detector.detectar()` con el texto compartido ya llevado al prototipo y sin él, en orden alternado, con comprobación de que la salida es la misma |

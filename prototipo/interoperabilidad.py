@@ -272,7 +272,7 @@ def bundle_desde_tabla(tabla, fecha_ingreso="2026-11-02"):
 
 # ---------------------------------------------------------------- base de datos
 SEGUNDOS_CONSULTA = 15     # tiempo máximo de una consulta a SQLite
-LARGO_MAX_TEXTO = 100_000  # caracteres por historia clínica; una epicrisis real no se acerca a esto
+LARGO_MAX_TEXTO = contrato.LARGO_MAX  # el mismo tope del contrato (100 000 caracteres por historia clínica)
 
 
 def leer_base(url, consulta, limite=5000, segundos=SEGUNDOS_CONSULTA):
@@ -317,7 +317,7 @@ def leer_base(url, consulta, limite=5000, segundos=SEGUNDOS_CONSULTA):
         raise ErrorInteroperabilidad(f"La consulta no devuelve las columnas {sorted(falta)} (use AS para renombrar).")
     largos = df["texto"].astype(str).str.len()
     if (largos > LARGO_MAX_TEXTO).any():
-        raise ErrorInteroperabilidad(f"{int((largos > LARGO_MAX_TEXTO).sum())} historias pasan de {LARGO_MAX_TEXTO:,} "
+        raise ErrorInteroperabilidad(f"{int((largos > LARGO_MAX_TEXTO).sum())} historias pasan de {contrato.miles(LARGO_MAX_TEXTO)} "
                                      "caracteres de texto; no parecen epicrisis y no se procesan.")
     df = df.astype(object).where(df.notna(), None)
     return [contrato.desde_fila(r) for r in df.to_dict("records")]

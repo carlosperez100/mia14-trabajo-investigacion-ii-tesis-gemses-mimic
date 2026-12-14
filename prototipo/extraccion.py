@@ -152,7 +152,10 @@ def extraer(texto, categorias=None):
 
 
 def completar(ep, categorias=None):
-    """La historia con las variables del texto donde la fuente no trae la suya. Devuelve (historia, tomadas del texto)."""
+    """La historia con las variables del texto donde la fuente no trae la suya. Devuelve (historia, tomadas del texto).
+    Un texto que no es cadena o que pasa el largo máximo del contrato no se lee: el contrato lo rechaza después."""
+    if not isinstance(ep.texto, str) or len(ep.texto) > contrato.LARGO_MAX:
+        return ep, {}
     tomadas = {k: v for k, v in extraer(ep.texto, categorias).items()
                if k in contrato.VARIABLES and (ep.variables or {}).get(k) in (None, "")}
     if not tomadas:

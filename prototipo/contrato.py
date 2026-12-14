@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-CONTRATO DE ENTRADA Y SALIDA del detector (versión 1.1).
+CONTRATO DE ENTRADA Y SALIDA del detector (versión 1.2).
 
 Entrada, una fila por epicrisis:
   id_epicrisis  identificador que asigna el usuario: letras, dígitos, guion, guion bajo o punto, hasta 64 caracteres.
                 No debe ser un identificador de MIMIC-IV.
-  texto         la epicrisis, de 100 caracteres o más, en el idioma del modelo cargado: inglés el de la tesis (MIMIC-IV) y
-                español el de demostración (su ficha declara el idioma). El corpus de entrenamiento descartó las notas más cortas
-                (config/config.yaml, preprocesado.largo_min_texto).
+  texto         la epicrisis, una cadena de 100 a 100 000 caracteres, en el idioma del modelo cargado: inglés el de la tesis
+                (MIMIC-IV) y español el de demostración (su ficha declara el idioma). El mínimo se cuenta sin los espacios
+                de los bordes, porque el corpus de entrenamiento descartó las notas más cortas (config/config.yaml,
+                preprocesado.largo_min_texto). El máximo se cuenta sobre el texto completo, con sus espacios, porque el
+                detector procesa el texto completo. Ver la versión 1.2.
   variables     las 18 variables de la hospitalización del bloque C (src/variables_dominio.py), todas opcionales. El
                 faltante se imputa igual que en el entrenamiento (src/features.py): mediana y marca de faltante en las
                 numéricas, “Sin dato” en las categóricas y 0 en las binarias. Las numéricas deben ser finitas y no
@@ -25,6 +27,14 @@ La salida no repite el texto de la epicrisis.
 Versión 1.1: la salida agrega eventos_anexo02, los Id. de Evento del Anexo N.° 02 que propone el modelo que acompaña al
 de demostración (prototipo/anexo02_texto.py), con su probabilidad, solo en las historias marcadas. Con el modelo de la
 tesis, que no identifica el evento, la lista queda vacía.
+
+Versión 1.2: el texto tiene un largo máximo de 100 000 caracteres. Antes no lo tenía, y en la prueba de carga de la semana 15
+una historia de 1 000 000 de caracteres se aceptó y tardó más de un segundo (entregables/semana15, Anexo A.6). El tope sale
+de tres datos. La epicrisis más larga del corpus tiene 58 156 caracteres (reportes/eda_resumen.json, 70 000 epicrisis), de
+modo que 100 000 deja un margen de 1.7 veces. En la misma prueba, la historia de 100 000 caracteres respondió en 101 ms
+(mediana de tres). Y 100 000 era el tope que ya aplicaba la lectura desde una base (prototipo/interoperabilidad.py).
+En la detección, la fila que pasa el tope se rechaza con su motivo, como las demás. La lectura desde una base, en cambio,
+rechaza la consulta entera si alguna historia pasa el tope, porque eso indica que la consulta no devuelve epicrisis.
 """
 import math
 import re
@@ -34,9 +44,10 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-VERSION = "1.1"
+VERSION = "1.2"
 CORTE = 0.5          # detección = probabilidad de 0.5 o más (plan de tesis, Tabla 1, definición de términos)
 LARGO_MIN = 100      # config/config.yaml, preprocesado.largo_min_texto
+LARGO_MAX = 100_000  # la epicrisis más larga del corpus tiene 58 156 caracteres (reportes/eda_resumen.json)
 
 # Mismo orden que columnas_dominio() de src/features.py (numéricas, categóricas y binarias de los grupos
 # paciente, servicio, hospital y atención). tests/test_contrato.py verifica que coinciden.
@@ -93,6 +104,12 @@ class Deteccion:
         return asdict(self)
 
 
+def miles(n):
+    """Entero con los miles separados por un espacio que no se parte (100 000). Se usa U+00A0, que existe en la página de
+    códigos de la consola de Windows (cp1252), para que lote.py pueda imprimir el motivo con la salida redirigida."""
+    return f"{int(n):,}".replace(",", "\u00a0")
+
+
 def vacio(v):
     """None, NaN o texto en blanco."""
     if v is None:
@@ -137,8 +154,13 @@ def validar(ep):
     errores = []
     if not id_valido(ep.id_epicrisis):
         errores.append("id_epicrisis: use de 1 a 64 caracteres entre letras, dígitos, guion, guion bajo o punto.")
-    if len((ep.texto or "").strip()) < LARGO_MIN:
+    texto = "" if ep.texto is None else ep.texto
+    if not isinstance(texto, str):
+        errores.append("texto: debe ser una cadena de caracteres.")
+    elif len(texto.strip()) < LARGO_MIN:
         errores.append(f"texto: la epicrisis debe tener {LARGO_MIN} caracteres o más, como en el entrenamiento.")
+    elif len(texto) > LARGO_MAX:                      # el máximo, sobre el texto completo que procesa el detector
+        errores.append(f"texto: la epicrisis no puede pasar de {miles(LARGO_MAX)} caracteres (tiene {miles(len(texto))}).")
     for nombre, valor in (ep.variables or {}).items():
         if nombre not in VARIABLES:
             errores.append(f"{nombre}: no es una de las 18 variables del contrato.")

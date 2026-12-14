@@ -112,7 +112,10 @@ class ModeloAnexo02:
         """Por texto, la lista de {id_ev, probabilidad} con probabilidad ≥ 0.5, de mayor a menor (hasta 3)."""
         if not len(textos):
             return []
-        P = self.pipe.predict_proba(list(textos))
+        return self.propuestas(self.pipe.predict_proba(list(textos)))
+
+    def propuestas(self, P):
+        """Lo mismo que proponer(), a partir de la matriz de probabilidades ya calculada (prototipo/texto_compartido.py)."""
         salida = []
         for fila in np.atleast_2d(P):
             orden = np.argsort(-fila)

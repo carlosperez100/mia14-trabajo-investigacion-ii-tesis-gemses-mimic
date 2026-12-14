@@ -79,7 +79,7 @@ def test_detector_propone_el_id_de_evento(modelos):
     aciertos = [x.eventos_anexo02[0]["id_ev"] in {int(i) for i in f["id_ev"].split(";")}
                 for x, f in zip(dets, d.to_dict("records")) if x.eventos_anexo02 and f["id_ev"]]
     assert np.mean(aciertos) > 0.8                                     # plantilla del entrenamiento: no mide desempeño
-    assert "eventos_anexo02" in contrato.tabla_salida(dets).columns and contrato.VERSION == "1.1"
+    assert "eventos_anexo02" in contrato.tabla_salida(dets).columns and contrato.VERSION == "1.2"
 
 
 def test_modelo_anexo02_no_se_abre_si_no_coinciden_las_huellas(modelos, tmp_path):

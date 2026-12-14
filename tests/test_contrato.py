@@ -25,6 +25,26 @@ def test_validar():
     assert len(errores) == 6
 
 
+
+def test_largo_maximo_del_texto():
+    """El texto admite hasta 100 000 caracteres contados sobre el texto completo, con sus espacios; el que pasa se rechaza
+    con su motivo, y la lectura desde una base usa el mismo tope."""
+    from prototipo import interoperabilidad
+    assert contrato.LARGO_MAX == 100_000 and interoperabilidad.LARGO_MAX_TEXTO == contrato.LARGO_MAX
+    justo = "a" * contrato.LARGO_MAX
+    assert contrato.validar(Epicrisis("largo-1", justo)) == []
+    errores = contrato.validar(Epicrisis("largo-2", justo + "a"))
+    assert errores == ["texto: la epicrisis no puede pasar de 100\u00a0000 caracteres (tiene 100\u00a0001)."]
+    # los espacios cuentan para el máximo: el detector procesa el texto completo
+    assert contrato.validar(Epicrisis("largo-3", " " * 5 + justo[:-3]))[0].startswith("texto: la epicrisis no puede pasar")
+    assert contrato.validar(Epicrisis("largo-4", justo[:-1] + "\n")) == []
+    # para el mínimo, en cambio, los espacios de los bordes no cuentan
+    assert contrato.validar(Epicrisis("corto-1", " " * 200 + "a" * 99))[0].startswith("texto: la epicrisis debe tener")
+    assert contrato.validar(Epicrisis("bytes-1", TEXTO.encode("utf-8"))) == ["texto: debe ser una cadena de caracteres."]
+    assert contrato.validar(Epicrisis("nulo-1", None))[0].startswith("texto: la epicrisis debe tener")
+    assert contrato.miles(1_000_000) == "1\u00a0000\u00a0000"
+    assert errores[0].encode("cp1252")                    # lote.py lo imprime también en la consola de Windows
+
 def test_version_y_valores_no_finitos_se_rechazan_por_fila():
     assert [contrato.version_valida(v) for v in (None, "", "9", "10.0", 10)] == [10, 10, 9, 10, 10]
     assert contrato.version_valida("CIE10") is None and contrato.version_valida(11) is None
