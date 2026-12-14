@@ -139,6 +139,10 @@ def largos(lista):
 
 
 def _cpu():
+    if Path("/proc/cpuinfo").exists():                   # Linux (el servidor): nombre del procesador sin PowerShell
+        for linea in Path("/proc/cpuinfo").read_text(errors="replace").splitlines():
+            if linea.startswith("model name"):
+                return linea.split(":", 1)[1].strip()
     try:
         r = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"],
                            capture_output=True, text=True, timeout=20)
@@ -154,6 +158,21 @@ def _gpu():
         return r.stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         return None
+
+
+def _limites_contenedor():
+    """Límites de CPU y de memoria del contenedor (cgroup v2), si los hay. Fuera de un contenedor devuelve None."""
+    def leer(nombre):
+        ruta = Path("/sys/fs/cgroup") / nombre
+        return ruta.read_text().strip() if ruta.exists() else None
+    cpu, mem = leer("cpu.max"), leer("memory.max")
+    if cpu is None and mem is None:
+        return None
+    nucleos = None
+    if cpu and not cpu.startswith("max"):
+        cuota, periodo = cpu.split()
+        nucleos = round(int(cuota) / int(periodo), 2)
+    return {"nucleos": nucleos, "memoria_mib": None if mem in (None, "max") else round(int(mem) / 2 ** 20)}
 
 
 def entorno():
@@ -172,7 +191,7 @@ def entorno():
             "frecuencia_mhz": round(frec.current) if frec else None,
             "enchufado": bateria.power_plugged if bateria else None, "sistema": platform.platform(),
             "python": platform.python_version(), "scikit_learn": sklearn.__version__, "numpy": np.__version__,
-            "pandas": pandas.__version__, "commit": commit}
+            "pandas": pandas.__version__, "commit": commit, "limites_contenedor": _limites_contenedor()}
 
 
 def guardar(nombre, datos):
