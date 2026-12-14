@@ -31,3 +31,7 @@ data/interim/*
 .pytest_cache/
 *.ficha.json
 *.sqlite-journal
+
+# Mediciones de latencia (semana 15): modelos y bases de prueba locales
+latencia/_modelos/
+!latencia/resultados/*.log

@@ -1,0 +1,38 @@
+Perfil del bloque C (cProfile, 200 llamadas de una fila; orden por tiempo acumulado).
+El perfilador alarga cada llamada; los porcentajes son aproximados.
+         3531083 function calls (3454143 primitive calls) in 2.941 seconds
+
+   Ordered by: cumulative time
+   List reduced from 646 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+ 2600/200    0.011    0.000    2.951    0.015 _set_output.py:314(wrapped)
+      200    0.014    0.000    2.946    0.015 _column_transformer.py:1028(transform)
+      200    0.008    0.000    2.621    0.013 _column_transformer.py:825(_call_func_on_transformers)
+      200    0.001    0.000    2.001    0.010 parallel.py:54(__call__)
+      200    0.003    0.000    2.000    0.010 parallel.py:1969(__call__)
+     1400    0.007    0.000    1.990    0.001 parallel.py:1888(_get_sequential_output)
+     1000    0.010    0.000    1.980    0.002 parallel.py:131(__call__)
+     1000    0.004    0.000    1.941    0.002 pipeline.py:1498(_transform_one)
+      600    0.011    0.000    1.549    0.003 pipeline.py:1051(transform)
+      800    0.023    0.000    1.355    0.002 _base.py:609(transform)
+     3800    0.070    0.000    1.234    0.000 validation.py:734(check_array)
+     1200    0.010    0.000    1.216    0.001 validation.py:2845(validate_data)
+      800    0.011    0.000    1.196    0.001 _base.py:335(_validate_input)
+     2400    0.011    0.000    0.579    0.000 _indexing.py:242(_safe_indexing)
+     6400    0.017    0.000    0.573    0.000 generic.py:6454(dtypes)
+     7200    0.070    0.000    0.546    0.000 series.py:392(__init__)
+     1000    0.003    0.000    0.536    0.001 _indexing.py:43(_pandas_indexing)
+     1000    0.005    0.000    0.526    0.001 indexing.py:1177(__getitem__)
+     1000    0.006    0.000    0.506    0.001 indexing.py:1366(_getitem_tuple)
+138380/138200    0.049    0.000    0.478    0.000 {built-in method builtins.hasattr}
+
+
+
+Tiempo medio por llamada de cada sub-bloque, sin perfilador (ms):
+  largo: 0.108
+  conteo: 1.563
+  num: 2.271
+  cat: 2.691
+  bin: 0.870
+  bloque C completo: 7.112

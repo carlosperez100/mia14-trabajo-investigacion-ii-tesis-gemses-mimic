@@ -1,0 +1,118 @@
+workers=1 tasa=10: p50=30.761 p95=44.441 rps=10.04 errores=0.0% {} cpu=0.28 cliente=0.03
+workers=1 tasa=15: p50=34.704 p95=50.457 rps=15.03 errores=0.0% {} cpu=0.49 cliente=0.03
+workers=1 tasa=20: p50=37.813 p95=375.312 rps=20.02 errores=0.0% {} cpu=0.7 cliente=0.03
+workers=1 tasa=25: p50=33.49 p95=371.051 rps=25.01 errores=0.0% {} cpu=0.77 cliente=0.03
+workers=1 tasa=30: p50=133.191 p95=2653.211 rps=27.01 errores=0.0% {} cpu=0.97 cliente=0.06
+workers=1 tasa=50: p50=1933.851 p95=5433.702 rps=23.18 errores=38.5% {'tiempo_agotado': 200, 'ClientConnectorError': 185} cpu=1.01 cliente=0.06
+workers=1 tasa=75: p50=2088.835 p95=8965.377 rps=26.44 errores=52.8% {'tiempo_agotado': 192, 'ClientConnectorError': 600} cpu=1.03 cliente=0.06
+workers=1 tasa=100: p50=2264.862 p95=2770.228 rps=23.53 errores=68.95% {'tiempo_agotado': 223, 'ClientConnectorError': 1156} cpu=1.01 cliente=0.09
+workers=4 tasa=10: p50=28.882 p95=39.623 rps=10.03 errores=0.0% {} cpu=0.28 cliente=0.03
+workers=4 tasa=15: p50=28.739 p95=44.77 rps=15.03 errores=0.0% {} cpu=0.4 cliente=0.03
+workers=4 tasa=20: p50=28.661 p95=41.525 rps=20.02 errores=0.0% {} cpu=0.55 cliente=0.03
+workers=4 tasa=25: p50=27.623 p95=38.701 rps=25.01 errores=0.0% {} cpu=0.67 cliente=0.03
+workers=4 tasa=30: p50=27.668 p95=41.135 rps=30.0 errores=0.0% {} cpu=0.8 cliente=0.03
+workers=4 tasa=50: p50=29.228 p95=40.276 rps=49.99 errores=0.0% {} cpu=1.44 cliente=0.06
+workers=4 tasa=75: p50=37.972 p95=79.155 rps=74.83 errores=0.0% {} cpu=2.33 cliente=0.09
+workers=4 tasa=100: p50=119.488 p95=491.664 rps=99.62 errores=0.0% {} cpu=3.81 cliente=0.12
+caso límite 100_000 {'caracteres': 100000, 'ms': [96.9, 101.0, 110.9], 'estados': [200, 200, 200]}
+caso límite 1_000_000 {'caracteres': 1000000, 'ms': [1098.5, 1064.5, 1119.3], 'estados': [200, 200, 200]}
+{
+ "valida": {
+  "esperado": 200,
+  "enviadas": 332,
+  "correctas": 332,
+  "errores": 0,
+  "tasa_errores_pct": 0.0,
+  "estados_error": {},
+  "rendimiento_rps": 16.61,
+  "latencia_ms": {
+   "n": 332,
+   "media": 29.376,
+   "p50": 28.372,
+   "p95": 40.064,
+   "p99": 45.228,
+   "max": 51.526
+  },
+  "latencia_censurada_ms": {
+   "n": 332,
+   "limite_ms": 10000,
+   "p50": 28.372,
+   "p95": 40.064,
+   "p99": 45.228
+  },
+  "tiempo_desde_envio_ms": {
+   "n": 332,
+   "media": 28.534,
+   "p50": 27.306,
+   "p95": 38.874,
+   "p99": 44.9,
+   "max": 50.424
+  }
+ },
+ "texto_corto": {
+  "esperado": 422,
+  "enviadas": 34,
+  "correctas": 34,
+  "errores": 0,
+  "tasa_errores_pct": 0.0,
+  "estados_error": {},
+  "rendimiento_rps": 1.73,
+  "latencia_ms": {
+   "n": 34,
+   "media": 2.748,
+   "p50": 2.487,
+   "p95": 3.591,
+   "p99": 8.657,
+   "max": 11.143
+  },
+  "latencia_censurada_ms": {
+   "n": 34,
+   "limite_ms": 10000,
+   "p50": 2.487,
+   "p95": 3.591,
+   "p99": 8.657
+  },
+  "tiempo_desde_envio_ms": {
+   "n": 34,
+   "media": 1.632,
+   "p50": 1.541,
+   "p95": 2.117,
+   "p99": 3.486,
+   "max": 4.13
+  }
+ },
+ "json_invalido": {
+  "esperado": 422,
+  "enviadas": 34,
+  "correctas": 34,
+  "errores": 0,
+  "tasa_errores_pct": 0.0,
+  "estados_error": {},
+  "rendimiento_rps": 1.74,
+  "latencia_ms": {
+   "n": 34,
+   "media": 1.881,
+   "p50": 1.792,
+   "p95": 2.822,
+   "p99": 2.967,
+   "max": 2.969
+  },
+  "latencia_censurada_ms": {
+   "n": 34,
+   "limite_ms": 10000,
+   "p50": 1.792,
+   "p95": 2.822,
+   "p99": 2.967
+  },
+  "tiempo_desde_envio_ms": {
+   "n": 34,
+   "media": 1.133,
+   "p50": 1.118,
+   "p95": 1.367,
+   "p99": 1.463,
+   "max": 1.505
+  }
+ }
+}
+Guardado en latencia/resultados/carga_rep1.json
+salida=0

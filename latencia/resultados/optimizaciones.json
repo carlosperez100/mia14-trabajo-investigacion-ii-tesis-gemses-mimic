@@ -1,0 +1,211 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T10:31:05",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "nucleos_fisicos": 6,
+    "nucleos_logicos": 12,
+    "gpu_no_usada": "NVIDIA GeForce GTX 1650",
+    "ram_gb": 15.6,
+    "frecuencia_mhz": 2688,
+    "enchufado": true,
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.9",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "ddd3692-dirty"
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "731eaea38920a2dac8016f87bdaeab88e955562b3c87ef13b5e080622144dda1",
+      "bytes": 36552,
+      "fecha": "2026-12-14T09:37:22",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.9",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "7699241799f0a64cab68c32a65e9964e5ac3864ec1b2b8e6ad73f4eaab8cf270",
+      "bytes": 142257,
+      "fecha": "2026-12-14T09:37:23",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    },
+    "entrenamiento_segundos": 2.55
+  },
+  "n": 500,
+  "calentamiento": 30,
+  "juegos": {
+    "corto": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 925,
+        "p50": 1019,
+        "p75": 1096,
+        "p95": 1206,
+        "max": 1340
+      },
+      "texto_compartido": {
+        "original_ms": {
+          "n": 500,
+          "media": 13.203,
+          "p50": 12.673,
+          "p95": 16.874,
+          "p99": 20.836,
+          "max": 87.112
+        },
+        "directo_ms": {
+          "n": 500,
+          "media": 12.04,
+          "p50": 11.823,
+          "p95": 15.723,
+          "p99": 17.362,
+          "max": 23.401
+        },
+        "compartido_ms": {
+          "n": 500,
+          "media": 11.469,
+          "p50": 11.342,
+          "p95": 15.002,
+          "p99": 16.585,
+          "max": 18.545
+        },
+        "reduccion_p50_pct_compartido_vs_original": 10.5,
+        "reduccion_p50_pct_directo_vs_original": 6.7,
+        "reduccion_p50_pct_compartido_vs_directo": 4.1,
+        "max_dif_vs_original": {
+          "directo": {
+            "matriz": 0.0,
+            "probabilidad": 0.0,
+            "id_evento": 0.0
+          },
+          "compartido": {
+            "matriz": 0.0,
+            "probabilidad": 0.0,
+            "id_evento": 0.0
+          }
+        }
+      },
+      "assume_finite": {
+        "sin_ms": {
+          "n": 500,
+          "media": 14.645,
+          "p50": 14.293,
+          "p95": 18.179,
+          "p99": 21.005,
+          "max": 21.94
+        },
+        "con_ms": {
+          "n": 500,
+          "media": 14.025,
+          "p50": 13.679,
+          "p95": 17.223,
+          "p99": 19.19,
+          "max": 21.072
+        },
+        "sin_control_ms": {
+          "n": 500,
+          "media": 14.762,
+          "p50": 14.385,
+          "p95": 18.511,
+          "p99": 21.144,
+          "max": 25.49
+        }
+      },
+      "micro_lotes_igualdad": {
+        "historias": 128,
+        "max_dif_probabilidad": 0.0,
+        "max_dif_id_evento": 0.0
+      }
+    },
+    "largo": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 7536,
+        "p50": 10036,
+        "p75": 13448,
+        "p95": 18911,
+        "max": 33622
+      },
+      "texto_compartido": {
+        "original_ms": {
+          "n": 500,
+          "media": 23.967,
+          "p50": 23.152,
+          "p95": 34.285,
+          "p99": 39.882,
+          "max": 93.574
+        },
+        "directo_ms": {
+          "n": 500,
+          "media": 22.664,
+          "p50": 21.54,
+          "p95": 32.602,
+          "p99": 42.763,
+          "max": 117.875
+        },
+        "compartido_ms": {
+          "n": 500,
+          "media": 17.3,
+          "p50": 16.51,
+          "p95": 24.311,
+          "p99": 32.055,
+          "max": 49.84
+        },
+        "reduccion_p50_pct_compartido_vs_original": 28.7,
+        "reduccion_p50_pct_directo_vs_original": 7.0,
+        "reduccion_p50_pct_compartido_vs_directo": 23.4,
+        "max_dif_vs_original": {
+          "directo": {
+            "matriz": 0.0,
+            "probabilidad": 0.0,
+            "id_evento": 0.0
+          },
+          "compartido": {
+            "matriz": 0.0,
+            "probabilidad": 0.0,
+            "id_evento": 0.0
+          }
+        }
+      },
+      "assume_finite": {
+        "sin_ms": {
+          "n": 500,
+          "media": 28.147,
+          "p50": 26.66,
+          "p95": 43.205,
+          "p99": 56.362,
+          "max": 65.257
+        },
+        "con_ms": {
+          "n": 500,
+          "media": 27.242,
+          "p50": 25.463,
+          "p95": 42.926,
+          "p99": 53.788,
+          "max": 77.976
+        },
+        "sin_control_ms": {
+          "n": 500,
+          "media": 28.22,
+          "p50": 26.681,
+          "p95": 43.43,
+          "p99": 55.361,
+          "max": 85.241
+        }
+      },
+      "micro_lotes_igualdad": {
+        "historias": 128,
+        "max_dif_probabilidad": 0.0,
+        "max_dif_id_evento": 0.0
+      }
+    }
+  }
+}

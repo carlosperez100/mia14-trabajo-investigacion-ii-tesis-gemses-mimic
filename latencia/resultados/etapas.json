@@ -1,0 +1,285 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T09:37:23",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "nucleos_fisicos": 6,
+    "nucleos_logicos": 12,
+    "ram_gb": 15.6,
+    "frecuencia_mhz": 2688,
+    "enchufado": true,
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.9",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "ddd3692-dirty"
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "731eaea38920a2dac8016f87bdaeab88e955562b3c87ef13b5e080622144dda1",
+      "bytes": 36552,
+      "fecha": "2026-12-14T09:37:22",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.9",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "7699241799f0a64cab68c32a65e9964e5ac3864ec1b2b8e6ad73f4eaab8cf270",
+      "bytes": 142257,
+      "fecha": "2026-12-14T09:37:23",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    },
+    "entrenamiento_segundos": 2.55
+  },
+  "carga_modelo_ms": 52.3,
+  "n": 500,
+  "calentamiento": 30,
+  "juegos": {
+    "corto": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 912,
+        "p50": 1000,
+        "p75": 1096,
+        "p95": 1210,
+        "max": 1315
+      },
+      "palabras_p50": 144,
+      "etapas_ms": {
+        "variables_del_texto": {
+          "n": 500,
+          "media": 0.57,
+          "p50": 0.568,
+          "p95": 0.71,
+          "p99": 0.898,
+          "max": 1.529
+        },
+        "contrato": {
+          "n": 500,
+          "media": 0.019,
+          "p50": 0.018,
+          "p95": 0.025,
+          "p99": 0.039,
+          "max": 0.083
+        },
+        "tabla": {
+          "n": 500,
+          "media": 5.391,
+          "p50": 5.397,
+          "p95": 6.643,
+          "p99": 7.411,
+          "max": 9.752
+        },
+        "bloque_A_palabras": {
+          "n": 500,
+          "media": 1.123,
+          "p50": 1.125,
+          "p95": 1.446,
+          "p99": 1.837,
+          "max": 2.692
+        },
+        "bloque_B_bigramas": {
+          "n": 500,
+          "media": 0.921,
+          "p50": 0.925,
+          "p95": 1.178,
+          "p99": 1.533,
+          "max": 2.472
+        },
+        "bloque_C_dominio": {
+          "n": 500,
+          "media": 12.07,
+          "p50": 11.893,
+          "p95": 14.578,
+          "p99": 18.159,
+          "max": 25.846
+        },
+        "clasificador": {
+          "n": 500,
+          "media": 0.226,
+          "p50": 0.222,
+          "p95": 0.298,
+          "p99": 0.396,
+          "max": 0.739
+        },
+        "id_evento_anexo02": {
+          "n": 500,
+          "media": 3.911,
+          "p50": 3.937,
+          "p95": 4.802,
+          "p99": 5.531,
+          "max": 6.894
+        },
+        "codigos_cie": {
+          "n": 500,
+          "media": 1.653,
+          "p50": 1.642,
+          "p95": 2.097,
+          "p99": 2.472,
+          "max": 2.834
+        },
+        "abrir_base": {
+          "n": 500,
+          "media": 2.197,
+          "p50": 2.113,
+          "p95": 2.704,
+          "p99": 3.897,
+          "max": 14.116
+        },
+        "guardar": {
+          "n": 500,
+          "media": 3.721,
+          "p50": 3.643,
+          "p95": 4.539,
+          "p99": 5.434,
+          "max": 7.184
+        }
+      },
+      "suma_p50_etapas_ms": 31.484,
+      "total_ms": {
+        "n": 500,
+        "media": 35.799,
+        "p50": 34.672,
+        "p95": 47.304,
+        "p99": 58.159,
+        "max": 68.206
+      },
+      "solo_deteccion_ms": {
+        "n": 500,
+        "media": 29.018,
+        "p50": 28.132,
+        "p95": 38.581,
+        "p99": 47.958,
+        "max": 60.101
+      },
+      "bloques_iguales_al_pipeline": true
+    },
+    "largo": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 7754,
+        "p50": 9877,
+        "p75": 13028,
+        "p95": 20228,
+        "max": 36995
+      },
+      "palabras_p50": 1486,
+      "etapas_ms": {
+        "variables_del_texto": {
+          "n": 500,
+          "media": 3.464,
+          "p50": 3.096,
+          "p95": 6.908,
+          "p99": 9.023,
+          "max": 11.013
+        },
+        "contrato": {
+          "n": 500,
+          "media": 0.024,
+          "p50": 0.022,
+          "p95": 0.034,
+          "p99": 0.046,
+          "max": 0.152
+        },
+        "tabla": {
+          "n": 500,
+          "media": 5.346,
+          "p50": 5.34,
+          "p95": 6.461,
+          "p99": 7.296,
+          "max": 10.17
+        },
+        "bloque_A_palabras": {
+          "n": 500,
+          "media": 3.263,
+          "p50": 3.099,
+          "p95": 5.175,
+          "p99": 7.116,
+          "max": 10.159
+        },
+        "bloque_B_bigramas": {
+          "n": 500,
+          "media": 3.853,
+          "p50": 3.611,
+          "p95": 6.721,
+          "p99": 8.576,
+          "max": 11.14
+        },
+        "bloque_C_dominio": {
+          "n": 500,
+          "media": 12.123,
+          "p50": 12.151,
+          "p95": 14.462,
+          "p99": 15.941,
+          "max": 20.022
+        },
+        "clasificador": {
+          "n": 500,
+          "media": 0.226,
+          "p50": 0.223,
+          "p95": 0.301,
+          "p99": 0.373,
+          "max": 0.518
+        },
+        "id_evento_anexo02": {
+          "n": 500,
+          "media": 9.177,
+          "p50": 8.661,
+          "p95": 14.749,
+          "p99": 18.507,
+          "max": 22.012
+        },
+        "codigos_cie": {
+          "n": 500,
+          "media": 1.668,
+          "p50": 1.678,
+          "p95": 2.066,
+          "p99": 2.407,
+          "max": 3.065
+        },
+        "abrir_base": {
+          "n": 500,
+          "media": 2.128,
+          "p50": 2.084,
+          "p95": 2.637,
+          "p99": 3.171,
+          "max": 4.508
+        },
+        "guardar": {
+          "n": 500,
+          "media": 4.323,
+          "p50": 4.082,
+          "p95": 5.545,
+          "p99": 6.527,
+          "max": 6.875
+        }
+      },
+      "suma_p50_etapas_ms": 44.049,
+      "total_ms": {
+        "n": 500,
+        "media": 48.188,
+        "p50": 45.471,
+        "p95": 71.798,
+        "p99": 82.796,
+        "max": 93.265
+      },
+      "solo_deteccion_ms": {
+        "n": 500,
+        "media": 38.111,
+        "p50": 35.828,
+        "p95": 57.87,
+        "p99": 65.89,
+        "max": 73.352
+      },
+      "bloques_iguales_al_pipeline": true
+    }
+  }
+}

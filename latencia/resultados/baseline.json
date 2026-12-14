@@ -1,0 +1,103 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T10:30:40",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "nucleos_fisicos": 6,
+    "nucleos_logicos": 12,
+    "gpu_no_usada": "NVIDIA GeForce GTX 1650",
+    "ram_gb": 15.6,
+    "frecuencia_mhz": 2688,
+    "enchufado": true,
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.9",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "ddd3692-dirty"
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "731eaea38920a2dac8016f87bdaeab88e955562b3c87ef13b5e080622144dda1",
+      "bytes": 36552,
+      "fecha": "2026-12-14T09:37:22",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.9",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "7699241799f0a64cab68c32a65e9964e5ac3864ec1b2b8e6ad73f4eaab8cf270",
+      "bytes": 142257,
+      "fecha": "2026-12-14T09:37:23",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    },
+    "entrenamiento_segundos": 2.55
+  },
+  "n": 500,
+  "calentamiento": 30,
+  "atributos": {
+    "A": 539,
+    "A+B+C": 1963
+  },
+  "juegos": {
+    "corto": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 929,
+        "p50": 1013,
+        "p75": 1088,
+        "p95": 1226,
+        "max": 1295
+      },
+      "A_ms": {
+        "n": 500,
+        "media": 1.19,
+        "p50": 1.044,
+        "p95": 1.779,
+        "p99": 2.936,
+        "max": 12.049
+      },
+      "A+B+C_ms": {
+        "n": 500,
+        "media": 9.869,
+        "p50": 9.345,
+        "p95": 13.801,
+        "p99": 19.144,
+        "max": 40.845
+      }
+    },
+    "largo": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 8036,
+        "p50": 10230,
+        "p75": 13442,
+        "p95": 19843,
+        "max": 27344
+      },
+      "A_ms": {
+        "n": 500,
+        "media": 2.467,
+        "p50": 2.287,
+        "p95": 3.896,
+        "p99": 4.514,
+        "max": 6.533
+      },
+      "A+B+C_ms": {
+        "n": 500,
+        "media": 12.776,
+        "p50": 12.011,
+        "p95": 17.591,
+        "p99": 21.452,
+        "max": 82.219
+      }
+    }
+  }
+}

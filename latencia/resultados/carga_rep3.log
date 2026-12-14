@@ -1,0 +1,18 @@
+workers=1 tasa=10: p50=29.627 p95=38.932 rps=10.03 errores=0.0% {} cpu=0.28 cliente=0.03
+workers=1 tasa=15: p50=30.028 p95=40.475 rps=15.03 errores=0.0% {} cpu=0.43 cliente=0.03
+workers=1 tasa=20: p50=29.482 p95=40.518 rps=20.02 errores=0.0% {} cpu=0.55 cliente=0.03
+workers=1 tasa=25: p50=29.172 p95=38.874 rps=25.01 errores=0.0% {} cpu=0.7 cliente=0.03
+workers=1 tasa=30: p50=30.08 p95=65.495 rps=30.01 errores=0.0% {} cpu=0.86 cliente=0.03
+workers=1 tasa=50: p50=2066.605 p95=3020.614 rps=26.65 errores=30.2% {'tiempo_agotado': 211, 'ClientConnectorError': 91} cpu=1.01 cliente=0.06
+workers=1 tasa=75: p50=2051.214 p95=6688.561 rps=25.4 errores=54.2% {'tiempo_agotado': 205, 'ClientConnectorError': 608} cpu=1.01 cliente=0.06
+workers=1 tasa=100: p50=2174.42 p95=5122.951 rps=24.09 errores=66.9% {'tiempo_agotado': 215, 'ClientConnectorError': 1123} cpu=1.01 cliente=0.09
+workers=4 tasa=10: p50=37.332 p95=48.103 rps=10.03 errores=0.0% {} cpu=0.37 cliente=0.03
+workers=4 tasa=15: p50=38.143 p95=56.286 rps=15.03 errores=0.0% {} cpu=0.58 cliente=0.03
+workers=4 tasa=20: p50=36.254 p95=47.796 rps=20.01 errores=0.0% {} cpu=0.7 cliente=0.06
+workers=4 tasa=25: p50=39.025 p95=51.201 rps=24.99 errores=0.0% {} cpu=0.95 cliente=0.03
+workers=4 tasa=30: p50=33.762 p95=47.536 rps=30.01 errores=0.0% {} cpu=0.98 cliente=0.03
+workers=4 tasa=50: p50=35.501 p95=48.275 rps=49.97 errores=0.0% {} cpu=1.69 cliente=0.06
+workers=4 tasa=75: p50=42.133 p95=81.035 rps=74.85 errores=0.0% {} cpu=2.72 cliente=0.09
+workers=4 tasa=100: p50=237.933 p95=1000.013 rps=96.41 errores=0.0% {} cpu=4.02 cliente=0.12
+Guardado en latencia/resultados/carga_rep3.json
+salida=0

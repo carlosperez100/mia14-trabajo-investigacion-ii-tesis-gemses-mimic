@@ -1,0 +1,125 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T09:43:48",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "nucleos_fisicos": 6,
+    "nucleos_logicos": 12,
+    "ram_gb": 15.6,
+    "frecuencia_mhz": 2688,
+    "enchufado": true,
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.9",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "ddd3692-dirty"
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "731eaea38920a2dac8016f87bdaeab88e955562b3c87ef13b5e080622144dda1",
+      "bytes": 36552,
+      "fecha": "2026-12-14T09:37:22",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.9",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "7699241799f0a64cab68c32a65e9964e5ac3864ec1b2b8e6ad73f4eaab8cf270",
+      "bytes": 142257,
+      "fecha": "2026-12-14T09:37:23",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    },
+    "entrenamiento_segundos": 2.55
+  },
+  "procesos": 10,
+  "importar_ms": {
+    "n": 10,
+    "media": 2239.083,
+    "p50": 2292.397,
+    "p95": 2365.881,
+    "p99": 2366.798,
+    "max": 2367.027
+  },
+  "cargar_modelo_ms": {
+    "n": 10,
+    "media": 733.795,
+    "p50": 739.368,
+    "p95": 788.261,
+    "p99": 789.874,
+    "max": 790.277
+  },
+  "memoria_mb": {
+    "rss_inicio_mb": {
+      "n": 10,
+      "media": 32.666,
+      "p50": 32.648,
+      "p95": 32.812,
+      "p99": 32.837,
+      "max": 32.844
+    },
+    "rss_importado_mb": {
+      "n": 10,
+      "media": 148.078,
+      "p50": 148.055,
+      "p95": 148.39,
+      "p99": 148.444,
+      "max": 148.457
+    },
+    "rss_modelo_mb": {
+      "n": 10,
+      "media": 178.682,
+      "p50": 178.73,
+      "p95": 179.27,
+      "p99": 179.382,
+      "max": 179.41
+    },
+    "rss_final_mb": {
+      "n": 10,
+      "media": 179.871,
+      "p50": 179.854,
+      "p95": 180.442,
+      "p99": 180.529,
+      "max": 180.551
+    },
+    "pico_mb": {
+      "n": 10,
+      "media": 179.871,
+      "p50": 179.854,
+      "p95": 180.442,
+      "p99": 180.529,
+      "max": 180.551
+    }
+  },
+  "primera_deteccion_ms": {
+    "n": 10,
+    "media": 33.266,
+    "p50": 31.898,
+    "p95": 40.256,
+    "p99": 40.805,
+    "max": 40.942
+  },
+  "segunda_deteccion_ms": {
+    "n": 10,
+    "media": 28.557,
+    "p50": 29.165,
+    "p95": 32.272,
+    "p99": 32.436,
+    "max": 32.477
+  },
+  "deteccion_6_a_26_ms": {
+    "n": 210,
+    "media": 30.136,
+    "p50": 28.599,
+    "p95": 42.05,
+    "p99": 46.582,
+    "max": 50.388
+  }
+}

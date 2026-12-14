@@ -1,0 +1,169 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T09:41:07",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "nucleos_fisicos": 6,
+    "nucleos_logicos": 12,
+    "ram_gb": 15.6,
+    "frecuencia_mhz": 2688,
+    "enchufado": true,
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.9",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "ddd3692-dirty"
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "731eaea38920a2dac8016f87bdaeab88e955562b3c87ef13b5e080622144dda1",
+      "bytes": 36552,
+      "fecha": "2026-12-14T09:37:22",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.9",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "7699241799f0a64cab68c32a65e9964e5ac3864ec1b2b8e6ad73f4eaab8cf270",
+      "bytes": 142257,
+      "fecha": "2026-12-14T09:37:23",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    },
+    "entrenamiento_segundos": 2.55
+  },
+  "juego": "largo",
+  "largo_caracteres": {
+    "n": 600,
+    "p25": 7994,
+    "p50": 10589,
+    "p75": 13632,
+    "p95": 20038,
+    "max": 39423
+  },
+  "repeticiones": 30,
+  "calentamiento": 3,
+  "tamanos": {
+    "1": {
+      "lote_ms": {
+        "n": 30,
+        "media": 38.731,
+        "p50": 38.329,
+        "p95": 47.802,
+        "p99": 49.583,
+        "max": 49.946
+      },
+      "por_historia_ms": {
+        "n": 30,
+        "media": 38.731,
+        "p50": 38.329,
+        "p95": 47.802,
+        "p99": 49.583,
+        "max": 49.946
+      },
+      "historias_por_segundo_p50": 26.1
+    },
+    "8": {
+      "lote_ms": {
+        "n": 30,
+        "media": 150.211,
+        "p50": 151.979,
+        "p95": 178.264,
+        "p99": 184.197,
+        "max": 184.371
+      },
+      "por_historia_ms": {
+        "n": 30,
+        "media": 18.776,
+        "p50": 18.997,
+        "p95": 22.283,
+        "p99": 23.025,
+        "max": 23.046
+      },
+      "historias_por_segundo_p50": 52.6
+    },
+    "16": {
+      "lote_ms": {
+        "n": 30,
+        "media": 254.715,
+        "p50": 252.506,
+        "p95": 290.275,
+        "p99": 290.756,
+        "max": 290.77
+      },
+      "por_historia_ms": {
+        "n": 30,
+        "media": 15.92,
+        "p50": 15.782,
+        "p95": 18.142,
+        "p99": 18.172,
+        "max": 18.173
+      },
+      "historias_por_segundo_p50": 63.4
+    },
+    "32": {
+      "lote_ms": {
+        "n": 30,
+        "media": 491.035,
+        "p50": 490.216,
+        "p95": 558.879,
+        "p99": 565.118,
+        "max": 567.41
+      },
+      "por_historia_ms": {
+        "n": 30,
+        "media": 15.345,
+        "p50": 15.319,
+        "p95": 17.465,
+        "p99": 17.66,
+        "max": 17.732
+      },
+      "historias_por_segundo_p50": 65.3
+    },
+    "64": {
+      "lote_ms": {
+        "n": 30,
+        "media": 802.411,
+        "p50": 755.278,
+        "p95": 1047.435,
+        "p99": 1073.015,
+        "max": 1079.634
+      },
+      "por_historia_ms": {
+        "n": 30,
+        "media": 12.538,
+        "p50": 11.801,
+        "p95": 16.366,
+        "p99": 16.766,
+        "max": 16.869
+      },
+      "historias_por_segundo_p50": 84.7
+    },
+    "128": {
+      "lote_ms": {
+        "n": 30,
+        "media": 1456.851,
+        "p50": 1436.846,
+        "p95": 1580.854,
+        "p99": 1779.877,
+        "max": 1859.096
+      },
+      "por_historia_ms": {
+        "n": 30,
+        "media": 11.382,
+        "p50": 11.225,
+        "p95": 12.35,
+        "p99": 13.905,
+        "max": 14.524
+      },
+      "historias_por_segundo_p50": 89.1
+    }
+  }
+}
