@@ -1,0 +1,108 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T18:59:58",
+    "cpu": "AMD EPYC 9354P 32-Core Processor",
+    "nucleos_fisicos": 2,
+    "nucleos_logicos": 2,
+    "gpu_no_usada": null,
+    "ram_gb": 7.8,
+    "frecuencia_mhz": 3250,
+    "enchufado": null,
+    "sistema": "Linux-x86_64-with-glibc2.41",
+    "python": "3.13.18",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "cf0d902",
+    "limites_contenedor": {
+      "nucleos": 1.5,
+      "memoria_mib": 1024
+    }
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "47a89963546994032337febff39df1f94cc5c5998828a3682138ff9536c7c0dd",
+      "bytes": 36550,
+      "fecha": "2026-12-14T14:01:11",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.18",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "f41570f7ce29c246e16af9d39b4a6f2ac918d008e3e74f142bcba73d2490866f",
+      "bytes": 142227,
+      "fecha": "2026-12-14T14:01:13",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    }
+  },
+  "n": 500,
+  "calentamiento": 30,
+  "juegos": {
+    "corto": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 929,
+        "p50": 1013,
+        "p75": 1088,
+        "p95": 1226,
+        "max": 1295
+      },
+      "original_ms": {
+        "n": 500,
+        "media": 47.574,
+        "p50": 26.645,
+        "p95": 141.612,
+        "p99": 375.119,
+        "max": 848.955
+      },
+      "compartido_ms": {
+        "n": 500,
+        "media": 39.79,
+        "p50": 22.601,
+        "p95": 111.393,
+        "p99": 288.674,
+        "max": 1066.783
+      },
+      "reduccion_p50_pct": 15.2,
+      "historias_con_salida_distinta": 0,
+      "probabilidades_sin_redondear_identicas": true
+    },
+    "largo": {
+      "largo_caracteres": {
+        "n": 500,
+        "p25": 8036,
+        "p50": 10230,
+        "p75": 13442,
+        "p95": 19843,
+        "max": 27344
+      },
+      "original_ms": {
+        "n": 500,
+        "media": 49.943,
+        "p50": 36.438,
+        "p95": 116.826,
+        "p99": 257.561,
+        "max": 310.687
+      },
+      "compartido_ms": {
+        "n": 500,
+        "media": 39.309,
+        "p50": 27.658,
+        "p95": 97.746,
+        "p99": 162.709,
+        "max": 383.721
+      },
+      "reduccion_p50_pct": 24.1,
+      "historias_con_salida_distinta": 0,
+      "probabilidades_sin_redondear_identicas": true
+    }
+  }
+}

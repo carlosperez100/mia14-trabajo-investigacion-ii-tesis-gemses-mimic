@@ -35,3 +35,4 @@ data/interim/*
 # Mediciones de latencia (semana 15): modelos y bases de prueba locales
 latencia/_modelos/
 !latencia/resultados/*.log
+!latencia/resultados/servidor/*.log

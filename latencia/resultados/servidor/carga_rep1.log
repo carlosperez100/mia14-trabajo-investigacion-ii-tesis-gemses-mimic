@@ -1,0 +1,6 @@
+workers=1 tasa=5: p50=48.238 p95=110.449 rps=5.04 errores=0.0% {} cpu=0.2 cliente=0.0
+workers=1 tasa=10: p50=53.897 p95=172.778 rps=10.03 errores=0.0% {} cpu=0.4 cliente=0.02
+workers=1 tasa=15: p50=7969.64 p95=9409.031 rps=11.29 errores=0.33% {'tiempo_agotado': 1} cpu=0.48 cliente=0.02
+workers=1 tasa=20: p50=3893.492 p95=5539.448 rps=16.42 errores=0.0% {} cpu=0.77 cliente=0.02
+workers=1 tasa=25: p50=7889.598 p95=10257.06 rps=3.93 errores=76.0% {'tiempo_agotado': 380} cpu=0.67 cliente=0.04
+Guardado en latencia/resultados/servidor/carga_rep1.json

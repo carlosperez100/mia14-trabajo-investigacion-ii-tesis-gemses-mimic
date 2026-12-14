@@ -1,0 +1,129 @@
+{
+  "entorno": {
+    "fecha": "2026-12-14T19:02:52",
+    "cpu": "AMD EPYC 9354P 32-Core Processor",
+    "nucleos_fisicos": 2,
+    "nucleos_logicos": 2,
+    "gpu_no_usada": null,
+    "ram_gb": 7.8,
+    "frecuencia_mhz": 3250,
+    "enchufado": null,
+    "sistema": "Linux-x86_64-with-glibc2.41",
+    "python": "3.13.18",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "commit": "cf0d902",
+    "limites_contenedor": {
+      "nucleos": 1.5,
+      "memoria_mib": 1024
+    }
+  },
+  "modelos": {
+    "modelo_demo": {
+      "sha256": "47a89963546994032337febff39df1f94cc5c5998828a3682138ff9536c7c0dd",
+      "bytes": 36550,
+      "fecha": "2026-12-14T14:01:11",
+      "filas": 600,
+      "entorno": {
+        "python": "3.13.18",
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3"
+      }
+    },
+    "modelo_demo_anexo02": {
+      "sha256": "f41570f7ce29c246e16af9d39b4a6f2ac918d008e3e74f142bcba73d2490866f",
+      "bytes": 142227,
+      "fecha": "2026-12-14T14:01:13",
+      "filas": 600,
+      "entorno": {
+        "scikit_learn": "1.7.2",
+        "numpy": "2.3.5"
+      }
+    }
+  },
+  "procesos": 10,
+  "importar_ms": {
+    "n": 10,
+    "media": 2368.446,
+    "p50": 2264.462,
+    "p95": 3236.233,
+    "p99": 3286.393,
+    "max": 3298.933
+  },
+  "cargar_modelo_ms": {
+    "n": 10,
+    "media": 953.798,
+    "p50": 795.78,
+    "p95": 1459.95,
+    "p99": 1471.434,
+    "max": 1474.305
+  },
+  "memoria_mb": {
+    "rss_inicio_mb": {
+      "n": 10,
+      "media": 32.888,
+      "p50": 32.863,
+      "p95": 33.015,
+      "p99": 33.028,
+      "max": 33.031
+    },
+    "rss_importado_mb": {
+      "n": 10,
+      "media": 180.322,
+      "p50": 180.408,
+      "p95": 180.583,
+      "p99": 180.607,
+      "max": 180.613
+    },
+    "rss_modelo_mb": {
+      "n": 10,
+      "media": 214.454,
+      "p50": 214.525,
+      "p95": 214.835,
+      "p99": 214.873,
+      "max": 214.883
+    },
+    "rss_final_mb": {
+      "n": 10,
+      "media": 214.664,
+      "p50": 214.725,
+      "p95": 215.036,
+      "p99": 215.045,
+      "max": 215.047
+    },
+    "pico_mb": {
+      "n": 10,
+      "media": 214.664,
+      "p50": 214.725,
+      "p95": 215.036,
+      "p99": 215.045,
+      "max": 215.047
+    }
+  },
+  "primera_deteccion_ms": {
+    "n": 10,
+    "media": 46.296,
+    "p50": 31.153,
+    "p95": 89.288,
+    "p99": 95.823,
+    "max": 97.456
+  },
+  "segunda_deteccion_ms": {
+    "n": 10,
+    "media": 35.93,
+    "p50": 27.059,
+    "p95": 66.772,
+    "p99": 69.393,
+    "max": 70.048
+  },
+  "deteccion_6_a_26_ms": {
+    "n": 210,
+    "media": 36.213,
+    "p50": 28.112,
+    "p95": 84.516,
+    "p99": 139.898,
+    "max": 198.894
+  }
+}

@@ -25,7 +25,8 @@ from pathlib import Path
 import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[1]
-RESULTADOS = RAIZ / os.environ.get("LATENCIA_RESULTADOS", "latencia/resultados")   # otra carpeta, p. ej. la del servidor
+# LATENCIA_RESULTADOS: otra carpeta de resultados, relativa a la raíz del repositorio (p. ej. la del servidor)
+RESULTADOS = RAIZ / (os.environ.get("LATENCIA_RESULTADOS") or "latencia/resultados")
 MODELOS = RAIZ / "latencia" / "_modelos"          # los .joblib y la base de prueba no van a git (.gitignore)
 SEMILLA = 42
 N_POOL = 2000                                     # historias inventadas de las que se arman los textos
