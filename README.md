@@ -19,7 +19,7 @@ Tabla 1. Equipos en los que se ejecutó el código
 
 | Equipo | Características | Qué se ejecutó | Evidencia |
 |---|---|---|---|
-| Computadora personal | Windows 11, Intel Core i5-11400H (6 núcleos, 12 hilos), 15.6 GiB de RAM, Python 3.13.9. Tiene una GPU NVIDIA GeForce GTX 1650, que no se usó. Todo corrió en CPU | Todas las corridas con MIMIC-IV, de la semana 3 a la semana 13, y el contraste de la HE1. También los 11 cuadernos, las 89 pruebas del prototipo y la medición de latencia local con el modelo de demostración | [`logs/`](logs/), con un registro por corrida y su fecha y hora en el nombre; campo `entorno` de [`latencia/resultados/etapas.json`](latencia/resultados/etapas.json) |
+| Computadora personal | Windows 11, Intel Core i5-11400H (6 núcleos, 12 hilos), 15.6 GiB de RAM, Python 3.13.9. Tiene una GPU NVIDIA GeForce GTX 1650, que no se usó. Todo corrió en CPU | Todas las corridas con MIMIC-IV, de la semana 3 a la semana 13, y el contraste de la HE1. También los 12 cuadernos, las 89 pruebas del prototipo y la medición de latencia local con el modelo de demostración | [`logs/`](logs/), con un registro por corrida y su fecha y hora en el nombre; campo `entorno` de [`latencia/resultados/etapas.json`](latencia/resultados/etapas.json) |
 | Servidor de demostración | Linux, AMD EPYC 9354P, 2 núcleos, 7.8 GiB de RAM. El contenedor se limitó a 1.5 núcleos y 1 GiB. Python 3.13.18 | El prototipo con el modelo de demostración, entrenado con historias clínicas inventadas, y la medición de latencia del 14-12-2026, que corrió en un contenedor aparte con un servicio mínimo. No se usó ningún dato de MIMIC-IV | [`latencia/resultados/servidor/`](latencia/resultados/servidor/), campo `entorno` de [`etapas.json`](latencia/resultados/servidor/etapas.json) |
 
 Fuente: elaboración propia a partir de los campos `entorno` de los dos archivos `etapas.json` y de [`latencia/resultados/baseline.json`](latencia/resultados/baseline.json), y de los metadatos de los cuadernos.
@@ -32,7 +32,7 @@ Cada programa de experimentos de [`src/`](src/) escribe al empezar un registro e
 
 Los resultados de cada corrida quedan en [`reportes/`](reportes/) como archivos JSON y CSV, y las figuras en [`reportes/figuras/`](reportes/figuras/).
 
-Los 11 cuadernos de [`notebooks/`](notebooks/) están ejecutados. Todas sus celdas de código tienen número de ejecución y salida guardada. Por ello, GitHub los muestra sin volver a correrlos.
+Los 12 cuadernos de [`notebooks/`](notebooks/) están ejecutados. Todas sus celdas de código tienen número de ejecución y salida guardada. Por ello, GitHub los muestra sin volver a correrlos.
 
 Las 89 pruebas del prototipo se ejecutaron en esta rama el 18-12-2026 y pasan (`python -m pytest tests`).
 
@@ -139,6 +139,7 @@ Los entregables siguen el orden y las fechas de Teachlr. En cada uno se indica l
 
 La carpeta `entregables/semana15/` y la rama `sprint5-semana15-latencia` llevan otro número de semana en el nombre, pero su contenido corresponde a este entregable.
 
+- Cuaderno ejecutado con el código y los resultados: [`notebooks/12_sprint5_semana14_mejoras_latencia.ipynb`](notebooks/12_sprint5_semana14_mejoras_latencia.ipynb). Lee los resultados guardados de las dos máquinas y vuelve a ejecutar las comprobaciones del texto compartido y del largo máximo.
 - Latencia: programas en [`latencia/`](latencia/), con su explicación en [`latencia/README.md`](latencia/README.md).
 - Informe de latencia: [`entregables/semana15/Informe_latencia_CarlosPerez.md`](entregables/semana15/Informe_latencia_CarlosPerez.md).
 - Corridas en la computadora personal: [`latencia/resultados/`](latencia/resultados/), con [`etapas.json`](latencia/resultados/etapas.json), [`carga_resumen.json`](latencia/resultados/carga_resumen.json) y los registros `carga_rep1.log` a `carga_rep3.log`.
@@ -182,7 +183,7 @@ docs/         prerregistro, enmiendas, huellas y presentación del Sprint 1
 entregables/  documentos entregados por semana
 latencia/     medición de latencia y sus resultados
 logs/         un registro por corrida, con fecha y hora
-notebooks/    11 cuadernos ejecutados, en orden
+notebooks/    12 cuadernos ejecutados, en orden
 prototipo/    sistema de detección, revisión y Matriz de priorización
 reportes/     resultados en JSON y CSV, y figuras
 slides/       informe y presentación del examen parcial
