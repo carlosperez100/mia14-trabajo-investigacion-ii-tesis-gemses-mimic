@@ -1,0 +1,87 @@
+# Regresión logística frente a LinearSVC con los mismos atributos (src/experimentos_linearsvc.py).
+# Se escribió el 04-12-2026, antes de correr cualquier cálculo de esta comparación. Va en un archivo aparte para no tocar
+# config/config.yaml, que lleva el prerregistro de la tesis (secciones he1_estratos y he1_enmienda_1 a he1_enmienda_8).
+#
+# Origen: el roadmap del README tiene pendiente la «explicación de logística frente a LinearSVC». En la semana 3, la logística
+# TF-IDF superó en el test al LinearSVC de la Tesis I (ROC-AUC 0.864 frente a 0.843; PR-AUC 0.879 frente a 0.861; tabla de
+# resultados de la semana 3 del README). Los dos usaban atributos distintos: la logística, 20 000 palabras; el LinearSVC,
+# 60 000 palabras y bigramas más 20 000 n-gramas de caracteres (src/baseline.py, referencia_fase9). Por eso esa diferencia no
+# se puede atribuir al clasificador.
+#
+# Qué responde: con los atributos actuales de la tesis (D2, A+B+C) y el mismo vocabulario por fold, ¿ordena mejor las
+# epicrisis un LinearSVC que la regresión logística? No responde si los atributos de la Tesis I con logística habrían rendido
+# más, ni mide el test.
+#
+# Relación con la tesis: el plan (3.1.2) usa el puntaje de 0 a 1 de la regresión logística con el corte de 0.5, y anota que el
+# LinearSVC no entrega probabilidades. Según la Enmienda 7, sección 2.5 (commit 93b96eb), ninguna mejora reemplaza un análisis
+# registrado. Esta comparación no cambia el modelo de la tesis, ni el del lote de la revisión ciega, ni el de la HE1. Su
+# resultado se informa tal cual, aunque la logística pierda.
+
+logistica_vs_linearsvc:
+  referencia: actual              # D2 con A+B+C y la configuración actual: regresión logística (liblinear, balanced, C 1.0,
+                                  # max_iter 2000), A y B con 20 000 términos y min_df 3, sublinear_tf. Es la referencia de las
+                                  # semanas 11 y 12. Puntaje: predict_proba de la clase con evento.
+  variante: D2                    # filas de entrenamiento de la semana 6 (src/variantes_datos.py)
+  n_folds: 5                      # los 5 folds del proyecto: StratifiedGroupKFold(5, shuffle=True, random_state=42) por paciente,
+                                  # solo en train
+  atributos: >
+    Exactamente los de la referencia en cada fold: la caché de conteos de data/interim/cache_hp/confirmacion_k5_f<i>, con la
+    misma selección de columnas (A y B 20 000/3), el mismo TfidfTransformer(sublinear_tf) ajustado en las filas de
+    entrenamiento del fold y el mismo bloque C ya transformado. Los dos clasificadores reciben la misma matriz.
+  metrica: pr_auc_comun           # PR-AUC en las epicrisis de validación sin etiqueta dudosa; también se informa la ROC-AUC
+  puntaje_linearsvc: decision_function   # la PR-AUC y la ROC-AUC solo dependen del orden de los puntajes
+  test: no                        # el test no se mide: es la partición de la HE1 y de sus estratos. Sus filas se cargan con el
+                                  # dataset y se descartan antes de cualquier cálculo.
+  revision_ciega: no se lee       # ni he4_revision, ni he4_revision_clave, ni revisor_he4, ni la re-revisión
+  control: la referencia debe reproducir, fold por fold, la confirmación de la semana 8 (diferencia máxima 1e-9)
+
+  experimentos:
+    svc_c1:                       # el clasificador de la Tesis I sobre los atributos actuales
+      descripcion: >
+        LinearSVC con C 1.0 y pesos balanceados. Son los valores del LinearSVC de la Tesis I (src/baseline.py,
+        referencia_fase9: LinearSVC(class_weight="balanced"), con C por defecto, 1.0), y C 1.0 es también el de la referencia.
+        Solo cambia la función de pérdida: bisagra al cuadrado en lugar de la logística.
+      C: 1.0
+    svc_c_interno:                # el LinearSVC con su C elegido sin mirar la validación del fold
+      descripcion: >
+        LinearSVC con pesos balanceados y C elegido dentro de cada fold. Las filas de entrenamiento del fold se dividen con
+        StratifiedGroupKFold(3, shuffle=True, random_state=42) por paciente. Para cada C de la grilla se entrena en dos
+        partes y se mide la PR-AUC en la tercera, y se promedian las tres. Se elige el C de mayor PR-AUC media; si dos
+        empatan, el menor. Con ese C se entrena con todas las filas de entrenamiento del fold y se mide en su validación.
+      grilla_C: [0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
+      folds_internos: 3
+      razon: >
+        Derivación: la C de la logística y la del LinearSVC no están en la misma escala, porque penalizan pérdidas distintas,
+        y en la semana 8 la C fue el hiperparámetro de mayor importancia (README, semana 11). La C 1.0 de la logística ya se
+        contrastó con la búsqueda de las semanas 7 y 8: la ganadora (C 1.87, con otros cambios) mejoró la PR-AUC media en
+        0.0014 en validación cruzada y no cambió el test (0.8670 frente a 0.8671). Para que el LinearSVC no pierda solo por
+        una C mal puesta, se le busca la suya. Si la C elegida queda en un borde de la grilla, se informa como limitación.
+      nota_idf: >
+        En los folds internos, el vocabulario, el IDF y el bloque C son los del fold externo (se calculan sin etiquetas), y
+        solo el clasificador se ajusta en cada fold interno, como en E2 de la semana 11.
+    comunes:                      # valores fijos de los dos LinearSVC
+      class_weight: balanced
+      loss: squared_hinge         # la pérdida por defecto de LinearSVC, la de la Tesis I
+      penalty: l2
+      dual: true                  # liblinear dual; es lo que elige dual="auto" cuando hay menos filas que columnas, como aquí
+      fit_intercept: true
+      intercept_scaling: 1
+      tol: 0.0001
+      max_iter: 10000             # criterio técnico: margen para que converja; se registra si aparece ConvergenceWarning
+      random_state: 42
+
+  descriptivos:                   # se informan, pero no entran en la regla
+    corte_natural: >
+      Sensibilidad y especificidad en la validación sin etiqueta dudosa con el corte natural de cada modelo: 0.5 en la
+      probabilidad de la logística (el corte del plan) y 0 en la función de decisión del LinearSVC.
+    spearman: >
+      Correlación de Spearman entre los puntajes de validación de la referencia y de cada LinearSVC, por fold.
+
+  regla:                          # la regla prerregistrada de las semanas 7 y 8 (config.yaml, hiperparametros.regla)
+    folds_mejores_minimo: 4       # el LinearSVC debe superar a la referencia en al menos 4 de los 5 folds
+    desviaciones_minimas: 1.0     # y la mejora media debe superar 1 desviación estándar de las diferencias por fold
+  decision: >
+    Cada LinearSVC se juzga con la regla frente a la referencia, como E1 y E2 de la semana 11. Si uno la cumple, queda como
+    candidato del curso, sin reemplazar a la logística en la tesis (Enmienda 7, sección 2.5), y su test se mide después del
+    contraste de la HE1, como análisis no prerregistrado. Si ninguno la cumple, se mantiene la referencia. Con dos
+    comparaciones, la probabilidad de que una cumpla la regla por azar es mayor que con una; se informa como limitación.

@@ -1,0 +1,38 @@
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | log -> logs\experimentos_linearsvc_20261204_215123.log
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | diseño config/logistica_vs_linearsvc.yaml · huella 85a3d6d643e4
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | referencia: D2 con A+B+C · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear')
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | svc_c1: LinearSVC C 1.0 · svc_c_interno: grilla [0.01, 0.03, 0.1, 0.3, 1.0, 3.0], 3 folds internos · comunes {'class_weight': 'balanced', 'loss': 'squared_hinge', 'penalty': 'l2', 'dual': True, 'fit_intercept': True, 'intercept_scaling': 1, 'tol': 0.0001, 'max_iter': 10000, 'random_state': 42}
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | REGLA (semanas 7 y 8): al menos 4 de 5 folds mejores y mejora media mayor que 1.0 desviación estándar de las diferencias por fold · el test no se mide
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 21:51:23 | experimentos_linearsvc | INFO | train 55,915 (entrenan 48,998 filas de D2; evaluación común 48,998) · 14,085 filas de test descartadas sin usarse
+2026-12-04 21:51:36 | experimentos_linearsvc | INFO | fold 1: 38,888 filas de entrenamiento × 40,091 atributos · 11,572 de validación (10,110 sin etiqueta dudosa)
+2026-12-04 22:06:10 | experimentos_linearsvc | INFO | fold 1 · C elegido 0.1 (PR-AUC interna media por C: 0.01: 0.8165, 0.03: 0.8345, 0.1: 0.8438, 0.3: 0.8378, 1.0: 0.8187, 3.0: 0.8004)
+2026-12-04 22:06:10 | experimentos_linearsvc | INFO | fold 1 · referencia: PR-AUC 0.856697 · ROC-AUC 0.860198 · sens/esp corte natural 0.7659/0.7937 · Spearman 1.0000 · 69 s · control semana 8 0.0e+00
+2026-12-04 22:06:10 | experimentos_linearsvc | INFO | fold 1 · svc_c1: PR-AUC 0.833545 · ROC-AUC 0.833826 · sens/esp corte natural 0.7414/0.7666 · Spearman 0.9300 · 82 s
+2026-12-04 22:06:10 | experimentos_linearsvc | INFO | fold 1 · svc_c_interno: PR-AUC 0.856548 · ROC-AUC 0.860197 · sens/esp corte natural 0.7669/0.7951 · Spearman 0.9991 · 723 s
+2026-12-04 22:06:13 | experimentos_linearsvc | INFO | fold 2: 39,203 filas de entrenamiento × 40,090 atributos · 11,214 de validación (9,795 sin etiqueta dudosa)
+2026-12-04 22:18:43 | experimentos_linearsvc | INFO | fold 2 · C elegido 0.1 (PR-AUC interna media por C: 0.01: 0.8168, 0.03: 0.8355, 0.1: 0.8454, 0.3: 0.8398, 1.0: 0.8210, 3.0: 0.8025)
+2026-12-04 22:18:43 | experimentos_linearsvc | INFO | fold 2 · referencia: PR-AUC 0.852738 · ROC-AUC 0.855599 · sens/esp corte natural 0.7526/0.7932 · Spearman 1.0000 · 70 s · control semana 8 0.0e+00
+2026-12-04 22:18:43 | experimentos_linearsvc | INFO | fold 2 · svc_c1: PR-AUC 0.824561 · ROC-AUC 0.828379 · sens/esp corte natural 0.7360/0.7594 · Spearman 0.9300 · 137 s
+2026-12-04 22:18:43 | experimentos_linearsvc | INFO | fold 2 · svc_c_interno: PR-AUC 0.852272 · ROC-AUC 0.855607 · sens/esp corte natural 0.7507/0.7967 · Spearman 0.9990 · 543 s
+2026-12-04 22:18:46 | experimentos_linearsvc | INFO | fold 3: 39,314 filas de entrenamiento × 40,091 atributos · 11,018 de validación (9,684 sin etiqueta dudosa)
+2026-12-04 22:31:23 | experimentos_linearsvc | INFO | fold 3 · C elegido 0.1 (PR-AUC interna media por C: 0.01: 0.8180, 0.03: 0.8363, 0.1: 0.8463, 0.3: 0.8416, 1.0: 0.8242, 3.0: 0.8066)
+2026-12-04 22:31:23 | experimentos_linearsvc | INFO | fold 3 · referencia: PR-AUC 0.846717 · ROC-AUC 0.855069 · sens/esp corte natural 0.7567/0.7899 · Spearman 1.0000 · 73 s · control semana 8 0.0e+00
+2026-12-04 22:31:23 | experimentos_linearsvc | INFO | fold 3 · svc_c1: PR-AUC 0.822444 · ROC-AUC 0.828932 · sens/esp corte natural 0.7285/0.7589 · Spearman 0.9305 · 86 s
+2026-12-04 22:31:23 | experimentos_linearsvc | INFO | fold 3 · svc_c_interno: PR-AUC 0.846565 · ROC-AUC 0.854986 · sens/esp corte natural 0.7533/0.7921 · Spearman 0.9991 · 598 s
+2026-12-04 22:31:27 | experimentos_linearsvc | INFO | fold 4: 39,267 filas de entrenamiento × 40,092 atributos · 11,045 de validación (9,731 sin etiqueta dudosa)
+2026-12-05 18:46:20 | experimentos_linearsvc | INFO | fold 4 · C elegido 0.1 (PR-AUC interna media por C: 0.01: 0.8168, 0.03: 0.8356, 0.1: 0.8453, 0.3: 0.8393, 1.0: 0.8203, 3.0: 0.8018)
+2026-12-05 18:46:20 | experimentos_linearsvc | INFO | fold 4 · referencia: PR-AUC 0.854189 · ROC-AUC 0.860479 · sens/esp corte natural 0.7537/0.7989 · Spearman 1.0000 · 67 s · control semana 8 0.0e+00
+2026-12-05 18:46:20 | experimentos_linearsvc | INFO | fold 4 · svc_c1: PR-AUC 0.831269 · ROC-AUC 0.834364 · sens/esp corte natural 0.7306/0.7755 · Spearman 0.9301 · 78 s
+2026-12-05 18:46:20 | experimentos_linearsvc | INFO | fold 4 · svc_c_interno: PR-AUC 0.854184 · ROC-AUC 0.860667 · sens/esp corte natural 0.7511/0.8016 · Spearman 0.9991 · 72748 s
+2026-12-05 18:46:23 | experimentos_linearsvc | INFO | fold 5: 39,320 filas de entrenamiento × 40,092 atributos · 11,066 de validación (9,678 sin etiqueta dudosa)
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | fold 5 · C elegido 0.1 (PR-AUC interna media por C: 0.01: 0.8159, 0.03: 0.8350, 0.1: 0.8450, 0.3: 0.8395, 1.0: 0.8215, 3.0: 0.8038)
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | fold 5 · referencia: PR-AUC 0.856627 · ROC-AUC 0.859646 · sens/esp corte natural 0.7668/0.7894 · Spearman 1.0000 · 65 s · control semana 8 0.0e+00
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | fold 5 · svc_c1: PR-AUC 0.830045 · ROC-AUC 0.832878 · sens/esp corte natural 0.7383/0.7684 · Spearman 0.9308 · 131 s
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | fold 5 · svc_c_interno: PR-AUC 0.856013 · ROC-AUC 0.859278 · sens/esp corte natural 0.7616/0.7916 · Spearman 0.9991 · 672 s
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | svc_c1: diferencias de PR-AUC por fold [-0.023152, -0.028177, -0.024273, -0.02292, -0.026581] · cumple la regla: False
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | svc_c_interno: diferencias de PR-AUC por fold [-0.000149, -0.000466, -0.000152, -6e-06, -0.000614] · cumple la regla: False
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | DECISIÓN: ningún LinearSVC cumple la regla; se mantiene la referencia
+2026-12-05 19:00:52 | experimentos_linearsvc | INFO | listo en 1269.5 min → reportes
