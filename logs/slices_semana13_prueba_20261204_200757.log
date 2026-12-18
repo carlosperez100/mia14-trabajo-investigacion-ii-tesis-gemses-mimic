@@ -1,0 +1,16 @@
+2026-12-04 20:07:57 | slices_semana13_prueba | INFO | log -> logs\slices_semana13_prueba_20261204_200757.log
+2026-12-04 20:07:57 | slices_semana13_prueba | INFO | referencia de la semana 12 · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 0f8f45f3f18e · 20 remuestreos · test sin medir
+2026-12-04 20:08:01 | slices_semana13_prueba | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 20:08:01 | slices_semana13_prueba | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 20:08:12 | slices_semana13_prueba | INFO | control: los puntajes reproducen la semana 12 en los 5 folds (diferencia máxima 0.0e+00)
+2026-12-04 20:08:12 | slices_semana13_prueba | INFO | train 55,915 · filas evaluadas 6,000 · 14,085 filas de test descartadas sin usarse
+2026-12-04 20:08:12 | slices_semana13_prueba | INFO | candidatos: 36 subgrupos y 6 familias
+2026-12-04 20:08:27 | slices_semana13_prueba | INFO | problemáticos: 3 de 42 · seleccionados: 3
+2026-12-04 20:08:27 | slices_semana13_prueba | INFO |   epoca = CIE-9 · tamaño 4319 epicrisis · ROC-AUC 0.838 frente a 0.9098 · brecha -0.0717 [-0.0828, -0.0536]
+2026-12-04 20:08:27 | slices_semana13_prueba | INFO |   familia = Medicacion · tamaño 940 positivas · ROC-AUC 0.8185 frente a 0.885 · brecha -0.0666 [-0.0842, -0.0528]
+2026-12-04 20:08:27 | slices_semana13_prueba | INFO |   paso_por_uci = Sí · tamaño 1300 epicrisis · ROC-AUC 0.8156 frente a 0.8607 · brecha -0.0451 [-0.061, -0.0175]
+2026-12-04 20:08:35 | slices_semana13_prueba | INFO | C4 · fold 1 · epoca = CIE-9: 3,000 filas de entrenamiento · 4 s
+2026-12-04 20:08:39 | slices_semana13_prueba | INFO | C4 · fold 1 · paso_por_uci = Sí: 3,000 filas de entrenamiento · 4 s
+2026-12-04 20:08:40 | slices_semana13_prueba | INFO | E4 · paso_por_uci = Sí: diferencias de PR-AUC por fold [-0.009983] · no cumple la regla; se mantiene la referencia
+2026-12-04 20:08:40 | slices_semana13_prueba | INFO | listo en 0.7 min → data\interim\prueba_semana13

@@ -50,7 +50,11 @@ notebooks/
  ├── 04_sprint3_semana7_hiperparametros.ipynb   # búsqueda de hiperparámetros, aleatoria y bayesiana (semana 7)
  ├── 05_sprint3_semana7_importancia_variables.ipynb   # importancia de variables del modelo vigente (semana 7)
  ├── 06_sprint3_semana7_completo.ipynb   # semana 7 completa en un solo cuaderno ejecutado: hiperparámetros, importancia, equivalencia validada y variante D3
- └── 07_sprint3_semana8_hiperparametros_pruning.ipynb   # búsqueda con pruning, registro de ensayos, artefactos y curva de aprendizaje (semana 8)
+ ├── 07_sprint3_semana8_hiperparametros_pruning.ipynb   # búsqueda con pruning, registro de ensayos, artefactos y curva de aprendizaje (semana 8)
+ ├── 08_sprint4_semana11_mejora_modelo.ipynb   # otro algoritmo (NB-LR) y otra arquitectura (fusión tardía) frente a la referencia (semana 11)
+ ├── 09_sprint5_semana12_subgrupos.ipynb   # análisis por subgrupos y mejora E3 (semana 12)
+ ├── 10_sprint5_semana13_slices.ipynb   # slices problemáticos, causa probable y mitigación E4 (semana 13)
+ └── 11_sprint5_semana13_ablacion.ipynb   # experimento obligatorio del último sprint: ablación por grupos de atributos (semana 13)
 src/
  ├── run_pipeline.py          # orquestador: ingesta → preprocesado → eda → baseline → features
  ├── ingesta.py               # script de ingesta (idempotente, con hash)
@@ -71,15 +75,21 @@ src/
  ├── negativas_liberadas.py   # hospitalizaciones que libera la equivalencia validada como posibles negativas (variante D3, semana 7)
  ├── experimentos_d3.py       # D2 frente a D3 en los 5 folds y en test, con la evaluación común y la ampliada (semana 7)
  ├── perfil_liberadas.py      # perfil de las liberadas frente a las negativas y las positivas CIE-10 del corpus, sin modelo (semana 7)
+ ├── experimentos_semana11.py # NB-LR y fusión tardía frente a la referencia (semana 11)
+ ├── analisis_subgrupos_semana12.py  # análisis por subgrupos y mejora E3 (semana 12)
+ ├── he1_contraste.py         # contraste de la HE1 en test: texto frente a variables de contexto
+ ├── slices_semana13.py       # slices problemáticos, causas y mitigación E4 (semana 13)
+ ├── ablacion_semana13.py     # ablación por grupos de atributos (semana 13)
  └── utils.py                 # configuración, logging y hash
 prototipo/                    # prototipo del sistema: detección, revisión y Matriz de Priorización GEMSES (ver prototipo/README.md)
 tests/                        # 39 pruebas del prototipo (pytest)
 config/config.yaml            # semilla, split e hiperparámetros
+config/semana11_mejora.yaml, semana12_subgrupos.yaml, semana13_slices.yaml, semana13_adicional.yaml y semana13_ablacion.yaml   # diseños de los experimentos de las semanas 11 a 13
 logs/                         # logs por etapa, metrics_baseline.txt, metrics_eda.txt, metrics_fe.txt, metrics_datos.txt, metrics_hp.txt, metrics_importancia.txt, metrics_d3.txt, metrics_hp_pruning.txt y hpo_runs.csv (registro de los ensayos de las semanas 7 y 8)
 reportes/                     # resultados en JSON y CSV, y figuras
 models/                       # modelos .joblib de la semana 8, fuera de git (SHA-256 en reportes/hp_pruning_resultados.json)
 slides/                       # presentación de resultados del sprint
-entregables/                  # entregables por semana (diseño del pipeline de la semana 2, matrices de consistencia de las semanas 3 y 7, roadmap y guion de la demo)
+entregables/                  # entregables por semana (diseño del pipeline de la semana 2, matrices de consistencia de las semanas 3, 7 y 12, esta última con la generalización fuera de la muestra, roadmap, guion de la demo y experimentos del último sprint en la semana 13)
 docs/                         # GitHub Pages
 README.md
 requirements.txt

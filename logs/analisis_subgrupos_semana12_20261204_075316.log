@@ -1,0 +1,39 @@
+2026-12-04 07:53:16 | analisis_subgrupos_semana12 | INFO | log -> logs\analisis_subgrupos_semana12_20261204_075316.log
+2026-12-04 07:53:16 | analisis_subgrupos_semana12 | INFO | referencia: D2 con A+B+C · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 2133ecdfe524
+2026-12-04 07:53:16 | analisis_subgrupos_semana12 | INFO | subgrupos: ['servicio_ingreso', 'grupo_edad', 'decil_largo', 'epoca', 'sexo', 'paso_por_uci'] + familias de evento · mínimos {'epicrisis': 200, 'por_clase': 30, 'agrupar_si_tienen_menos_de': 50} · umbral 0.5 · 200 remuestreos · test sin medir
+2026-12-04 07:53:19 | analisis_subgrupos_semana12 | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 07:53:19 | analisis_subgrupos_semana12 | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 07:53:19 | analisis_subgrupos_semana12 | INFO | train 55,915 (entrenan 48,998 filas de D2; evaluación común 48,998) · 14,085 filas de test descartadas sin usarse
+2026-12-04 07:54:48 | analisis_subgrupos_semana12 | INFO | referencia · fold 1: PR-AUC 0.856697 · ROC-AUC 0.860198 · 81 s · control semana 11 0.0e+00
+2026-12-04 07:56:09 | analisis_subgrupos_semana12 | INFO | referencia · fold 2: PR-AUC 0.852738 · ROC-AUC 0.855599 · 80 s · control semana 11 0.0e+00
+2026-12-04 07:57:22 | analisis_subgrupos_semana12 | INFO | referencia · fold 3: PR-AUC 0.846717 · ROC-AUC 0.855069 · 74 s · control semana 11 0.0e+00
+2026-12-04 07:58:35 | analisis_subgrupos_semana12 | INFO | referencia · fold 4: PR-AUC 0.854189 · ROC-AUC 0.860479 · 72 s · control semana 11 0.0e+00
+2026-12-04 07:59:40 | analisis_subgrupos_semana12 | INFO | referencia · fold 5: PR-AUC 0.856627 · ROC-AUC 0.859646 · 65 s · control semana 11 0.0e+00
+2026-12-04 07:59:42 | analisis_subgrupos_semana12 | INFO | global (filas evaluadas juntas): ROC-AUC 0.8582 [0.8549, 0.8615] · PR-AUC 0.8534 · sensibilidad 0.7592 · precisión 0.7765
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = CMED · ROC-AUC 0.8417 [0.8309, 0.8517]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = CSURG · ROC-AUC 0.7957 [0.7741, 0.8211]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = GYN · ROC-AUC 0.8264 [0.7948, 0.8527]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = MED · ROC-AUC 0.8511 [0.8455, 0.8558]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = OMED · ROC-AUC 0.7808 [0.7686, 0.7967]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = PSYCH · ROC-AUC 0.8111 [0.7664, 0.853]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: servicio_ingreso = TSURG · ROC-AUC 0.8025 [0.7708, 0.8401]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: grupo_edad = 80 o más · ROC-AUC 0.84 [0.832, 0.8475]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: decil_largo = 3 · ROC-AUC 0.8447 [0.8333, 0.8549]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: decil_largo = 4 · ROC-AUC 0.8333 [0.8217, 0.8441]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: decil_largo = 5 · ROC-AUC 0.8433 [0.832, 0.8547]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: decil_largo = 6 · ROC-AUC 0.837 [0.8264, 0.8485]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: decil_largo = 7 · ROC-AUC 0.8403 [0.83, 0.8504]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: decil_largo = 8 · ROC-AUC 0.8407 [0.8317, 0.8511]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: epoca = CIE-9 · ROC-AUC 0.84 [0.8363, 0.8438]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | subgrupo débil: paso_por_uci = Sí · ROC-AUC 0.8298 [0.8211, 0.8367]
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | familia débil: Medicacion · ROC-AUC 0.8173 [0.812, 0.8231] · sensibilidad 0.6768
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | familia débil: Sistema/Organizacion · ROC-AUC 0.8167 [0.7642, 0.8578] · sensibilidad 0.6667
+2026-12-04 08:00:04 | analisis_subgrupos_semana12 | INFO | E3: peso 2.0 en 47,791 de 48,998 filas de entrenamiento
+2026-12-04 08:01:33 | analisis_subgrupos_semana12 | INFO | E3_repeso · fold 1: PR-AUC 0.856208 · ROC-AUC 0.858557 · 88 s
+2026-12-04 08:02:59 | analisis_subgrupos_semana12 | INFO | E3_repeso · fold 2: PR-AUC 0.850767 · ROC-AUC 0.853396 · 86 s
+2026-12-04 08:04:16 | analisis_subgrupos_semana12 | INFO | E3_repeso · fold 3: PR-AUC 0.845575 · ROC-AUC 0.853345 · 77 s
+2026-12-04 08:05:45 | analisis_subgrupos_semana12 | INFO | E3_repeso · fold 4: PR-AUC 0.853007 · ROC-AUC 0.858339 · 89 s
+2026-12-04 08:07:22 | analisis_subgrupos_semana12 | INFO | E3_repeso · fold 5: PR-AUC 0.854844 · ROC-AUC 0.857331 · 97 s
+2026-12-04 08:07:22 | analisis_subgrupos_semana12 | INFO | E3: diferencias de PR-AUC por fold [-0.000489, -0.001971, -0.001142, -0.001183, -0.001783] · E3 no cumple la regla; se mantiene la referencia
+2026-12-04 08:07:23 | analisis_subgrupos_semana12 | INFO | listo en 14.1 min → reportes

@@ -167,3 +167,453 @@ he1_estratos:               # Sprint 3: HE1 por estratos (script por escribir). 
   #  - si los cortes de los deciles salen de las 14 085 epicrisis de prueba o de las 12 321 sin etiqueta dudosa;
   #  - si los mínimos de 200 epicrisis y 30 por clase se cuentan de nuevo en cada análisis de sensibilidad;
   #  - el bloque C de la sensibilidad con la candidata: con la regresión logística de la actual (C 1.0, balanced) o con la de la candidata.
+
+he1_enmienda_1:             # Enmienda 1 de he1_estratos (fda6828), registrada el 12-11-2026, antes de ejecutar el script de la HE1 y
+                            # antes de abrir los resultados de la revisión ciega. Texto completo: docs/enmienda_1_prerregistro.md
+                            # Redacción del 13-11-2026 alineada al plan de tesis, con la clave del proceso renombrada;
+                            # los criterios y los valores no cambian (texto registrado: commit ad116a5).
+  criterio: global          # el criterio por estrato de he1_estratos pasa a sensibilidad
+  analisis_principal: sin_dudosa                 # las 12 321 epicrisis de prueba sin etiqueta dudosa
+  diferencia_minima_roc_auc: 0.05                # umbral sin fuente; se informa el IC completo (A+B+C menos C)
+  limite_inferior_ic95_mayor_que: 0.0            # IC 95 % por paciente de la diferencia global
+  estabilidad:
+    semillas: [43, 44, 45, 46, 47]               # cinco particiones por paciente adicionales (42 + n.º de partición)
+    criterio: limite_inferior_ic95_mayor_que_cero_en_todas   # ambos modelos se reentrenan en cada partición
+  ic95:
+    metodo: percentiles
+    remuestreos_pacientes: 2000
+    pareado: true                                # los mismos pacientes para A+B+C y para C en cada remuestreo
+  deciles_largo: por_analisis                    # cortes en el conjunto de prueba de cada análisis (12 321 o 14 085)
+  minimos_por_analisis: true                     # 200 epicrisis y 30 por clase, contados de nuevo en cada sensibilidad
+  bloque_c_con_candidata: regresion_de_la_candidata   # C 1.8734 y sin pesos, igual que la candidata
+  hipotesis_general: [HE1, HE2]                  # la HE2 de la matriz v4 (VPP) pasa a resultado descriptivo del OE2, sin umbral; la HE3 de la v4 es la HE2
+  decision_confirmatoria: HE2                    # la HE1 no es ciega respecto de su dirección (0.864, 0.760 y 0.8706 conocidos)
+  he2_margen_ausencia_diferencia: 0.10           # si la HE2 no se cumple, se descarta una diferencia de 0.10 o mayor solo si el límite
+                                                 # superior del IC 95 % de Newcombe es menor que 0.10; si no, no concluyente
+  adjudicacion: prevalece_segundo_evaluador      # si hay segunda lectura, en las 100 previstas: consenso sin conocer la marca; sin acuerdo, el 2.º
+  segundo_evaluador:
+    credencial_hasta: 2026-11-30                 # si no la tiene, se invita a otro evaluador clínico con credencial propia
+    sin_kappa_si_nadie_al: 2026-12-31            # entonces la referencia es la lectura del investigador en las 241
+  proceso_gemses: Hospitalizacion                # num. 19.6; el servicio al ingreso, como aproximación al del num. 19.7, es atributo y sensibilidad
+  cortes_impacto: enmienda_2                     # se registran antes de abrir los resultados de la revisión ciega
+
+revision_ciega_enmienda_2:  # Enmienda 2, registrada el 15-11-2026 (decisión del 14-11), antes de ejecutar el script de la HE1 y
+                            # antes de abrir los resultados de la revisión ciega. Texto completo: docs/enmienda_2_prerregistro.md
+                            # Sustituye las claves adjudicacion, segundo_evaluador y cortes_impacto de he1_enmienda_1.
+  evaluadores: 1                                 # solo el investigador; el segundo evaluador previsto no podrá obtener su credencial
+  motivo_sin_otro_evaluador: sin_otro_evaluador_clinico_con_credencial_ni_que_pueda_tramitarla   # no se espera el 30-11 ni el 31-12
+  segunda_lectura: false                         # sin lectura de las 100 previstas (63 + 37)
+  adjudicacion: no_aplica
+  segundo_evaluador: ninguno
+  referencia_he2_vpp_gemses: lectura_del_investigador   # en las 241 epicrisis, sin recalcular con otra lectura
+  kappa_interevaluador: no_se_informa            # tampoco los acuerdos positivo y negativo; se declara como limitación
+  rerevision_intraevaluador:
+    epicrisis: 30                                # revisadas de nuevo a ciegas; kappa de Cohen intraevaluador
+    seleccion: muestreo_aleatorio_simple         # entre las 241, sin usar la clave de la muestra
+    funcion: numpy_random_default_rng_choice_sin_reemplazo   # numpy.random.default_rng(42).choice(..., 30, replace=False)
+    semilla: 42
+    orden_de_entrada: note_id_ascendente         # identificadores de MIMIC-IV-Note
+    inicio: dos_semanas_despues_de_terminar_las_241   # y, por tanto, al menos dos semanas después de la primera lectura de cada una
+    presentacion: orden_aleatorio_sin_marca_ni_primer_veredicto
+    referencia_en_las_30: primera_lectura        # la segunda solo para el kappa, sin adjudicar sus discrepancias
+  apertura_resultados: despues_de_la_rerevision  # Tabla 18 del informe parcial
+  cortes_impacto: enmienda_3                     # se registran antes de abrir los resultados de la revisión ciega
+
+muestra_enmienda_3:         # Enmienda 3, registrada el 17-11-2026 (decisión del 16-11; tamaño fijado el 17-11), antes de ejecutar el
+                            # script de la HE1 y antes de abrir los resultados de la revisión ciega. Texto completo:
+                            # docs/enmienda_3_prerregistro.md. Fija los tamaños, que antes no figuraban en este archivo, y
+                            # sustituye las claves cortes_impacto, apertura_resultados y referencia_he2_vpp_gemses de
+                            # revision_ciega_enmienda_2. El script de la ampliación no lee esta sección.
+  detecciones: 385                               # antes 151; n = 1.96^2 * 0.5 * 0.5 / 0.05^2 = 384.16, hacia arriba
+  controles: 230                                 # antes 90; 90 * 385 / 151 = 229.47, hacia arriba
+  epicrisis: 615                                 # 241 ya sorteadas y 374 nuevas (234 detecciones y 140 controles)
+  otra_ampliacion: no_prevista                   # cualquier cambio del tamaño exige una nueva enmienda
+  margen_de_error: 0.05                          # antes 0.08; Naing et al. (2006, p. 10)
+  marco:
+    marcadas: 15731
+    no_marcadas: 83200
+  pesos:                                         # 15731/385 y 83200/230; antes 104.18 y 924.44 (razón 8.87; ahora 8.85)
+    deteccion: 40.86
+    control: 361.74
+  regla_de_la_ampliacion:
+    regla: mismas_semillas_del_sorteo_original   # DataFrame.sample sin reemplazo y con semilla entera: prefijo de una permutación
+    semilla_detecciones: 42
+    semilla_controles: 77
+    comprobaciones_previas: [marco_15731_y_83200, primeros_151_y_90_iguales_a_los_ya_sorteados_y_a_la_clave,
+                             ningun_caso_nuevo_en_la_clave, probabilidades_guardadas_iguales_a_las_de_la_clave]   # entre otras
+    puntaje_del_modelo_adoptado: no_se_recalcula   # se usan las probabilidades guardadas al generar el lote original
+    puntaje_del_modelo_de_contexto: se_calcula_para_los_casos_nuevos
+    casos_ya_sorteados: conservan_identificador_orden_y_veredictos
+    semilla_mezcla_casos_nuevos: 2028
+    identificadores_nuevos: HE4-242_a_HE4-615    # el identificador indica el bloque, no el grupo
+    orden_de_lectura: aleatorio_dentro_de_cada_bloque_y_bloque_anadido_despues_del_primero
+    archivos_de_la_rerevision: no_se_tocan
+    sha256_script_del_sorteo: 211f47ec5606457b4dfef0a3cf3c54a5216c3dd83ae540607057543ff79ba3d3
+    sha256_script_de_la_ampliacion: 0473848a38c35dfa938114f29e25750bbcd82bdad5e80fd6cf013bb5e240006f
+  referencia_he2_vpp_gemses: lectura_del_investigador   # en las 615 epicrisis, con los pesos nuevos
+  sensibilidad:                                  # descriptiva; no decide la HE2
+    cortes: [primer_sorteo_241_frente_a_anadidos_374, leidos_antes_de_la_decision_140_frente_a_leidos_despues]
+    se_informa: [p1, p0, diferencia_con_ic95_de_newcombe, vpp_con_ic95_de_wilson]
+    comparacion_entre_partes: sin_prueba_de_hipotesis   # una discrepancia se informa como limitación
+  lectura_incompleta: exige_nueva_enmienda       # si no se completa la primera lectura de las 615
+  rerevision_intraevaluador: sin_cambios         # las 30 son de las 241 primeras; la espera corre desde el final de esas 241
+  apertura_resultados: despues_de_la_primera_lectura_de_las_615_y_de_la_rerevision
+  enmienda_4:                                    # se registra antes de abrir los resultados de la revisión ciega
+    - descripcion_del_sorteo_de_la_rerevision
+    - tratamiento_del_veredicto_no_se_puede_determinar
+    - descripcion_completa_de_la_aplicacion_de_revision
+    - cortes_impacto
+  cortes_impacto: enmienda_4
+
+lectura_enmienda_4:         # Enmienda 4, registrada el 19-11-2026, antes de reanudar la lectura en el caso HE4-141 y antes de
+                            # abrir los resultados de la revisión ciega. Texto completo: docs/enmienda_4_prerregistro.md.
+                            # Sustituye las claves enmienda_4 y cortes_impacto de muestra_enmienda_3.
+  rige_desde: HE4-141                            # primera lectura; la segunda se registra en la enmienda 5
+  leidos_con_la_forma_anterior: 140              # sus veredictos no se corrigen
+  aplicacion_de_revision: sin_cambios            # tampoco su ayuda en pantalla; donde difiere, rige la enmienda
+  condiciones_del_evento: [dano_E_o_mayor, no_intencional, nexo_C3_o_C4, atencion_de_este_episodio]
+  episodio:
+    definicion: del_ingreso_al_alta_sin_importar_las_unidades
+    emergencia_del_mismo_hospital_antes_del_ingreso: dentro
+    otro_hospital_antes_del_traslado: fuera
+    dano_de_una_atencion_anterior: veredicto_No
+    codigo_PREVIO: solo_si_cumple_las_demas_condiciones
+    se_informa: candidatos_y_epicrisis_con_PREVIO_por_grupo_desde_HE4-141
+    sensibilidad_contando_PREVIO_como_evento: no_se_hace
+    en_los_140_primeros: declaracion_del_investigador_sin_registro
+  lectura:
+    idioma: traduccion_encendida_y_original_en_los_pasos_1_y_3
+    resaltado: apagado
+    donde: nota_completa_en_todos_los_casos      # el extracto corta las secciones con subtítulos o no las muestra
+    secciones_en_orden: [motivo_de_consulta, procedimiento_mayor, evolucion, diagnosticos_al_alta, condicion_al_alta]
+    limite_de_cada_seccion: de_su_titulo_al_titulo_de_la_seccion_siguiente   # un subtítulo interno no la cierra
+    tambien_en_el_original: [motivo_de_consulta, procedimiento_mayor, diagnosticos_al_alta, condicion_al_alta]
+    nota_entera: si_falta_alguna_de_las_cinco_secciones
+    comprobacion_en_el_original: todo_candidato  # hecho, tiempo, causa y duda; si difieren, vale el original
+    caso_guardado: no_se_reabre_para_cambiar_el_veredicto
+    uso_de_la_nota_completa: no_lo_registra_la_aplicacion
+  codigo_del_candidato:
+    orden_de_las_condiciones: [dano, intencion, nexo, episodio]   # lleva el código de la primera que no cumple
+    codigos_Si: [C4, C3]
+    codigos_No: [C2, C1, SIN-DANO, PREVISTO, NEGADO, PREVIO]
+    codigos_ND: [ND-1, ND-2, ND-3, ND-4, ND-5, ND-IDIOMA]
+    sin_candidato: SC
+  registro_en_las_notas:
+    linea_de_un_candidato: seccion_codigo_evidencia_marcas
+    linea_de_un_evento_Si: seccion_codigo_evidencia_area_dia_marcas
+    secciones: [MOT, PROC, EVOL, DX, COND, NOTA]
+    evidencia: de_3_a_8_palabras_seguidas_copiadas_del_original
+    marcas: [NC, TRAD]                           # NC: se leyó otra parte de la nota, además de las cinco secciones
+    varios_eventos: principal_en_los_campos_del_caso_y_hasta_5_adicionales
+    orden_de_las_lineas_Si: el_de_la_aplicacion_con_el_principal_primero
+    notas: solo_en_el_equipo_del_investigador
+  area_y_dia_del_evento:                         # descriptivos; no entran en la HE1 ni en la HE2
+    desde: HE4-141
+    area: [EMER, UCI, UCIN, HOSP, SOP, APRO, OTRA]
+    area_es: donde_estaba_el_paciente_cuando_aparecio_el_dano
+    dia: [DH_con_numero, DPO_con_numero]         # sin espacio; si la nota da los dos, DH
+    sin_dato: NODICE
+    fechas_de_calendario: no_se_anotan
+    se_informa: conteos_por_area_y_por_dia_despues_de_abrir_los_resultados
+  programa_de_comprobacion:
+    cuando: durante_la_lectura_y_antes_de_abrir_los_resultados
+    verifica: [formato_de_cada_linea, codigo_acorde_con_el_veredicto, evidencia_presente_en_el_original, area_y_dia_en_cada_evento_Si]
+    informa: [numero_de_casos_que_cumplen, identificadores_de_los_casos_con_error]
+    no_informa: [conteos_por_codigo, conteos_por_veredicto]
+    casos_con_error: no_se_reabren_ni_se_corrigen      # su veredicto cuenta; no entran en los conteos por sección, código, marca, área ni día
+    errores_se_informan: por_grupo_despues_de_abrir_los_resultados
+    sha256: enmienda_5
+  no_se_puede_determinar:
+    motivos: [ND-1, ND-2, ND-3, ND-4, ND-5, ND-IDIOMA]   # ND-IDIOMA no está en el manual; vale también sin candidato
+    analisis_principal: cuenta_como_sin_evento
+    sensibilidad: sin_esos_casos
+    se_informa: numero_por_motivo_y_por_grupo_desde_HE4-141
+  rerevision_intraevaluador:
+    estado: no_empieza_antes_de_la_enmienda_5
+    regla_si_se_anaden_epicrisis:
+      marco: HE4-242_a_HE4-615_en_orden_ascendente
+      funcion: DataFrame_sample_sin_reemplazo
+      semilla: 2029
+      se_toman: las_primeras_en_el_numero_que_fije_la_enmienda_5
+      no_usa: [clave, veredictos]
+      se_ejecuta: despues_del_registro_de_la_enmienda_5
+      registrada: antes_de_leer_HE4-242
+  enmienda_5: [rerevision, descripcion_completa_de_la_aplicacion_de_revision, cortes_impacto, tiempo_de_lectura, sesgo_por_senales, epicrisis_35_con_codigo_no_alcanzado, congelamiento_del_protocolo, precisiones_de_interpretacion]
+  cortes_impacto: enmienda_5
+
+analisis_enmienda_5:        # Enmienda 5, registrada el 19-11-2026, antes de empezar la re-revisión y antes de abrir los
+                            # resultados de la revisión ciega. Texto completo: docs/enmienda_5_prerregistro.md.
+                            # Sustituye las claves rerevision_intraevaluador, enmienda_5 y cortes_impacto de
+                            # lectura_enmienda_4, y la clave rerevision_intraevaluador de revision_ciega_enmienda_2
+                            # y de muestra_enmienda_3.
+  rerevision_intraevaluador:
+    epicrisis: 60
+    ya_sorteadas:
+      numero: 30                                 # HE4R-01 a HE4R-30, del 26-10-2026, antes de cualquier lectura
+      marco: las_241_primeras
+      funcion: DataFrame_sample_sin_reemplazo
+      semilla: 2027
+      usa_el_grupo: false
+      sha256_script: 211f47ec5606457b4dfef0a3cf3c54a5216c3dd83ae540607057543ff79ba3d3
+    anadidas:
+      numero: 30                                 # HE4R-31 a HE4R-60
+      marco: HE4-242_a_HE4-615_en_orden_ascendente
+      funcion: DataFrame_sample_sin_reemplazo
+      semilla: 2029
+      se_toman: las_30_primeras
+      no_usa: [clave, veredictos]
+      se_ejecuta: despues_del_registro_de_esta_enmienda
+      sha256_script: 07e7ea4751a3f3c12ae9b4ade937dc8c20a77388630bb0cae5602e2437695d8a
+    espera: dos_semanas_desde_el_final_de_la_primera_lectura_de_su_bloque   # 241 para las primeras; 615 para las añadidas
+    forma_de_lectura: procedimiento_de_la_enmienda_4
+    presentacion: a_ciegas_sin_veredicto_ni_notas_de_la_primera_lectura   # primero las 30 ya sorteadas y después las 30 añadidas
+    medidas: [kappa_de_cohen_con_ic95, porcentaje_de_acuerdo, matriz_de_tres_categorias]
+    kappa_principal: dos_categorias              # con evento y sin evento; el ND cuenta como sin evento
+    kappa_complementario: tres_categorias
+    ic_del_kappa: error_estandar_de_cohen_1960
+    estratos: [primera_lectura_anterior_a_la_enmienda_4, primera_lectura_posterior]   # 14 y 46 epicrisis
+    confiabilidad_intraevaluador: la_del_segundo_estrato
+    intervalo_entre_lecturas: mediana_y_rango_por_estrato
+    segunda_lectura_se_usa_para: [confiabilidad, sesgo_por_senales]
+    referencia_he2_vpp_gemses: primera_lectura
+  interpretacion_he2: eventos_identificados_por_la_evaluacion_del_investigador
+  margen_de_error_0.05: vale_para_el_vpp_de_las_detecciones   # no es la precisión de la diferencia de la HE2
+  sesgo_por_senales:                             # descriptivo; no decide la HE2
+    cortes: [leidos_antes_de_la_enmienda_4_140, leidos_despues]
+    rerevision: cambios_No_a_Si_y_Si_a_No_en_el_primer_estrato   # por grupo, después de abrir
+  tiempo_de_lectura:
+    descripcion: mediana_y_cuartiles_por_forma_de_lectura_y_por_veredicto   # por grupo, después de abrir
+    diferencias: diferencia_de_medianas_con_ic95_de_percentiles_y_2000_remuestreos_de_casos
+    se_comparan: [formas_de_lectura, casos_con_evento_y_sin_evento, grupos_despues_de_abrir]
+    terciles: dentro_de_cada_forma_de_lectura
+    exclusion_por_tiempo: ninguna
+  impacto:
+    fuente: anexo_02_de_la_directiva             # los cuatro indicadores del evento
+    pesos: [0.40, 0.20, 0.15, 0.25]              # num. 19.11
+    impacto_impreso: solo_sensibilidad
+    cortes_impacto: no_hacen_falta
+    estancia_y_uci: no_se_convierten_ni_se_informan   # la validación de los impactos queda para una fase posterior
+    eventos_que_entran: principal_y_adicionales_con_identificador_del_anexo
+    eventos_fuera_del_anexo: se_informan_aparte_y_no_entran_en_la_matriz
+    indice_de_frecuencia: divisor_de_la_enmienda_1_todos_los_eventos_confirmados_del_proceso
+    evento_6024: valores_del_anexo_4_7_7_8       # impacto 6.05
+  epicrisis_35_con_codigo_no_alcanzado:
+    poblacion: se_quedan
+    sensibilidad: he2_y_vpp_sin_las_que_esten_en_la_muestra
+    cruce: despues_de_la_primera_lectura_y_de_la_rerevision
+  congelamiento:
+    protocolo: [fda6828, enmiendas_1_a_5, plan_del_17-11-2026]
+    sha256_pdf_del_plan: f8d2216386c34542d02cbe6192e49cb4c903c6797ecd9ed6987b38559aa83f96
+    aplicacion_de_revision: {fecha: 2026-10-27, sha256: 556768326de6813ac2ea80557c7dfbe5bf94000cfe50781d412ba399739b90c9}
+    programa_de_comprobacion: {version: "1.1", fecha: 2026-11-19, sha256: 8f2ac4cf33d5b4acb229a3e84584310faaa417693208892ca0e88406e482c46b}
+    calculos: ninguno_antes_de_terminar_la_primera_lectura_y_la_rerevision
+    antes_de_abrir: huellas_de_los_archivos_de_respuestas_y_de_eventos_adicionales_y_del_script_del_analisis
+  apertura_resultados: despues_de_la_primera_lectura_de_las_615_y_de_la_rerevision_de_60
+  otro_cambio: exige_nueva_enmienda
+
+interfaz_enmienda_6:        # Enmienda 6, registrada el 20-11-2026, antes de leer el caso HE4-141 y antes de abrir los
+                            # resultados de la revisión ciega. Texto completo: docs/enmienda_6_prerregistro.md.
+                            # Sustituye, de lectura_enmienda_4, las claves aplicacion_de_revision, registro_en_las_notas
+                            # y programa_de_comprobacion, las claves idioma, resaltado, donde y uso_de_la_nota_completa
+                            # de lectura y la clave sin_candidato de codigo_del_candidato. Sustituye, de la clave
+                            # congelamiento de analisis_enmienda_5, las claves aplicacion_de_revision,
+                            # programa_de_comprobacion, protocolo y antes_de_abrir. Precisa la clave tiempo_de_lectura
+                            # de analisis_enmienda_5. Las dos secciones se conservan sin cambios como registro.
+  rige_desde: HE4-141                            # primera lectura; también las 60 epicrisis de la re-revisión
+  leidos_con_la_version_anterior: 140            # sus respuestas no se modifican; las columnas nuevas quedan vacías
+  origen: recomendacion_de_la_asesora_del_20-11-2026
+  aplicacion_de_revision:
+    version: "2.0"
+    fecha: 2026-11-20
+    sha256: e9ec06159cd9fbf9c285096c2c279a2123fbf9fb240f904d3fbfd1c37f66dabb
+    version_anterior: {fecha: 2026-10-27, sha256: 556768326de6813ac2ea80557c7dfbe5bf94000cfe50781d412ba399739b90c9}
+    catalogo_del_anexo_02_sha256: 219fc20b1cb70b3db9a95e0da07549463f323f29d28c0a10a6c4ed413835dfe4
+    tabla_de_impactos_sha256: ba36303ac72a0d850599a4ff4bfbcfa81bf4dc3ff4741a0ba316fe859f1de19b
+    entorno: {python: "3.13.9", pandas: "2.3.3", streamlit: "1.51.0"}
+    probada_con: textos_inventados               # no se ha ejecutado con epicrisis de la muestra
+  no_cambian: [muestra, orden_de_presentacion, cegamiento, tres_veredictos, catalogo_del_anexo_02, impacto_del_anexo_02, identificadores_de_los_casos]
+  lectura:
+    procedimiento: el_de_la_enmienda_4           # pasos, cuatro preguntas, regla del veredicto y comprobación en el original
+    texto: nota_completa_siempre                 # ya no hay extracto
+    resaltado: no_existe
+    vista_por_defecto: original_y_traduccion_lado_a_lado   # desplazamiento conjunto en proporción al largo
+    otras_vistas: [solo_el_original, solo_la_traduccion]
+    vista_que_se_guarda: la_elegida_al_guardar   # no las usadas antes
+    caso_sin_traduccion: no_se_lee_hasta_tenerla   # la aplicación mostraría solo el original
+    casos_con_traduccion: {muestra: 615_de_615, rerevision: 60_de_60, comprobado: 2026-11-20}
+    se_informa_el_numero_de_casos_con_cada_vista: true
+    comprobacion_en_el_original: en_el_cuadro_del_original   # ya no se apaga la traducción
+  pregunta: la_epicrisis_documenta_al_menos_un_evento_adverso_que_cumple_los_criterios_operacionales_del_estudio
+  encabezado: revision_ciega_de_la_HE2           # el prefijo HE4 de los casos no nombra una hipótesis del plan vigente
+  registro_del_caso:
+    secciones: [MOT, PROC, EVOL, DX, COND]       # cada una: leida_completa o no_existe
+    otras_partes: [leidas, no_hizo_falta]        # equivale a la marca NC; leidas es obligatorio si falta una sección o hay un candidato
+    marca_TRAD: por_caso
+    No_sin_candidato: marca_propia               # equivale al código SC
+    confianza: valor_por_omision_intermedia
+  registro_del_evento_Si:                        # el principal y hasta 5 adicionales
+    campos: [evento_del_anexo_02, naturaleza, nexo, gravedad, evidencia_del_dano, evidencia_del_nexo, area, dia]
+    nexo: [C3, C4]
+    gravedad: [E, F, G, H, I]                    # definiciones del manual de anotación
+    episodio_actual: obligatorio_en_el_evento_principal   # no se registra en los adicionales
+    area: [EMER, UCI, UCIN, HOSP, SOP, APRO, OTRA, NODICE]
+    dia: [DH_con_numero, DPO_con_numero, NODICE] # el número no tiene valor por omisión
+    evento_fuera_del_anexo: descripcion_naturaleza_y_cuatro_indicadores
+  otros_candidatos:                              # los que no llegan a Sí; archivo propio
+    tope_por_epicrisis: 10                       # si hay más, los diez primeros en el orden de la nota y el total en las notas
+    campos: [seccion, codigo, evidencia]         # un candidato con ND-1 puede ir sin evidencia
+    codigos_No: [C2, C1, SIN-DANO, PREVISTO, NEGADO, PREVIO]
+    codigos_ND: [ND-1, ND-2, ND-3, ND-4, ND-5, ND-IDIOMA]
+    No_con_un_candidato_ND: no_se_guarda
+  no_se_puede_determinar:
+    motivos: [ND-1, ND-2, ND-3, ND-4, ND-5, ND-IDIOMA]
+    fragmento_con_su_seccion: obligatorio_salvo_ND-1
+    conteo_por_motivo: el_del_motivo_del_caso
+    si_hubo_candidato: no_se_registra
+  evidencia:
+    regla: de_3_a_8_palabras_seguidas_copiadas_del_original
+    comprobacion: literal_con_palabras_enteras   # no distingue mayúsculas ni saltos de renglón
+    seccion_marcada_como_inexistente: no_se_acepta
+    no_comprueba: [que_sostenga_el_dano_o_el_nexo, que_este_en_la_seccion_declarada]
+    queda: solo_en_el_equipo_del_investigador    # también las copias de respaldo
+  guardado:
+    no_guarda_con: [dato_obligatorio_vacio, evidencia_que_no_cumple_su_regla, codigo_que_no_corresponde_al_veredicto, registro_sin_confirmar]
+    caso_guardado: no_se_modifica                # ya no hay modo para verificar de nuevo
+    marca_de_version_en_cada_caso: E6            # separa las dos formas de lectura
+    escritura: archivo_completo_o_ninguno        # si falla, repone los archivos; si no puede reponer un auxiliar, lo avisa
+    respaldo: copia_antes_de_cada_guardado
+    al_abrir: se_detiene_si_un_archivo_no_se_lee_o_si_el_de_respuestas_tiene_repetidos_o_le_faltan_casos
+    archivo_de_respuestas_ausente: se_detiene_si_hay_copias_de_respaldo_y_lo_crea_vacio_si_no_las_hay
+    botones_de_cambio_de_caso_con_datos_sin_guardar: bloqueados_salvo_pedido_expreso
+    archivos_de_respuestas: no_se_editan_fuera_de_la_aplicacion
+    reposicion_desde_un_respaldo: se_registran_fecha_razon_y_huellas
+  tiempo_de_lectura:
+    medida: suma_de_las_visitas_al_caso_en_la_misma_sesion   # antes, la visita en que se guardó; incluye llenar el formulario
+    aviso: menos_de_2_minutos_sin_impedir_guardar
+    estimacion_en_pantalla: mediana_de_los_casos_de_la_version_2_desde_5_casos   # sin veredicto ni grupo
+    analisis: el_de_la_enmienda_5
+  rerevision: version_2_con_otro_lote_y_otros_archivos_de_respuestas
+  control_del_registro:
+    durante_la_lectura: la_aplicacion_al_guardar
+    programa_de_comprobacion_de_la_enmienda_4: no_se_aplica_a_los_casos_de_la_version_2
+    conteos_de_control_de_la_enmienda_5: se_mantienen_para_las_140_primeras
+    antes_de_abrir: programa_que_verifica_las_reglas_sobre_los_archivos_de_respuestas   # sin mostrar texto clínico; aún no escrito
+    antes_de_leer_el_caso_HE4-141: se_comprueba_la_huella_del_archivo_instalado
+    informa: [numero_de_casos_que_cumplen, identificadores_de_los_que_no, tres_conteos_de_control_de_las_140_primeras]
+    no_informa: [conteos_por_codigo, conteos_por_veredicto]
+    caso_que_no_cumple: no_se_reabre             # su veredicto cuenta; no entra en los conteos descriptivos
+  se_informa: [conteos_de_la_enmienda_4, tipo_de_nexo, gravedad, secciones_inexistentes]   # descriptivos; por grupo después de abrir
+  formas_de_lectura: [los_140_primeros_con_la_version_anterior, desde_HE4-141_con_la_version_2_y_el_procedimiento]
+  congelamiento:
+    protocolo: [fda6828, enmiendas_1_a_6, plan_del_17-11-2026]
+    antes_de_abrir: huellas_de_los_archivos_de_respuestas_de_eventos_adicionales_y_de_otros_candidatos_del_programa_de_verificacion_y_del_script_del_analisis
+  otro_cambio: exige_nueva_enmienda
+
+analisis_enmienda_7:        # Enmienda 7, registrada el 24-11-2026, después de la primera lectura y antes de la re-revisión y de
+                            # abrir los resultados de la revisión ciega. Texto completo: docs/enmienda_7_prerregistro.md.
+                            # Precisa el pasaje de la sección 3.1.3 del plan del 17-11-2026 sobre los tramos del puntaje y
+                            # las secciones 2.4 y 2.6 de la Enmienda 5 (claves tiempo_de_lectura.exclusion_por_tiempo e
+                            # impacto.eventos_fuera_del_anexo de analisis_enmienda_5). Sustituye la clave otro_cambio de
+                            # analisis_enmienda_5 y, en interfaz_enmienda_6, la clave protocolo de congelamiento y la
+                            # clave otro_cambio. Las dos secciones se conservan sin cambios como registro.
+  origen: revision_del_protocolo_al_escribir_el_programa_del_analisis_del_22-11-2026
+  tramos_del_puntaje:                            # plan 3.1.3; descriptivo, no decide la HE2
+    definicion: terciles_del_puntaje_dentro_de_cada_estrato   # decisión con cinco premisas (E7 2.2); ningún texto del protocolo la impone ni la contradice
+    se_forman_en: las_615_epicrisis_revisadas    # plan 3.1.3; no en el marco
+    corte: 0.5                                   # fijado antes del sorteo (plan 3.1.2); los tramos no lo cruzan
+    orden: puntaje_de_la_clave_de_menor_a_mayor  # un empate se ordena por el número del caso
+    estratos:
+      - {grupo: detecciones, puntaje: 0.5_o_mas, epicrisis_revisadas: 385, epicrisis_del_marco: 15731, casos_por_tramo: [129, 128, 128]}
+      - {grupo: controles, puntaje: menor_de_0.5, epicrisis_revisadas: 230, epicrisis_del_marco: 83200, casos_por_tramo: [77, 77, 76]}
+    peso: epicrisis_del_marco_del_estrato_entre_las_revisadas   # 15 731/385 y 83 200/230 (plan 4.7)
+    por_tramo: [puntaje_menor, puntaje_mayor, epicrisis_revisadas, con_al_menos_un_evento_confirmado, proporcion_con_ic95_wilson, epicrisis_del_marco_representadas, estimado_en_el_marco, intervalo_del_estimado]
+    no_se_puede_determinar: cuenta_como_sin_evento   # como en la HE2 (plan 4.7)
+    estimado_en_el_marco: suma_de_los_pesos_de_las_epicrisis_con_evento
+    intervalo_del_estimado: epicrisis_representadas_por_cada_limite_de_wilson   # toma como fijo el tamaño representado; sin corrección por población finita
+    suma_de_los_tramos: primer_dato_descriptivo_de_la_seccion_4.7   # su intervalo sigue siendo el del método delta; los de los tramos no se suman
+    comparacion_entre_tramos: ninguna            # sin prueba de hipótesis ni de tendencia (como E3 2.3); sin ajuste por multiplicidad, porque no se contrasta ninguna hipótesis
+    comprobacion_antes_de_abrir: puntaje_de_la_clave_del_lado_del_corte_de_su_grupo   # después de las dos lecturas; sin unir los veredictos
+    se_calculan: al_abrir_los_resultados
+    agrupamiento_por_paciente: no_se_toma_en_cuenta   # limitación 9 de E7 2.4
+  precisiones_del_analisis:
+    casos_sin_tiempo: fuera_solo_de_los_terciles_y_de_la_descripcion_del_tiempo   # única excepción a E5 2.4; preventiva; se informa cuántos, por forma
+    tiempo_que_no_es_numero_finito_o_es_negativo: detiene_antes_de_abrir
+    casos_fuera_de_alcance: no_cuentan           # filas que no son de los 615 ni de los 60; columna en_alcance del archivo de respuestas: todo valor distinto de true, 1, sí o si, sin distinguir mayúsculas; preventiva; se informa cuántos
+    caso_de_la_muestra_o_de_la_rerevision_fuera_de_alcance: detiene_antes_de_abrir
+    evento_fuera_del_anexo: OTRO_solo_o_seguido_de_un_caracter_que_no_es_letra_de_la_A_a_la_Z_ni_numero   # sin distinguir mayúsculas; también en las 140 primeras
+    ensayo_antes_de_registrar_las_huellas: comprobaciones_previas_salvo_huellas_y_verificacion_sin_unir_los_veredictos_con_la_clave   # después de las dos lecturas; sin conteos por veredicto ni por grupo
+    si_el_ensayo_falla: se_registra_por_escrito_en_el_repositorio_antes_de_abrir   # si exige cambiar lo registrado, nueva enmienda (E7 2.5); las respuestas no se editan fuera de la aplicación
+    huella_del_programa_del_analisis: se_registra_despues_de_escribir_en_el_programa_el_commit_de_esta_enmienda
+  cambios_posteriores:                           # E7 2.5; sustituye la última oración de E5 2.8 y de E6 3, y las claves otro_cambio de analisis_enmienda_5 y de interfaz_enmienda_6
+    mejora: se_informa_aparte_como_no_prerregistrada_y_se_compara_con_lo_registrado   # ninguna reemplaza un análisis registrado
+    cambio_de_lo_registrado: solo_si_un_error_una_informacion_que_falta_o_un_hecho_imprevisto_impide_ejecutarlo   # decisión del protocolo (E7 2.5); tipos de desviación descritos en Lakens (2024)
+    antes_de_abrir: nueva_enmienda_con_su_razon
+    despues_de_abrir: desviacion_declarada_en_el_informe_final
+  congelamiento:
+    protocolo: [fda6828, enmiendas_1_a_7, plan_del_17-11-2026]
+
+he1_enmienda_8:             # Enmienda 8, registrada el 26-11-2026, antes de ejecutar el script de la HE1 (src/he1_contraste.py,
+                            # en el mismo commit). Texto completo: docs/enmienda_8_prerregistro.md. Completa he1_estratos
+                            # (fda6828) y he1_enmienda_1 con los detalles de ejecución que no fijan y con lo que se hace si algo
+                            # falla. No cambia criterios, umbrales, semillas, definiciones ni configuraciones. Precisa la
+                            # clave protocolo de congelamiento de analisis_enmienda_7, que se conserva sin cambios como registro.
+  registrada: 2026-11-26                         # fecha de registro, AAAA-MM-DD; el contraste real se detiene con por_fijar
+  version_del_script: "1.4 (25-11-2026)"
+  sha256_del_script: eaf250a5e65f1021e87ffb3ad39009a9d368446e5c13d2b8e74e5796bdeb3c92         # de src/he1_contraste.py con finales de línea LF; el contraste real la comprueba
+  huellas_de_los_datos:                          # E8 2.4.1; SHA-256 de los archivos que lee el script; el contraste real se detiene si no coinciden
+    dataset: 1dbe9db8c54ac0f4aec6c7999e72b0c13bf793965186c6f4b78ef3b862a6bed8     # data/processed/dataset.parquet
+    particion: a252913516c7fe62e88293cd6327dfa118a2df00ffb02f67c47d998418ef17a4   # data/processed/splits.csv (la misma de reportes/preprocesado_resumen.json)
+    dominio: 9baac1eca5dc26add754563e4029d55ea6fe7df75f8a3e71d2b2a35c8757d50e     # data/interim/dominio_hadm.parquet
+    marcas: 8ae6c55d23ae8b691dbda493bdac140e06d4dc59c6318c3b06e12b560c088ead      # data/interim/variantes_datos.parquet
+  origen: revision_del_script_de_la_HE1_del_24-11-2026_y_el_25-11-2026
+  aplicacion_de_lo_registrado:                   # E8 2.2: se sigue de lo registrado, sin decisión nueva
+    particiones: filas_d2_de_su_entrenamiento_y_su_prueba_sin_etiqueta_dudosa   # he1_estratos y E1 2.1
+    estratos_y_etiqueta_original: solo_en_la_particion_del_proyecto              # he1_estratos, E1 2.1 (numeral 3) y 2.2 (numeral 2)
+  particiones_adicionales: paso_6_de_preprocesado_con_la_semilla_de_cada_particion   # E8 2.3.1; GroupShuffleSplit por paciente, test_size 0.20; el número de epicrisis de prueba varía y se informa
+  semilla_de_la_regresion_y_del_remuestreo: 42  # E8 2.3.2; en todas las particiones: solo cambia la partición
+  regresion_del_modelo_de_contexto:              # E8 2.3.3 y 2.2.3
+    solver: liblinear                            # la del modelo adoptado en src/features.py
+    max_iter: 2000
+    C_y_pesos: los_de_cada_configuracion        # candidata: C 1.8734 y sin pesos (E1 2.2.4); actual: C 1.0 y balanced (se deriva, E8 2.2.3)
+  remuestreo_con_una_sola_clase:                 # E8 2.3.4
+    regla: se_reemplaza_por_otro                 # hasta completar los 2 000 registrados; se informa cuántos se reemplazaron
+    tope_de_sorteos: el_doble_de_los_remuestreos_registrados
+    si_no_se_completan: el_ic_no_se_calcula_y_la_condicion_que_lo_usa_no_se_cumple
+  estrato_sin_dato:                              # E8 2.3.5
+    forma: servicio_faltante_o_edad_faltante_o_fuera_de_los_cortes
+    criterio_por_estrato: no_entra               # se informa con los mismos mínimos
+  candidata: tres_condiciones_y_estratos_y_etiqueta_original_en_la_particion_42   # E8 2.3.6; sensibilidad, no decide la HE1
+  condicion_1: diferencia_sin_redondear          # E8 2.3.7
+  publicacion_de_los_estratos:                   # E8 2.3.8; regla de datos y MIN_CELDA de src/eda_variables.py
+    de_un_evaluable_se_publica: [numero_de_epicrisis, con_evento, sin_evento, pacientes, cifras]
+    de_un_no_evaluable_se_publica: [numero_de_epicrisis, motivo]   # sin conteos por clase
+    agrupar_si_tienen_menos_de: 50
+    del_grupo_se_publica: su_total_de_epicrisis  # como epicrisis_en_categorias_no_publicadas del análisis exploratorio
+  orden_del_calculo: la_actual_completa_y_escrita_antes_de_la_candidata   # E8 2.3.9; reportes/he1_resultados_actual.json y reportes/he1.json
+  control_de_reproduccion:                       # E8 2.4.1; A+B+C en la prueba, sin etiqueta dudosa y con todas
+    metricas: [roc_auc, pr_auc]
+    tolerancia: 0.0001                           # frente a los cuatro decimales de reportes/hp_pruning_resultados.json
+  si_falla_un_control: no_se_calcula_nada_y_la_causa_se_registra_antes_de_otro_intento   # E8 2.4.2; si resolverla cambia lo registrado, nueva enmienda (E7 2.5)
+  marca_de_inicio:                               # E8 2.4.3
+    archivo: reportes/he1_inicio.json
+    creacion: solo_si_no_existe                  # dos ejecuciones simultáneas no la escriben las dos
+    guarda: [commit, commit_de_registro, remoto, version, registro, huellas_de_los_datos, huellas_del_codigo, versiones]
+  registro_de_cada_intento: se_sube_a_github_con_lo_que_escribio_antes_de_otro_intento   # E8 2.4.2 y 2.4.4; el contraste real se detiene si el de un intento anterior no está en git
+  corte_despues_de_la_marca_de_inicio:           # E8 2.4.5 y 2.4.6
+    repeticiones: 1
+    archivo_de_la_repeticion: reportes/he1_repeticion.json
+    que_es_un_corte: [registro_sin_linea_de_cierre, KeyboardInterrupt, MemoryError, OSError]   # sin cierre: por ejemplo, corte de energía; cualquier OSError, como falta de espacio o un archivo bloqueado
+    no_se_repite_tras: [error_inesperado, alto_despues_de_la_marca]
+    exige: [registro_y_archivos_del_intento_en_github, unico_registro_con_la_marca, mismo_commit_de_registro, mismo_remoto, mismas_huellas_de_codigo_datos_y_versiones, reproducir_las_cifras_del_registro]
+    si_el_corte_fue_en_la_candidata: solo_se_calcula_la_candidata
+    si_la_repeticion_no_termina:
+      se_declara: desviacion_en_el_informe_final
+      sin_resultados_de_la_actual: he1_no_contrastada_hasta_una_nueva_enmienda
+      sin_la_candidata: he1_decidida_con_la_actual_y_candidata_no_calculada
+  error_del_codigo_despues_de_la_marca: nueva_enmienda_con_el_script_corregido_y_lo_que_hace_con_la_marca   # E8 2.4.7; informa también las cifras del intento fallido
+  sello: commit_en_una_rama_de_github_comprobado_con_git_ls_remote              # E8 2.4.8; el código queda publicado antes de que exista ningún resultado
+  repositorio_de_github: carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic   # E8 2.4.8; el remoto origin debe ser este repositorio
+  sin_cambios_desde_el_registro: codigo_referencias_y_secciones_de_config_del_calculo   # E8 2.4.8; desde el commit de registro hasta la ejecución; los resultados llevan los dos commits
+  congelamiento:                                 # E8 2.6
+    protocolo: [fda6828, enmiendas_1_a_8, plan_del_17-11-2026]
+    precisa: analisis_enmienda_7.congelamiento.protocolo     # que se conserva sin cambios como registro

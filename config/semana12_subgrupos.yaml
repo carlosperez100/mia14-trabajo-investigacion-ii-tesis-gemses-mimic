@@ -1,0 +1,63 @@
+# Semana 12 · Sprint 5 (último sprint): análisis por subgrupos (slicing) del modelo y una mejora condicionada
+# (src/analisis_subgrupos_semana12.py). Se escribió el 04-12-2026, antes de calcular cualquier métrica por subgrupo.
+# Va en un archivo aparte para no tocar config/config.yaml, que lleva el prerregistro de la tesis.
+#
+# Enunciado del docente (Teachlr, «Entregable semana 12», fecha límite 04-12-2026, 08:00 pm): «Mejoras del modelo (último
+# sprint)» y «Última revisión de matriz de consistencia y operacionalización de variables». En la clase del 27-11-2026 el docente
+# mencionó el slicing del modelo o de los datos, es decir, revisar en qué subconjuntos falla el modelo, como mejora del último
+# sprint (grabación, 01:29:15 a 01:29:35).
+#
+# Relación con la tesis: según la Enmienda 7, sección 2.5 (commit 93b96eb), ninguna mejora reemplaza un análisis registrado; una
+# mejora se informa aparte, rotulada como análisis no prerregistrado. Este análisis no cambia el modelo del lote de la revisión
+# ciega ni el de la HE1, no usa el test y no lee la revisión ciega.
+
+semana12_subgrupos:
+  modelo: referencia              # D2 con A+B+C y la configuración actual: regresión logística (liblinear, balanced, C 1.0),
+                                  # A y B con 20 000 términos y min_df 3, sublinear_tf. Es el modelo de la HE1 y del lote.
+  variante: D2
+  n_folds: 5                      # los 5 folds del proyecto: StratifiedGroupKFold(5, shuffle=True, random_state=42) por paciente
+  test: no                        # solo train; las filas de test se descartan sin usarse
+  control: la referencia debe reproducir, fold por fold, la PR-AUC de la semana 11 (reportes/semana11_folds.csv), diferencia máxima 1e-9
+
+  evaluacion:
+    filas: comunes                # epicrisis de validación sin etiqueta dudosa, con el puntaje fuera de fold de su fold
+    umbral: 0.5                   # el corte del puntaje del proyecto (detección = puntaje de 0.5 o más)
+    metricas: [roc_auc, pr_auc, sensibilidad, precision]
+    metrica_principal: roc_auc    # no depende de la prevalencia del subgrupo; la PR-AUC sí, y se lee junto a la prevalencia
+    ic_roc_auc: percentiles de 200 remuestreos de pacientes dentro del subgrupo, semilla 42   # 200, como feature_engineering e hiperparametros
+    ic_proporciones: Wilson       # sensibilidad y precisión
+    minimos:                      # los del prerregistro de la HE1 por estrato (config.yaml, he1_estratos)
+      epicrisis: 200
+      por_clase: 30
+      agrupar_si_tienen_menos_de: 50   # como he1_enmienda_8: de los no evaluables se publica el número y el motivo
+
+  subgrupos:                      # variables conocidas al alta que no salen de la codificación de diagnósticos
+    servicio_ingreso: servicio    # variable de dominio de la semana 5; faltante = «Sin dato»
+    grupo_edad: [18 a 44, 45 a 64, 65 a 79, 80 o más]   # cortes del EDA (0, 44, 64, 79, 200); faltante = «Sin dato»
+    decil_largo: 10               # deciles del largo de la nota, contados en las filas evaluadas
+    epoca: [CIE-9, CIE-10]        # versión de la CIE con que se codificó la hospitalización
+    sexo: sexo
+    paso_por_uci: uci             # 1 si pasó por UCI
+  familias_de_evento:             # para las positivas: la familia de su código (columna labels); una epicrisis con dos familias
+                                  # cuenta en ambas. Se compara cada familia con todas las negativas.
+    minimo_positivas: 30
+
+  subgrupo_debil: >
+    Un subgrupo evaluable (o una familia) es débil si el límite superior del IC 95 % de su ROC-AUC queda por debajo de la ROC-AUC
+    global, calculada con todas las filas evaluadas juntas.
+
+  mejora_condicionada:
+    E3_repeso:
+      condicion: se corre solo si hay al menos un subgrupo o una familia débil
+      descripcion: >
+        Misma referencia, con peso 2 en las filas de entrenamiento que pertenecen a un subgrupo débil y en las positivas de una
+        familia débil (peso 1 en el resto), multiplicado por los pesos balanceados de clase. Los subgrupos débiles se eligen con
+        este mismo análisis, de modo que su mejora dentro del subgrupo es optimista; la decisión usa la PR-AUC global.
+      peso: 2.0
+    regla:                        # la regla prerregistrada de las semanas 7 y 8 (config.yaml, hiperparametros.regla)
+      folds_mejores_minimo: 4
+      desviaciones_minimas: 1.0
+    decision: >
+      Si E3 cumple la regla en la PR-AUC global queda como candidata del curso, rotulada como análisis no prerregistrado, y su
+      test no se mide en este sprint. Si no la cumple, se mantiene la referencia. En ambos casos se informa la ROC-AUC de los subgrupos débiles
+      con E3, como dato descriptivo.

@@ -1,0 +1,535 @@
+{
+  "etapa": "ablacion_semana13",
+  "version": 1,
+  "generado": "2026-12-09T20:14:44",
+  "prueba": false,
+  "semilla": 42,
+  "sklearn": "1.7.2",
+  "diseno": "config/semana13_ablacion.yaml",
+  "huella_diseno": "8a95b031208a",
+  "rotulo": "experimento obligatorio del catálogo del último sprint; análisis no prerregistrado de la tesis; validación cruzada sin test",
+  "protocolo": "StratifiedGroupKFold(5, shuffle=True, random_state=42) por subject_id en train; entrenan las filas de D2; se evalúan las epicrisis de validación sin etiqueta dudosa; cada variante retira un componente y se reentrena; test sin medir",
+  "referencia": {
+    "pr_auc_global": 0.8534,
+    "roc_auc_global": 0.8582
+  },
+  "regla": {
+    "folds_mejores_minimo": 4,
+    "desviaciones_minimas": 1.0
+  },
+  "controles": [
+    {
+      "fold": 1,
+      "dif_max_bloque_C": 0.0,
+      "dif_max_puntajes_referencia": 0.0,
+      "dif_metricas_semana12": 0.0
+    },
+    {
+      "fold": 2,
+      "dif_max_bloque_C": 0.0,
+      "dif_max_puntajes_referencia": 0.0,
+      "dif_metricas_semana12": 0.0
+    },
+    {
+      "fold": 3,
+      "dif_max_bloque_C": 0.0,
+      "dif_max_puntajes_referencia": 0.0,
+      "dif_metricas_semana12": 0.0
+    },
+    {
+      "fold": 4,
+      "dif_max_bloque_C": 0.0,
+      "dif_max_puntajes_referencia": 0.0,
+      "dif_metricas_semana12": 0.0
+    },
+    {
+      "fold": 5,
+      "dif_max_bloque_C": 0.0,
+      "dif_max_puntajes_referencia": 0.0,
+      "dif_metricas_semana12": 0.0
+    }
+  ],
+  "filas_test_descartadas": 14085,
+  "filas_evaluadas": 48998,
+  "remuestreos": 200,
+  "variantes": [
+    {
+      "variante": "sin_A",
+      "retira": "A, palabras sueltas",
+      "atributos_medio": 20091,
+      "segundos_medio": 37.7,
+      "pr_auc_global": 0.8323,
+      "roc_auc_global": 0.8391,
+      "dif_pr_auc_global": -0.0211,
+      "dif_pr_auc_ic_inf": -0.0226,
+      "dif_pr_auc_ic_sup": -0.0199,
+      "dif_roc_auc_global": -0.0192,
+      "dif_roc_auc_ic_inf": -0.0204,
+      "dif_roc_auc_ic_sup": -0.0181,
+      "folds_peores": 5,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.021,
+      "dif_pr_auc_std_folds": 0.0024,
+      "lectura": "aporta",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          0.023913,
+          0.019208,
+          0.023455,
+          0.018962,
+          0.019607
+        ],
+        "folds_mejores": 5,
+        "n_folds": 5,
+        "dif_media": 0.021029,
+        "dif_std": 0.00244,
+        "razon_media_sobre_std": 8.619,
+        "criterio_folds": true,
+        "criterio_desviacion": true,
+        "adopta_candidata": true
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -0.023913,
+          -0.019208,
+          -0.023455,
+          -0.018962,
+          -0.019607
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.021029,
+        "dif_std": 0.00244,
+        "razon_media_sobre_std": -8.619,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_B",
+      "retira": "B, bigramas de palabras",
+      "atributos_medio": 20091,
+      "segundos_medio": 30.4,
+      "pr_auc_global": 0.8505,
+      "roc_auc_global": 0.8559,
+      "dif_pr_auc_global": -0.003,
+      "dif_pr_auc_ic_inf": -0.0039,
+      "dif_pr_auc_ic_sup": -0.0021,
+      "dif_roc_auc_global": -0.0023,
+      "dif_roc_auc_ic_inf": -0.0031,
+      "dif_roc_auc_ic_sup": -0.0015,
+      "folds_peores": 5,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.0029,
+      "dif_pr_auc_std_folds": 0.0007,
+      "lectura": "aporta",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          0.003554,
+          0.002644,
+          0.00177,
+          0.003518,
+          0.003216
+        ],
+        "folds_mejores": 5,
+        "n_folds": 5,
+        "dif_media": 0.00294,
+        "dif_std": 0.000749,
+        "razon_media_sobre_std": 3.925,
+        "criterio_folds": true,
+        "criterio_desviacion": true,
+        "adopta_candidata": true
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -0.003554,
+          -0.002644,
+          -0.00177,
+          -0.003518,
+          -0.003216
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.00294,
+        "dif_std": 0.000749,
+        "razon_media_sobre_std": -3.925,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_C",
+      "retira": "C, variables de la hospitalización y largo de la nota",
+      "atributos_medio": 40000,
+      "segundos_medio": 14.2,
+      "pr_auc_global": 0.8467,
+      "roc_auc_global": 0.8528,
+      "dif_pr_auc_global": -0.0067,
+      "dif_pr_auc_ic_inf": -0.008,
+      "dif_pr_auc_ic_sup": -0.0056,
+      "dif_roc_auc_global": -0.0054,
+      "dif_roc_auc_ic_inf": -0.0064,
+      "dif_roc_auc_ic_sup": -0.0043,
+      "folds_peores": 5,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.0068,
+      "dif_pr_auc_std_folds": 0.0013,
+      "lectura": "aporta",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          0.005201,
+          0.006147,
+          0.00758,
+          0.008506,
+          0.006513
+        ],
+        "folds_mejores": 5,
+        "n_folds": 5,
+        "dif_media": 0.006789,
+        "dif_std": 0.001283,
+        "razon_media_sobre_std": 5.291,
+        "criterio_folds": true,
+        "criterio_desviacion": true,
+        "adopta_candidata": true
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -0.005201,
+          -0.006147,
+          -0.00758,
+          -0.008506,
+          -0.006513
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.006789,
+        "dif_std": 0.001283,
+        "razon_media_sobre_std": -5.291,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_texto",
+      "retira": "A y B juntos, todo el texto",
+      "atributos_medio": 91,
+      "segundos_medio": 0.6,
+      "pr_auc_global": 0.7609,
+      "roc_auc_global": 0.7701,
+      "dif_pr_auc_global": -0.0925,
+      "dif_pr_auc_ic_inf": -0.096,
+      "dif_pr_auc_ic_sup": -0.0887,
+      "dif_roc_auc_global": -0.0881,
+      "dif_roc_auc_ic_inf": -0.0913,
+      "dif_roc_auc_ic_sup": -0.0848,
+      "folds_peores": 5,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.0923,
+      "dif_pr_auc_std_folds": 0.0043,
+      "lectura": "aporta",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          0.098903,
+          0.092406,
+          0.090435,
+          0.09252,
+          0.087209
+        ],
+        "folds_mejores": 5,
+        "n_folds": 5,
+        "dif_media": 0.092295,
+        "dif_std": 0.004274,
+        "razon_media_sobre_std": 21.597,
+        "criterio_folds": true,
+        "criterio_desviacion": true,
+        "adopta_candidata": true
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -0.098903,
+          -0.092406,
+          -0.090435,
+          -0.09252,
+          -0.087209
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.092295,
+        "dif_std": 0.004274,
+        "razon_media_sobre_std": -21.597,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_C_nota",
+      "retira": "del bloque C, el largo de la nota",
+      "atributos_medio": 40089,
+      "segundos_medio": 66.8,
+      "pr_auc_global": 0.8535,
+      "roc_auc_global": 0.8582,
+      "dif_pr_auc_global": 0.0001,
+      "dif_pr_auc_ic_inf": -0.0001,
+      "dif_pr_auc_ic_sup": 0.0002,
+      "dif_roc_auc_global": -0.0,
+      "dif_roc_auc_ic_inf": -0.0001,
+      "dif_roc_auc_ic_sup": 0.0001,
+      "folds_peores": 1,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": 0.0001,
+      "dif_pr_auc_std_folds": 0.0001,
+      "lectura": "sin diferencia según la regla",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          -9.4e-05,
+          -9.7e-05,
+          -0.000213,
+          -3.9e-05,
+          0.000154
+        ],
+        "folds_mejores": 1,
+        "n_folds": 5,
+        "dif_media": -5.8e-05,
+        "dif_std": 0.000134,
+        "razon_media_sobre_std": -0.431,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          9.4e-05,
+          9.7e-05,
+          0.000213,
+          3.9e-05,
+          -0.000154
+        ],
+        "folds_mejores": 4,
+        "n_folds": 5,
+        "dif_media": 5.8e-05,
+        "dif_std": 0.000134,
+        "razon_media_sobre_std": 0.431,
+        "criterio_folds": true,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_C_paciente",
+      "retira": "del bloque C, el grupo paciente",
+      "atributos_medio": 40061,
+      "segundos_medio": 53.1,
+      "pr_auc_global": 0.8533,
+      "roc_auc_global": 0.8581,
+      "dif_pr_auc_global": -0.0002,
+      "dif_pr_auc_ic_inf": -0.0005,
+      "dif_pr_auc_ic_sup": 0.0001,
+      "dif_roc_auc_global": -0.0002,
+      "dif_roc_auc_ic_inf": -0.0004,
+      "dif_roc_auc_ic_sup": 0.0001,
+      "folds_peores": 4,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.0002,
+      "dif_pr_auc_std_folds": 0.0003,
+      "lectura": "sin diferencia según la regla",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          4.6e-05,
+          0.00017,
+          0.000765,
+          0.000148,
+          -0.000165
+        ],
+        "folds_mejores": 4,
+        "n_folds": 5,
+        "dif_media": 0.000193,
+        "dif_std": 0.000346,
+        "razon_media_sobre_std": 0.556,
+        "criterio_folds": true,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -4.6e-05,
+          -0.00017,
+          -0.000765,
+          -0.000148,
+          0.000165
+        ],
+        "folds_mejores": 1,
+        "n_folds": 5,
+        "dif_media": -0.000193,
+        "dif_std": 0.000346,
+        "razon_media_sobre_std": -0.556,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_C_servicio",
+      "retira": "del bloque C, el grupo servicio",
+      "atributos_medio": 40053,
+      "segundos_medio": 59.3,
+      "pr_auc_global": 0.8533,
+      "roc_auc_global": 0.8582,
+      "dif_pr_auc_global": -0.0001,
+      "dif_pr_auc_ic_inf": -0.0005,
+      "dif_pr_auc_ic_sup": 0.0002,
+      "dif_roc_auc_global": -0.0001,
+      "dif_roc_auc_ic_inf": -0.0004,
+      "dif_roc_auc_ic_sup": 0.0002,
+      "folds_peores": 3,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.0001,
+      "dif_pr_auc_std_folds": 0.0004,
+      "lectura": "sin diferencia según la regla",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          -0.00027,
+          -2.7e-05,
+          0.000229,
+          2.4e-05,
+          0.000667
+        ],
+        "folds_mejores": 3,
+        "n_folds": 5,
+        "dif_media": 0.000125,
+        "dif_std": 0.000352,
+        "razon_media_sobre_std": 0.354,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          0.00027,
+          2.7e-05,
+          -0.000229,
+          -2.4e-05,
+          -0.000667
+        ],
+        "folds_mejores": 2,
+        "n_folds": 5,
+        "dif_media": -0.000125,
+        "dif_std": 0.000352,
+        "razon_media_sobre_std": -0.354,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_C_hospital",
+      "retira": "del bloque C, el grupo hospitalización",
+      "atributos_medio": 40072,
+      "segundos_medio": 60.5,
+      "pr_auc_global": 0.852,
+      "roc_auc_global": 0.8571,
+      "dif_pr_auc_global": -0.0014,
+      "dif_pr_auc_ic_inf": -0.0019,
+      "dif_pr_auc_ic_sup": -0.0009,
+      "dif_roc_auc_global": -0.0012,
+      "dif_roc_auc_ic_inf": -0.0016,
+      "dif_roc_auc_ic_sup": -0.0007,
+      "folds_peores": 5,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.0014,
+      "dif_pr_auc_std_folds": 0.0005,
+      "lectura": "aporta",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          0.001091,
+          0.000784,
+          0.002062,
+          0.00168,
+          0.001461
+        ],
+        "folds_mejores": 5,
+        "n_folds": 5,
+        "dif_media": 0.001416,
+        "dif_std": 0.000499,
+        "razon_media_sobre_std": 2.84,
+        "criterio_folds": true,
+        "criterio_desviacion": true,
+        "adopta_candidata": true
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -0.001091,
+          -0.000784,
+          -0.002062,
+          -0.00168,
+          -0.001461
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.001416,
+        "dif_std": 0.000499,
+        "razon_media_sobre_std": -2.84,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    },
+    {
+      "variante": "sin_C_atencion",
+      "retira": "del bloque C, el grupo atención",
+      "atributos_medio": 40089,
+      "segundos_medio": 70.4,
+      "pr_auc_global": 0.8525,
+      "roc_auc_global": 0.8576,
+      "dif_pr_auc_global": -0.0009,
+      "dif_pr_auc_ic_inf": -0.0014,
+      "dif_pr_auc_ic_sup": -0.0005,
+      "dif_roc_auc_global": -0.0006,
+      "dif_roc_auc_ic_inf": -0.001,
+      "dif_roc_auc_ic_sup": -0.0003,
+      "folds_peores": 5,
+      "n_folds": 5,
+      "dif_pr_auc_media_folds": -0.001,
+      "dif_pr_auc_std_folds": 0.0005,
+      "lectura": "aporta",
+      "regla_aporta": {
+        "diferencias_por_fold": [
+          0.00131,
+          0.001048,
+          0.000674,
+          0.001423,
+          0.000336
+        ],
+        "folds_mejores": 5,
+        "n_folds": 5,
+        "dif_media": 0.000958,
+        "dif_std": 0.000452,
+        "razon_media_sobre_std": 2.12,
+        "criterio_folds": true,
+        "criterio_desviacion": true,
+        "adopta_candidata": true
+      },
+      "regla_retirarlo_mejora": {
+        "diferencias_por_fold": [
+          -0.00131,
+          -0.001048,
+          -0.000674,
+          -0.001423,
+          -0.000336
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.000958,
+        "dif_std": 0.000452,
+        "razon_media_sobre_std": -2.12,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      }
+    }
+  ],
+  "segundos_corrida": 2479.7
+}

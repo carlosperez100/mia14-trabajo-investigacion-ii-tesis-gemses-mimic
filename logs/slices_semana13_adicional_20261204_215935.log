@@ -1,0 +1,19 @@
+2026-12-04 21:59:35 | slices_semana13_adicional | INFO | log -> logs\slices_semana13_adicional_20261204_215935.log
+2026-12-04 21:59:35 | slices_semana13_adicional | INFO | referencia de la semana 12 · C=1 · A 20000/3 · B 20000/3 · class_weight=balanced · sublinear_tf=True · clasificador LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42,
+                   solver='liblinear') · diseño 0f8f45f3f18e · 200 remuestreos · test sin medir
+2026-12-04 21:59:35 | slices_semana13_adicional | INFO | AÑADIDO posterior al diseño registrado · config\semana13_adicional.yaml (111d51095b03) · slices ['paso_por_uci = Sí']
+2026-12-04 21:59:38 | slices_semana13_adicional | INFO | variables de dominio: se reutiliza dominio_hadm.parquet
+2026-12-04 21:59:38 | slices_semana13_adicional | INFO | variantes de datos: se reutiliza variantes_datos.parquet
+2026-12-04 21:59:47 | slices_semana13_adicional | INFO | control: los puntajes reproducen la semana 12 en los 5 folds (diferencia máxima 0.0e+00)
+2026-12-04 21:59:47 | slices_semana13_adicional | INFO | train 55,915 · filas evaluadas 48,998 · 14,085 filas de test descartadas sin usarse
+2026-12-04 21:59:48 | slices_semana13_adicional | INFO | candidatos: 36 subgrupos y 6 familias
+2026-12-04 21:59:49 | slices_semana13_adicional | INFO | control: las brechas reproducen las publicadas (diferencia máxima 0.0e+00)
+2026-12-04 21:59:49 | slices_semana13_adicional | INFO | problemáticos: 9 de 42 · seleccionados: 1
+2026-12-04 21:59:49 | slices_semana13_adicional | INFO |   paso_por_uci = Sí · tamaño 10848 epicrisis · ROC-AUC 0.8298 frente a 0.8573 · brecha -0.0275 [-0.0364, -0.0185]
+2026-12-04 22:00:15 | slices_semana13_adicional | INFO | C4 · fold 1 · paso_por_uci = Sí: 8,584 filas de entrenamiento · 22 s
+2026-12-04 22:00:42 | slices_semana13_adicional | INFO | C4 · fold 2 · paso_por_uci = Sí: 8,659 filas de entrenamiento · 23 s
+2026-12-04 22:01:10 | slices_semana13_adicional | INFO | C4 · fold 3 · paso_por_uci = Sí: 8,762 filas de entrenamiento · 25 s
+2026-12-04 22:01:42 | slices_semana13_adicional | INFO | C4 · fold 4 · paso_por_uci = Sí: 8,694 filas de entrenamiento · 27 s
+2026-12-04 22:02:09 | slices_semana13_adicional | INFO | C4 · fold 5 · paso_por_uci = Sí: 8,693 filas de entrenamiento · 24 s
+2026-12-04 22:02:13 | slices_semana13_adicional | INFO | E4 · paso_por_uci = Sí: diferencias de PR-AUC por fold [-0.006446, -0.003919, -0.005405, -0.007476, -0.003931] · no cumple la regla; se mantiene la referencia
+2026-12-04 22:02:13 | slices_semana13_adicional | INFO | listo en 2.6 min → semana13_adicional_*

@@ -1,0 +1,137 @@
+{
+  "etapa": "slices_semana13_adicional",
+  "version": 1,
+  "generado": "2026-12-04T22:02:13",
+  "rotulo": "añadido a sugerencia del docente, posterior a los resultados; análisis no prerregistrado",
+  "diseno_adicional": "config/semana13_adicional.yaml",
+  "huella_adicional": "111d51095b03",
+  "diseno_registrado": "config/semana13_slices.yaml",
+  "huella_diseno": "0f8f45f3f18e",
+  "semilla": 42,
+  "sklearn": "1.7.2",
+  "filas_test_descartadas": 14085,
+  "filas_evaluadas": 48998,
+  "remuestreos_ic_diferencias": 200,
+  "slices": [
+    "paso_por_uci = Sí"
+  ],
+  "causas": [
+    {
+      "slice": "paso_por_uci = Sí",
+      "brecha": -0.0275,
+      "C1_epoca_brecha_dentro": -0.0286,
+      "C1_epoca_cobertura": 1.0,
+      "C1_grupo_edad_brecha_dentro": -0.0259,
+      "C1_grupo_edad_cobertura": 1.0,
+      "C1_sexo_brecha_dentro": -0.0272,
+      "C1_sexo_cobertura": 1.0,
+      "C1_quintil_largo_brecha_dentro": -0.0424,
+      "C1_quintil_largo_cobertura": 1.0,
+      "C2_psi_largo": 0.3121,
+      "C2_ks_largo": 0.2168,
+      "C2_psi_puntaje_pos": 0.2265,
+      "C2_ks_puntaje_pos": 0.1719,
+      "C2_mediana_puntaje_pos": 0.8264,
+      "C2_mediana_puntaje_pos_demas": 0.7112,
+      "C2_psi_puntaje_neg": 0.5893,
+      "C2_ks_puntaje_neg": 0.3125,
+      "C2_mediana_puntaje_neg": 0.4304,
+      "C2_mediana_puntaje_neg_demas": 0.2205,
+      "C2_prevalencia": 0.6448,
+      "C2_prevalencia_demas": 0.4414,
+      "C3_dudosas": 0.1053,
+      "C3_dudosas_ic": [
+        0.1,
+        0.1109
+      ],
+      "C3_dudosas_demas": 0.1288,
+      "C3_dudosas_demas_ic": [
+        0.1257,
+        0.132
+      ],
+      "C3_nota": null,
+      "C4_roc_auc_propio": 0.8148,
+      "C4_roc_auc_igual_tamano": 0.8016,
+      "C4_roc_auc_referencia": 0.8298,
+      "C4_propio_menos_igual": 0.0132,
+      "C4_propio_menos_igual_ic": [
+        0.0083,
+        0.0175
+      ],
+      "C4_propio_menos_referencia": -0.015,
+      "C4_propio_menos_referencia_ic": [
+        -0.0191,
+        -0.011
+      ]
+    }
+  ],
+  "E4": [
+    {
+      "slice": "paso_por_uci = Sí",
+      "corrido": true,
+      "folds": [
+        {
+          "fold": 1,
+          "modelo": "E4 · paso_por_uci = Sí",
+          "pr_auc_comun": 0.8502511078691753,
+          "roc_auc_comun": 0.8533632552469325,
+          "pr_auc_referencia_mismas_filas": 0.856696759922807
+        },
+        {
+          "fold": 2,
+          "modelo": "E4 · paso_por_uci = Sí",
+          "pr_auc_comun": 0.8488196519057565,
+          "roc_auc_comun": 0.8519136571371493,
+          "pr_auc_referencia_mismas_filas": 0.8527381969048597
+        },
+        {
+          "fold": 3,
+          "modelo": "E4 · paso_por_uci = Sí",
+          "pr_auc_comun": 0.8413116548023823,
+          "roc_auc_comun": 0.8513829487126898,
+          "pr_auc_referencia_mismas_filas": 0.8467170287626123
+        },
+        {
+          "fold": 4,
+          "modelo": "E4 · paso_por_uci = Sí",
+          "pr_auc_comun": 0.8467131099654504,
+          "roc_auc_comun": 0.8538303953679511,
+          "pr_auc_referencia_mismas_filas": 0.8541891953543868
+        },
+        {
+          "fold": 5,
+          "modelo": "E4 · paso_por_uci = Sí",
+          "pr_auc_comun": 0.8526953321100246,
+          "roc_auc_comun": 0.8557702689221005,
+          "pr_auc_referencia_mismas_filas": 0.8566265162780093
+        }
+      ],
+      "regla": {
+        "diferencias_por_fold": [
+          -0.006446,
+          -0.003919,
+          -0.005405,
+          -0.007476,
+          -0.003931
+        ],
+        "folds_mejores": 0,
+        "n_folds": 5,
+        "dif_media": -0.005435,
+        "dif_std": 0.001561,
+        "razon_media_sobre_std": -3.482,
+        "criterio_folds": false,
+        "criterio_desviacion": false,
+        "adopta_candidata": false
+      },
+      "global_E4": {
+        "roc_auc": 0.8533,
+        "pr_auc": 0.848
+      },
+      "roc_auc_slice_referencia": 0.8298,
+      "roc_auc_slice_E4": 0.8148,
+      "decision": "no cumple la regla; se mantiene la referencia"
+    }
+  ],
+  "E4_corridos": 1,
+  "segundos_corrida": 157.7
+}
