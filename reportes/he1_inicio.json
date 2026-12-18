@@ -1,0 +1,48 @@
+{
+  "inicio": "2026-11-26T19:04:21",
+  "commit": "dc43b22a2cdcedb5c533c0f4285013eac19d763b",
+  "commit_de_registro": "dc43b22a2cdcedb5c533c0f4285013eac19d763b",
+  "remoto": "https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic.git",
+  "version": "1.4 (25-11-2026)",
+  "inventado": false,
+  "registro": "he1_contraste_20261126_185222_125183.log",
+  "huellas_de_los_datos": {
+    "dataset": "1dbe9db8c54ac0f4aec6c7999e72b0c13bf793965186c6f4b78ef3b862a6bed8",
+    "particion": "a252913516c7fe62e88293cd6327dfa118a2df00ffb02f67c47d998418ef17a4",
+    "dominio": "9baac1eca5dc26add754563e4029d55ea6fe7df75f8a3e71d2b2a35c8757d50e",
+    "marcas": "8ae6c55d23ae8b691dbda493bdac140e06d4dc59c6318c3b06e12b560c088ead"
+  },
+  "huellas_del_codigo": {
+    "archivos": {
+      "src/eda_variables.py": "184b51f733a3638f425ae8f2ab4b8c8ea4cf4833fda035e868522292c215fa99",
+      "src/experimentos_fe.py": "bf61b58de8341babda6fc1af1b43028586eb57a1d6ceb906d41c46fcc9ee5293",
+      "src/experimentos_hp.py": "f8f0e2905a6158c82c2e0dac068ccbbd3cea8f43d6f6fb88f0d0d6359d962906",
+      "src/features.py": "3fe8934c9f01a48c1418e0630f8a312f2e4f6c8540b60d34d41e63213a8aa775",
+      "src/figuras_hp.py": "61aa8268082dee2ec973a101265308a42bce77ab06ca8dc5061d7dcbcef1e261",
+      "src/he1_contraste.py": "eaf250a5e65f1021e87ffb3ad39009a9d368446e5c13d2b8e74e5796bdeb3c92",
+      "src/utils.py": "857aa8042fc2ef0fdc742eeef0e69799d1a9bb1e09835ebf5e7d5c903eac27c7",
+      "src/variables_dominio.py": "a1a9ee5ee57229a436020a5706dde95b741fd71f53e88bac5830f79b0c05e0ce",
+      "src/variantes_datos.py": "ca472a5cec641c28460bc7ab450a6d3b03b69fd747885df39deadaca5c954f88",
+      "docs/enmienda_8_prerregistro.md": "c201b3432f7a2a1f2b375a97a2d60ae8db0be5a76cc8c9d50bc10cd073e794d5",
+      "reportes/hp_pruning_resultados.json": "092bdb74b3943309e6142666f32c6c0c05468b626a16157ba3a95e4465171280",
+      "reportes/preprocesado_resumen.json": "1eeef2bc25f633d92c2af09238120447d3133a9cdb2fbec5e0c527c2b6d49f4e"
+    },
+    "config": {
+      "semilla": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+      "preprocesado": "993cd2e9ab98ab887a6cb360febdabf5ae258c27226104e314d57d97c75767d0",
+      "feature_engineering": "4348deb398c9e168010059018d49dfa38bc0c9800b5d972060a7ee8ca4b32f7e",
+      "he1_estratos": "ab9b0eb453c3986c3ec08c3e99ace4e433bc77eaaa69357dd105597dd793b8f3",
+      "he1_enmienda_1": "db2dbcb79ec9b9fb79241eac91b2eac4d8affe875ccffbe75be71cacff7f4c24",
+      "he1_enmienda_8": "caa98199f2765d2b1f1b08b05fe5a0fb25aaf9b2659ddb79caea8649ef963bb9"
+    }
+  },
+  "versiones": {
+    "python": "3.13.9",
+    "scikit-learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "pyarrow": "21.0.0",
+    "PyYAML": "6.0.3"
+  }
+}

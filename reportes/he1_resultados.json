@@ -1,0 +1,2237 @@
+{
+  "version": "1.4 (25-11-2026)",
+  "generado": "2026-11-26T20:12:51",
+  "inventado": false,
+  "commit": "dc43b22a2cdcedb5c533c0f4285013eac19d763b",
+  "commit_de_registro": "dc43b22a2cdcedb5c533c0f4285013eac19d763b",
+  "remoto": "https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic.git",
+  "ramas_remotas_con_el_commit": [
+    "refs/heads/he1-contraste"
+  ],
+  "repeticion_tras_corte": false,
+  "remuestreos": 2000,
+  "versiones": {
+    "python": "3.13.9",
+    "scikit-learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "pyarrow": "21.0.0",
+    "PyYAML": "6.0.3"
+  },
+  "segundos": 4821.1,
+  "huellas_de_los_datos": {
+    "dataset": "1dbe9db8c54ac0f4aec6c7999e72b0c13bf793965186c6f4b78ef3b862a6bed8",
+    "particion": "a252913516c7fe62e88293cd6327dfa118a2df00ffb02f67c47d998418ef17a4",
+    "dominio": "9baac1eca5dc26add754563e4029d55ea6fe7df75f8a3e71d2b2a35c8757d50e",
+    "marcas": "8ae6c55d23ae8b691dbda493bdac140e06d4dc59c6318c3b06e12b560c088ead"
+  },
+  "huellas_del_codigo": {
+    "archivos": {
+      "src/eda_variables.py": "184b51f733a3638f425ae8f2ab4b8c8ea4cf4833fda035e868522292c215fa99",
+      "src/experimentos_fe.py": "bf61b58de8341babda6fc1af1b43028586eb57a1d6ceb906d41c46fcc9ee5293",
+      "src/experimentos_hp.py": "f8f0e2905a6158c82c2e0dac068ccbbd3cea8f43d6f6fb88f0d0d6359d962906",
+      "src/features.py": "3fe8934c9f01a48c1418e0630f8a312f2e4f6c8540b60d34d41e63213a8aa775",
+      "src/figuras_hp.py": "61aa8268082dee2ec973a101265308a42bce77ab06ca8dc5061d7dcbcef1e261",
+      "src/he1_contraste.py": "eaf250a5e65f1021e87ffb3ad39009a9d368446e5c13d2b8e74e5796bdeb3c92",
+      "src/utils.py": "857aa8042fc2ef0fdc742eeef0e69799d1a9bb1e09835ebf5e7d5c903eac27c7",
+      "src/variables_dominio.py": "a1a9ee5ee57229a436020a5706dde95b741fd71f53e88bac5830f79b0c05e0ce",
+      "src/variantes_datos.py": "ca472a5cec641c28460bc7ab450a6d3b03b69fd747885df39deadaca5c954f88",
+      "docs/enmienda_8_prerregistro.md": "c201b3432f7a2a1f2b375a97a2d60ae8db0be5a76cc8c9d50bc10cd073e794d5",
+      "reportes/hp_pruning_resultados.json": "092bdb74b3943309e6142666f32c6c0c05468b626a16157ba3a95e4465171280",
+      "reportes/preprocesado_resumen.json": "1eeef2bc25f633d92c2af09238120447d3133a9cdb2fbec5e0c527c2b6d49f4e"
+    },
+    "config": {
+      "semilla": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+      "preprocesado": "993cd2e9ab98ab887a6cb360febdabf5ae258c27226104e314d57d97c75767d0",
+      "feature_engineering": "4348deb398c9e168010059018d49dfa38bc0c9800b5d972060a7ee8ca4b32f7e",
+      "he1_estratos": "ab9b0eb453c3986c3ec08c3e99ace4e433bc77eaaa69357dd105597dd793b8f3",
+      "he1_enmienda_1": "db2dbcb79ec9b9fb79241eac91b2eac4d8affe875ccffbe75be71cacff7f4c24",
+      "he1_enmienda_8": "caa98199f2765d2b1f1b08b05fe5a0fb25aaf9b2659ddb79caea8649ef963bb9"
+    }
+  },
+  "protocolo": {
+    "prerregistro": "he1_estratos (fda6828)",
+    "enmienda_1": "he1_enmienda_1 (ad116a5; redacción vigente 977a1ce)",
+    "detalles_de_ejecucion": "he1_enmienda_8 (docs/enmienda_8_prerregistro.md)"
+  },
+  "parametros": {
+    "S": 42,
+    "semillas_adicionales": [
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "remuestreos": 2000,
+    "dif_min": 0.05,
+    "li_mayor_que": 0.0,
+    "min_estrato": 200,
+    "min_clase": 30,
+    "deciles": 10,
+    "test_size": 0.2,
+    "agrupar": 50,
+    "tolerancia": 0.0001,
+    "registrada": "2026-11-26",
+    "sha256_del_script": "eaf250a5e65f1021e87ffb3ad39009a9d368446e5c13d2b8e74e5796bdeb3c92",
+    "huellas_de_los_datos": {
+      "dataset": "1dbe9db8c54ac0f4aec6c7999e72b0c13bf793965186c6f4b78ef3b862a6bed8",
+      "particion": "a252913516c7fe62e88293cd6327dfa118a2df00ffb02f67c47d998418ef17a4",
+      "dominio": "9baac1eca5dc26add754563e4029d55ea6fe7df75f8a3e71d2b2a35c8757d50e",
+      "marcas": "8ae6c55d23ae8b691dbda493bdac140e06d4dc59c6318c3b06e12b560c088ead"
+    },
+    "remuestreos_registrados": 2000
+  },
+  "particion_del_proyecto": {
+    "entrenamiento": 55915,
+    "filas_d2": 48998,
+    "prueba": 14085,
+    "prueba_sin_dudosa": 12321
+  },
+  "resultados": {
+    "actual": {
+      "parametros": {
+        "C": 1.0,
+        "A_max_features": 20000,
+        "A_min_df": 3,
+        "B_max_features": 20000,
+        "B_min_df": 3,
+        "class_weight": "balanced",
+        "sublinear_tf": true
+      },
+      "control_de_reproduccion": {
+        "sin_dudosa": {
+          "roc_auc": 0.870601,
+          "pr_auc": 0.867131
+        },
+        "original": {
+          "roc_auc": 0.839838,
+          "pr_auc": 0.858015
+        }
+      },
+      "particiones": {
+        "42": {
+          "entrenamiento": 55915,
+          "filas_d2": 48998,
+          "prueba": 14085,
+          "sin_dudosa": {
+            "epicrisis": 12321,
+            "con_evento": 5981,
+            "sin_evento": 6340,
+            "pacientes": 8665,
+            "roc_auc_abc": 0.8706005663570813,
+            "roc_auc_c": 0.7853323115206567,
+            "diferencia": 0.08526825483642453,
+            "ic95": [
+              0.07851340866142684,
+              0.0922589826075994
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          },
+          "original": {
+            "epicrisis": 14085,
+            "con_evento": 7557,
+            "sin_evento": 6528,
+            "pacientes": 9734,
+            "roc_auc_abc": 0.8398381856712513,
+            "roc_auc_c": 0.7527607178904379,
+            "diferencia": 0.08707746778081349,
+            "ic95": [
+              0.08044864492895294,
+              0.0934662720169011
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          },
+          "estratos_sin_dudosa": {
+            "servicio_ingreso": {
+              "CMED": {
+                "evaluable": true,
+                "epicrisis": 1112,
+                "con_evento": 489,
+                "sin_evento": 623,
+                "pacientes": 984,
+                "roc_auc_abc": 0.8415805834293459,
+                "roc_auc_c": 0.7362389913572102,
+                "diferencia": 0.10534159207213578,
+                "ic95": [
+                  0.08190731038570827,
+                  0.1304669184388341
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "CSURG": {
+                "evaluable": true,
+                "epicrisis": 344,
+                "con_evento": 228,
+                "sin_evento": 116,
+                "pacientes": 333,
+                "roc_auc_abc": 0.8186630369026013,
+                "roc_auc_c": 0.6691243194192378,
+                "diferencia": 0.14953871748336356,
+                "ic95": [
+                  0.09285633302870869,
+                  0.21071982543543458
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "GU": {
+                "evaluable": false,
+                "epicrisis": 192,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "GYN": {
+                "evaluable": true,
+                "epicrisis": 221,
+                "con_evento": 77,
+                "sin_evento": 144,
+                "pacientes": 215,
+                "roc_auc_abc": 0.8591269841269841,
+                "roc_auc_c": 0.7825577200577201,
+                "diferencia": 0.07656926406926401,
+                "ic95": [
+                  0.032436296787125445,
+                  0.12195680798606842
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "MED": {
+                "evaluable": true,
+                "epicrisis": 5280,
+                "con_evento": 2498,
+                "sin_evento": 2782,
+                "pacientes": 3862,
+                "roc_auc_abc": 0.8644436757169933,
+                "roc_auc_c": 0.7562346066644832,
+                "diferencia": 0.10820906905251015,
+                "ic95": [
+                  0.09498170621925155,
+                  0.12202233243189943
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NMED": {
+                "evaluable": true,
+                "epicrisis": 587,
+                "con_evento": 162,
+                "sin_evento": 425,
+                "pacientes": 531,
+                "roc_auc_abc": 0.8674219317356572,
+                "roc_auc_c": 0.7938562091503268,
+                "diferencia": 0.07356572258533034,
+                "ic95": [
+                  0.042756897699352654,
+                  0.10557926260546519
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NSURG": {
+                "evaluable": true,
+                "epicrisis": 363,
+                "con_evento": 152,
+                "sin_evento": 211,
+                "pacientes": 340,
+                "roc_auc_abc": 0.8248316288351211,
+                "roc_auc_c": 0.7484721875779496,
+                "diferencia": 0.07635944125717142,
+                "ic95": [
+                  0.039819441439135225,
+                  0.113989233630345
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "OBS": {
+                "evaluable": false,
+                "epicrisis": 123,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "OMED": {
+                "evaluable": true,
+                "epicrisis": 1080,
+                "con_evento": 777,
+                "sin_evento": 303,
+                "pacientes": 702,
+                "roc_auc_abc": 0.7955791718167955,
+                "roc_auc_c": 0.7171655389477171,
+                "diferencia": 0.07841363286907843,
+                "ic95": [
+                  0.05029014226586233,
+                  0.10606831892819306
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "ORTHO": {
+                "evaluable": true,
+                "epicrisis": 557,
+                "con_evento": 300,
+                "sin_evento": 257,
+                "pacientes": 494,
+                "roc_auc_abc": 0.9120233463035019,
+                "roc_auc_c": 0.8320103761348897,
+                "diferencia": 0.0800129701686122,
+                "ic95": [
+                  0.050229733342327665,
+                  0.11244528457922684
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "PSURG": {
+                "evaluable": false,
+                "epicrisis": 129,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "PSYCH": {
+                "evaluable": true,
+                "epicrisis": 264,
+                "con_evento": 32,
+                "sin_evento": 232,
+                "pacientes": 239,
+                "roc_auc_abc": 0.8387661637931035,
+                "roc_auc_c": 0.7513469827586207,
+                "diferencia": 0.08741918103448287,
+                "ic95": [
+                  0.00823360759412591,
+                  0.1661295773370076
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "SURG": {
+                "evaluable": true,
+                "epicrisis": 1349,
+                "con_evento": 697,
+                "sin_evento": 652,
+                "pacientes": 1137,
+                "roc_auc_abc": 0.8748052565332582,
+                "roc_auc_c": 0.7913318252633987,
+                "diferencia": 0.08347343126985951,
+                "ic95": [
+                  0.06390297530753729,
+                  0.10371151050229194
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "TRAUM": {
+                "evaluable": false,
+                "epicrisis": 135,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "TSURG": {
+                "evaluable": false,
+                "epicrisis": 150,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "VSURG": {
+                "evaluable": true,
+                "epicrisis": 389,
+                "con_evento": 260,
+                "sin_evento": 129,
+                "pacientes": 307,
+                "roc_auc_abc": 0.8517292784734646,
+                "roc_auc_c": 0.7462432915921289,
+                "diferencia": 0.1054859868813357,
+                "ic95": [
+                  0.06898999686867448,
+                  0.1426919869739331
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "Otros no evaluables": {
+                "evaluable": false,
+                "epicrisis": 46,
+                "motivo": "estratos de menos de 50 epicrisis cada uno, agrupados"
+              }
+            },
+            "grupo_edad": {
+              "18 a 44": {
+                "evaluable": true,
+                "epicrisis": 2243,
+                "con_evento": 797,
+                "sin_evento": 1446,
+                "pacientes": 1686,
+                "roc_auc_abc": 0.8884483826798627,
+                "roc_auc_c": 0.8012750095013979,
+                "diferencia": 0.08717337317846485,
+                "ic95": [
+                  0.0670683060817289,
+                  0.11064647588820309
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "45 a 64": {
+                "evaluable": true,
+                "epicrisis": 4449,
+                "con_evento": 2198,
+                "sin_evento": 2251,
+                "pacientes": 3053,
+                "roc_auc_abc": 0.8726939275598471,
+                "roc_auc_c": 0.7785739954217092,
+                "diferencia": 0.09411993213813785,
+                "ic95": [
+                  0.08357532173186769,
+                  0.10610395398769588
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "65 a 79": {
+                "evaluable": true,
+                "epicrisis": 3611,
+                "con_evento": 1958,
+                "sin_evento": 1653,
+                "pacientes": 2616,
+                "roc_auc_abc": 0.8584951247831812,
+                "roc_auc_c": 0.7829334351694106,
+                "diferencia": 0.07556168961377063,
+                "ic95": [
+                  0.06367308183794458,
+                  0.08703132357955942
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "80 o más": {
+                "evaluable": true,
+                "epicrisis": 2018,
+                "con_evento": 1028,
+                "sin_evento": 990,
+                "pacientes": 1533,
+                "roc_auc_abc": 0.8441516330621389,
+                "roc_auc_c": 0.744620327791534,
+                "diferencia": 0.09953130527060494,
+                "ic95": [
+                  0.08234896562333688,
+                  0.11608467299769555
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            },
+            "decil_largo": {
+              "1": {
+                "evaluable": true,
+                "epicrisis": 1234,
+                "con_evento": 401,
+                "sin_evento": 833,
+                "pacientes": 1172,
+                "roc_auc_abc": 0.8706475108746741,
+                "roc_auc_c": 0.7456538725215772,
+                "diferencia": 0.12499363835309685,
+                "ic95": [
+                  0.09822526776459378,
+                  0.15318363006350064
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "2": {
+                "evaluable": true,
+                "epicrisis": 1231,
+                "con_evento": 461,
+                "sin_evento": 770,
+                "pacientes": 1155,
+                "roc_auc_abc": 0.8386680564554752,
+                "roc_auc_c": 0.7282221032763332,
+                "diferencia": 0.11044595317914196,
+                "ic95": [
+                  0.08614402393146994,
+                  0.1354832420987712
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "3": {
+                "evaluable": true,
+                "epicrisis": 1235,
+                "con_evento": 482,
+                "sin_evento": 753,
+                "pacientes": 1182,
+                "roc_auc_abc": 0.8462939390432737,
+                "roc_auc_c": 0.7351754806500139,
+                "diferencia": 0.11111845839325973,
+                "ic95": [
+                  0.08729471464917707,
+                  0.13495115077147501
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "4": {
+                "evaluable": true,
+                "epicrisis": 1229,
+                "con_evento": 494,
+                "sin_evento": 735,
+                "pacientes": 1166,
+                "roc_auc_abc": 0.850307086397312,
+                "roc_auc_c": 0.7446170370982401,
+                "diferencia": 0.10569004929907189,
+                "ic95": [
+                  0.0816891195584176,
+                  0.12946901538789296
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "5": {
+                "evaluable": true,
+                "epicrisis": 1233,
+                "con_evento": 543,
+                "sin_evento": 690,
+                "pacientes": 1176,
+                "roc_auc_abc": 0.8424266688018791,
+                "roc_auc_c": 0.7509728561133797,
+                "diferencia": 0.09145381268849939,
+                "ic95": [
+                  0.06878782587175837,
+                  0.11459698260069083
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "6": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 591,
+                "sin_evento": 641,
+                "pacientes": 1149,
+                "roc_auc_abc": 0.8651298336197407,
+                "roc_auc_c": 0.7507278971361899,
+                "diferencia": 0.11440193648355079,
+                "ic95": [
+                  0.09193706616658315,
+                  0.13609503065877973
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "7": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 591,
+                "sin_evento": 641,
+                "pacientes": 1146,
+                "roc_auc_abc": 0.8573084040112873,
+                "roc_auc_c": 0.7600565951572074,
+                "diferencia": 0.09725180885407991,
+                "ic95": [
+                  0.07630887633659761,
+                  0.11997002544151705
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "8": {
+                "evaluable": true,
+                "epicrisis": 1231,
+                "con_evento": 699,
+                "sin_evento": 532,
+                "pacientes": 1124,
+                "roc_auc_abc": 0.8489544677143501,
+                "roc_auc_c": 0.7503872341798703,
+                "diferencia": 0.09856723353447983,
+                "ic95": [
+                  0.07679072229921433,
+                  0.12186022389057792
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "9": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 777,
+                "sin_evento": 455,
+                "pacientes": 1107,
+                "roc_auc_abc": 0.8636966636966636,
+                "roc_auc_c": 0.7732049160620589,
+                "diferencia": 0.09049174763460477,
+                "ic95": [
+                  0.06917281436285716,
+                  0.11133098075024805
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "10": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 942,
+                "sin_evento": 290,
+                "pacientes": 1064,
+                "roc_auc_abc": 0.8860641335383264,
+                "roc_auc_c": 0.8115674646753056,
+                "diferencia": 0.07449666886302075,
+                "ic95": [
+                  0.0546039116899743,
+                  0.0957370504138291
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            }
+          },
+          "estratos_original": {
+            "servicio_ingreso": {
+              "CMED": {
+                "evaluable": true,
+                "epicrisis": 1190,
+                "con_evento": 546,
+                "sin_evento": 644,
+                "pacientes": 1043,
+                "roc_auc_abc": 0.8294428139148637,
+                "roc_auc_c": 0.7328453120378586,
+                "diferencia": 0.09659750187700511,
+                "ic95": [
+                  0.07293700552932948,
+                  0.119199339287213
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "CSURG": {
+                "evaluable": true,
+                "epicrisis": 351,
+                "con_evento": 229,
+                "sin_evento": 122,
+                "pacientes": 339,
+                "roc_auc_abc": 0.8153411124633116,
+                "roc_auc_c": 0.6706636122843439,
+                "diferencia": 0.14467750017896774,
+                "ic95": [
+                  0.08739218450635403,
+                  0.19921479509998827
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "GU": {
+                "evaluable": false,
+                "epicrisis": 194,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "GYN": {
+                "evaluable": true,
+                "epicrisis": 223,
+                "con_evento": 78,
+                "sin_evento": 145,
+                "pacientes": 217,
+                "roc_auc_abc": 0.8503094606542884,
+                "roc_auc_c": 0.7677276746242264,
+                "diferencia": 0.08258178603006194,
+                "ic95": [
+                  0.04026210545670955,
+                  0.12671575342465746
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "MED": {
+                "evaluable": true,
+                "epicrisis": 6010,
+                "con_evento": 3150,
+                "sin_evento": 2860,
+                "pacientes": 4307,
+                "roc_auc_abc": 0.8386343656343657,
+                "roc_auc_c": 0.7274968364968366,
+                "diferencia": 0.11113752913752906,
+                "ic95": [
+                  0.09967642337529369,
+                  0.12408771098279156
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NMED": {
+                "evaluable": true,
+                "epicrisis": 631,
+                "con_evento": 199,
+                "sin_evento": 432,
+                "pacientes": 567,
+                "roc_auc_abc": 0.8347640982691233,
+                "roc_auc_c": 0.7472198957751721,
+                "diferencia": 0.08754420249395123,
+                "ic95": [
+                  0.05644130823068766,
+                  0.11938521604685927
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NSURG": {
+                "evaluable": true,
+                "epicrisis": 528,
+                "con_evento": 310,
+                "sin_evento": 218,
+                "pacientes": 501,
+                "roc_auc_abc": 0.7463302752293578,
+                "roc_auc_c": 0.663894643385617,
+                "diferencia": 0.08243563184374081,
+                "ic95": [
+                  0.053210718253302154,
+                  0.11307348132794678
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "OBS": {
+                "evaluable": false,
+                "epicrisis": 125,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "OMED": {
+                "evaluable": true,
+                "epicrisis": 1112,
+                "con_evento": 796,
+                "sin_evento": 316,
+                "pacientes": 719,
+                "roc_auc_abc": 0.7853587558043381,
+                "roc_auc_c": 0.7124825074740793,
+                "diferencia": 0.07287624833025885,
+                "ic95": [
+                  0.04443060385543918,
+                  0.10154086900571131
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "ORTHO": {
+                "evaluable": true,
+                "epicrisis": 886,
+                "con_evento": 596,
+                "sin_evento": 290,
+                "pacientes": 805,
+                "roc_auc_abc": 0.8278870631798194,
+                "roc_auc_c": 0.7226047211293682,
+                "diferencia": 0.10528234205045117,
+                "ic95": [
+                  0.07806506796855976,
+                  0.13248482161295955
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "PSURG": {
+                "evaluable": false,
+                "epicrisis": 138,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "PSYCH": {
+                "evaluable": true,
+                "epicrisis": 269,
+                "con_evento": 36,
+                "sin_evento": 233,
+                "pacientes": 243,
+                "roc_auc_abc": 0.8065092989985694,
+                "roc_auc_c": 0.7188841201716738,
+                "diferencia": 0.08762517882689558,
+                "ic95": [
+                  0.01043048469387747,
+                  0.1635802249150596
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "SURG": {
+                "evaluable": true,
+                "epicrisis": 1459,
+                "con_evento": 796,
+                "sin_evento": 663,
+                "pacientes": 1222,
+                "roc_auc_abc": 0.8581065205363165,
+                "roc_auc_c": 0.7814278784571425,
+                "diferencia": 0.07667864207917408,
+                "ic95": [
+                  0.05750112810107008,
+                  0.09547757886071001
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "TRAUM": {
+                "evaluable": true,
+                "epicrisis": 282,
+                "con_evento": 197,
+                "sin_evento": 85,
+                "pacientes": 281,
+                "roc_auc_abc": 0.8264556584054943,
+                "roc_auc_c": 0.7647058823529411,
+                "diferencia": 0.06174977605255316,
+                "ic95": [
+                  0.02580270771659964,
+                  0.10090245282742905
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "TSURG": {
+                "evaluable": false,
+                "epicrisis": 152,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "VSURG": {
+                "evaluable": true,
+                "epicrisis": 489,
+                "con_evento": 354,
+                "sin_evento": 135,
+                "pacientes": 362,
+                "roc_auc_abc": 0.8328102113412849,
+                "roc_auc_c": 0.7404477924251935,
+                "diferencia": 0.09236241891609132,
+                "ic95": [
+                  0.05753455037652486,
+                  0.1290625871414132
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "Otros no evaluables": {
+                "evaluable": false,
+                "epicrisis": 46,
+                "motivo": "estratos de menos de 50 epicrisis cada uno, agrupados"
+              }
+            },
+            "grupo_edad": {
+              "18 a 44": {
+                "evaluable": true,
+                "epicrisis": 2427,
+                "con_evento": 952,
+                "sin_evento": 1475,
+                "pacientes": 1823,
+                "roc_auc_abc": 0.8473629112662013,
+                "roc_auc_c": 0.7617575843896881,
+                "diferencia": 0.08560532687651323,
+                "ic95": [
+                  0.06701162463570079,
+                  0.1074418028878366
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "45 a 64": {
+                "evaluable": true,
+                "epicrisis": 4950,
+                "con_evento": 2628,
+                "sin_evento": 2322,
+                "pacientes": 3323,
+                "roc_auc_abc": 0.8453497876836875,
+                "roc_auc_c": 0.7529195951110219,
+                "diferencia": 0.0924301925726656,
+                "ic95": [
+                  0.08201281648865004,
+                  0.10284551488207007
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "65 a 79": {
+                "evaluable": true,
+                "epicrisis": 4095,
+                "con_evento": 2383,
+                "sin_evento": 1712,
+                "pacientes": 2919,
+                "roc_auc_abc": 0.8301307254266004,
+                "roc_auc_c": 0.7539407347998479,
+                "diferencia": 0.07618999062675247,
+                "ic95": [
+                  0.06504182516266956,
+                  0.0868615260902509
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "80 o más": {
+                "evaluable": true,
+                "epicrisis": 2613,
+                "con_evento": 1594,
+                "sin_evento": 1019,
+                "pacientes": 1937,
+                "roc_auc_abc": 0.8082800689041217,
+                "roc_auc_c": 0.6882205473666583,
+                "diferencia": 0.12005952153746347,
+                "ic95": [
+                  0.10394640036368621,
+                  0.13692530962517432
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            },
+            "decil_largo": {
+              "1": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 609,
+                "sin_evento": 800,
+                "pacientes": 1344,
+                "roc_auc_abc": 0.8166194581280788,
+                "roc_auc_c": 0.7098214285714286,
+                "diferencia": 0.10679802955665019,
+                "ic95": [
+                  0.084929288814799,
+                  0.1294797555482415
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "2": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 651,
+                "sin_evento": 758,
+                "pacientes": 1311,
+                "roc_auc_abc": 0.8100709685525416,
+                "roc_auc_c": 0.7061938402052454,
+                "diferencia": 0.10387712834729612,
+                "ic95": [
+                  0.08184282236208655,
+                  0.12400544037462113
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "3": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 634,
+                "sin_evento": 775,
+                "pacientes": 1343,
+                "roc_auc_abc": 0.8216200264577185,
+                "roc_auc_c": 0.717881347308436,
+                "diferencia": 0.10373867914928248,
+                "ic95": [
+                  0.0829876173511332,
+                  0.12500764088384994
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "4": {
+                "evaluable": true,
+                "epicrisis": 1407,
+                "con_evento": 651,
+                "sin_evento": 756,
+                "pacientes": 1329,
+                "roc_auc_abc": 0.8220300067458286,
+                "roc_auc_c": 0.7215496712424516,
+                "diferencia": 0.10048033550337698,
+                "ic95": [
+                  0.07790040026389329,
+                  0.12309728678109069
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "5": {
+                "evaluable": true,
+                "epicrisis": 1411,
+                "con_evento": 695,
+                "sin_evento": 716,
+                "pacientes": 1327,
+                "roc_auc_abc": 0.813890116956714,
+                "roc_auc_c": 0.7180458984767493,
+                "diferencia": 0.09584421847996472,
+                "ic95": [
+                  0.07494307285107517,
+                  0.11652952673276874
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "6": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 726,
+                "sin_evento": 683,
+                "pacientes": 1312,
+                "roc_auc_abc": 0.848805504801778,
+                "roc_auc_c": 0.732582715212823,
+                "diferencia": 0.11622278958895493,
+                "ic95": [
+                  0.09598529703983534,
+                  0.13669001985199214
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "7": {
+                "evaluable": true,
+                "epicrisis": 1405,
+                "con_evento": 734,
+                "sin_evento": 671,
+                "pacientes": 1292,
+                "roc_auc_abc": 0.8324636457034723,
+                "roc_auc_c": 0.7390937110417166,
+                "diferencia": 0.0933699346617557,
+                "ic95": [
+                  0.07374616389799432,
+                  0.1127795078325537
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "8": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 843,
+                "sin_evento": 566,
+                "pacientes": 1273,
+                "roc_auc_abc": 0.832302185112064,
+                "roc_auc_c": 0.7274541118083239,
+                "diferencia": 0.10484807330374013,
+                "ic95": [
+                  0.08467870693229507,
+                  0.1267911149991135
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "9": {
+                "evaluable": true,
+                "epicrisis": 1408,
+                "con_evento": 919,
+                "sin_evento": 489,
+                "pacientes": 1257,
+                "roc_auc_abc": 0.8350501011368718,
+                "roc_auc_c": 0.7442294126940683,
+                "diferencia": 0.09082068844280355,
+                "ic95": [
+                  0.07065682603242218,
+                  0.11186132930679343
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "10": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 1095,
+                "sin_evento": 314,
+                "pacientes": 1198,
+                "roc_auc_abc": 0.8568158683070122,
+                "roc_auc_c": 0.7832010004944303,
+                "diferencia": 0.07361486781258186,
+                "ic95": [
+                  0.05296274010654796,
+                  0.09385885751077848
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            }
+          }
+        },
+        "43": {
+          "entrenamiento": 55828,
+          "filas_d2": 48891,
+          "prueba": 14172,
+          "sin_dudosa": {
+            "epicrisis": 12428,
+            "con_evento": 6039,
+            "sin_evento": 6389,
+            "pacientes": 8675,
+            "roc_auc_abc": 0.8656861562778239,
+            "roc_auc_c": 0.7769826383632387,
+            "diferencia": 0.0887035179145852,
+            "ic95": [
+              0.08219971187871271,
+              0.09492087929293958
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "44": {
+          "entrenamiento": 56094,
+          "filas_d2": 49142,
+          "prueba": 13906,
+          "sin_dudosa": {
+            "epicrisis": 12177,
+            "con_evento": 5894,
+            "sin_evento": 6283,
+            "pacientes": 8651,
+            "roc_auc_abc": 0.8575390820080426,
+            "roc_auc_c": 0.7684137897810656,
+            "diferencia": 0.08912529222697707,
+            "ic95": [
+              0.08300086294732975,
+              0.0954779690370986
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "45": {
+          "entrenamiento": 55919,
+          "filas_d2": 49072,
+          "prueba": 14081,
+          "sin_dudosa": {
+            "epicrisis": 12247,
+            "con_evento": 5903,
+            "sin_evento": 6344,
+            "pacientes": 8577,
+            "roc_auc_abc": 0.8624688079393662,
+            "roc_auc_c": 0.7759733386255605,
+            "diferencia": 0.0864954693138057,
+            "ic95": [
+              0.08042031081427672,
+              0.09261189141725049
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "46": {
+          "entrenamiento": 55916,
+          "filas_d2": 49049,
+          "prueba": 14084,
+          "sin_dudosa": {
+            "epicrisis": 12270,
+            "con_evento": 5970,
+            "sin_evento": 6300,
+            "pacientes": 8630,
+            "roc_auc_abc": 0.8645045066602857,
+            "roc_auc_c": 0.7775945069261652,
+            "diferencia": 0.0869099997341205,
+            "ic95": [
+              0.08077676573633247,
+              0.09320711008891146
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "47": {
+          "entrenamiento": 56102,
+          "filas_d2": 49197,
+          "prueba": 13898,
+          "sin_dudosa": {
+            "epicrisis": 12122,
+            "con_evento": 5846,
+            "sin_evento": 6276,
+            "pacientes": 8619,
+            "roc_auc_abc": 0.8561701147380165,
+            "roc_auc_c": 0.7609302945998495,
+            "diferencia": 0.09523982013816701,
+            "ic95": [
+              0.08873575669667512,
+              0.10172221510336192
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        }
+      },
+      "criterio": {
+        "1_diferencia_al_menos": true,
+        "2_limite_inferior_mayor_que": true,
+        "3_estabilidad_en_las_cinco": true,
+        "se_cumplen_las_tres": true,
+        "limite_inferior_por_particion": {
+          "43": 0.08219971187871271,
+          "44": 0.08300086294732975,
+          "45": 0.08042031081427672,
+          "46": 0.08077676573633247,
+          "47": 0.08873575669667512
+        }
+      },
+      "criterio_por_estrato": {
+        "sin_dudosa": {
+          "estratos_evaluables": 25,
+          "estratos_con_limite_inferior_no_mayor_que_cero": [],
+          "se_cumple": true
+        },
+        "original": {
+          "estratos_evaluables": 26,
+          "estratos_con_limite_inferior_no_mayor_que_cero": [],
+          "se_cumple": true
+        }
+      }
+    },
+    "candidata": {
+      "parametros": {
+        "C": 1.8734194377493316,
+        "A_max_features": 60000,
+        "A_min_df": 3,
+        "B_max_features": 40000,
+        "B_min_df": 5,
+        "class_weight": "ninguno",
+        "sublinear_tf": true
+      },
+      "control_de_reproduccion": {
+        "sin_dudosa": {
+          "roc_auc": 0.869898,
+          "pr_auc": 0.866961
+        },
+        "original": {
+          "roc_auc": 0.839718,
+          "pr_auc": 0.858143
+        }
+      },
+      "particiones": {
+        "42": {
+          "entrenamiento": 55915,
+          "filas_d2": 48998,
+          "prueba": 14085,
+          "sin_dudosa": {
+            "epicrisis": 12321,
+            "con_evento": 5981,
+            "sin_evento": 6340,
+            "pacientes": 8665,
+            "roc_auc_abc": 0.8698975251282056,
+            "roc_auc_c": 0.7852618465308387,
+            "diferencia": 0.08463567859736687,
+            "ic95": [
+              0.07756839796930665,
+              0.09187989160765547
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          },
+          "original": {
+            "epicrisis": 14085,
+            "con_evento": 7557,
+            "sin_evento": 6528,
+            "pacientes": 9734,
+            "roc_auc_abc": 0.839718061036774,
+            "roc_auc_c": 0.7526852903229573,
+            "diferencia": 0.08703277071381676,
+            "ic95": [
+              0.08003837917926475,
+              0.09375384623481683
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          },
+          "estratos_sin_dudosa": {
+            "servicio_ingreso": {
+              "CMED": {
+                "evaluable": true,
+                "epicrisis": 1112,
+                "con_evento": 489,
+                "sin_evento": 623,
+                "pacientes": 984,
+                "roc_auc_abc": 0.8410816453140849,
+                "roc_auc_c": 0.736091279415192,
+                "diferencia": 0.10499036589889288,
+                "ic95": [
+                  0.07999925690807946,
+                  0.13104363159800989
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "CSURG": {
+                "evaluable": true,
+                "epicrisis": 344,
+                "con_evento": 228,
+                "sin_evento": 116,
+                "pacientes": 333,
+                "roc_auc_abc": 0.8228221415607986,
+                "roc_auc_c": 0.6692755595886267,
+                "diferencia": 0.15354658197217186,
+                "ic95": [
+                  0.0933308178039079,
+                  0.21769428656608766
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "GU": {
+                "evaluable": false,
+                "epicrisis": 192,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "GYN": {
+                "evaluable": true,
+                "epicrisis": 221,
+                "con_evento": 77,
+                "sin_evento": 144,
+                "pacientes": 215,
+                "roc_auc_abc": 0.8495670995670995,
+                "roc_auc_c": 0.7812950937950938,
+                "diferencia": 0.06827200577200576,
+                "ic95": [
+                  0.019994228332960662,
+                  0.11940504280070237
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "MED": {
+                "evaluable": true,
+                "epicrisis": 5280,
+                "con_evento": 2498,
+                "sin_evento": 2782,
+                "pacientes": 3862,
+                "roc_auc_abc": 0.8633489106166314,
+                "roc_auc_c": 0.7561887036588292,
+                "diferencia": 0.10716020695780226,
+                "ic95": [
+                  0.09342380826773805,
+                  0.12136389456867057
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NMED": {
+                "evaluable": true,
+                "epicrisis": 587,
+                "con_evento": 162,
+                "sin_evento": 425,
+                "pacientes": 531,
+                "roc_auc_abc": 0.8638779956427015,
+                "roc_auc_c": 0.7938126361655774,
+                "diferencia": 0.07006535947712411,
+                "ic95": [
+                  0.038755625797093275,
+                  0.10241279660395392
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NSURG": {
+                "evaluable": true,
+                "epicrisis": 363,
+                "con_evento": 152,
+                "sin_evento": 211,
+                "pacientes": 340,
+                "roc_auc_abc": 0.8304751808431031,
+                "roc_auc_c": 0.74831628835121,
+                "diferencia": 0.08215889249189312,
+                "ic95": [
+                  0.044413310682666254,
+                  0.12041118274004205
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "OBS": {
+                "evaluable": false,
+                "epicrisis": 123,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "OMED": {
+                "evaluable": true,
+                "epicrisis": 1080,
+                "con_evento": 777,
+                "sin_evento": 303,
+                "pacientes": 702,
+                "roc_auc_abc": 0.7938589225717938,
+                "roc_auc_c": 0.7174331332747175,
+                "diferencia": 0.07642578929707633,
+                "ic95": [
+                  0.04717693078346744,
+                  0.10445244797190714
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "ORTHO": {
+                "evaluable": true,
+                "epicrisis": 557,
+                "con_evento": 300,
+                "sin_evento": 257,
+                "pacientes": 494,
+                "roc_auc_abc": 0.9097924773022048,
+                "roc_auc_c": 0.8318677042801557,
+                "diferencia": 0.07792477302204914,
+                "ic95": [
+                  0.04726776997454466,
+                  0.11107234217397628
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "PSURG": {
+                "evaluable": false,
+                "epicrisis": 129,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "PSYCH": {
+                "evaluable": true,
+                "epicrisis": 264,
+                "con_evento": 32,
+                "sin_evento": 232,
+                "pacientes": 239,
+                "roc_auc_abc": 0.8384967672413793,
+                "roc_auc_c": 0.751751077586207,
+                "diferencia": 0.08674568965517238,
+                "ic95": [
+                  0.001219581435575845,
+                  0.1708292461325699
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "SURG": {
+                "evaluable": true,
+                "epicrisis": 1349,
+                "con_evento": 697,
+                "sin_evento": 652,
+                "pacientes": 1137,
+                "roc_auc_abc": 0.8759385094753148,
+                "roc_auc_c": 0.7910633653431447,
+                "diferencia": 0.08487514413217012,
+                "ic95": [
+                  0.06418583903701089,
+                  0.10543997992821003
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "TRAUM": {
+                "evaluable": false,
+                "epicrisis": 135,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "TSURG": {
+                "evaluable": false,
+                "epicrisis": 150,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "VSURG": {
+                "evaluable": true,
+                "epicrisis": 389,
+                "con_evento": 260,
+                "sin_evento": 129,
+                "pacientes": 307,
+                "roc_auc_abc": 0.8525641025641026,
+                "roc_auc_c": 0.7462134764460346,
+                "diferencia": 0.106350626118068,
+                "ic95": [
+                  0.0675930167075936,
+                  0.14573490698060296
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "Otros no evaluables": {
+                "evaluable": false,
+                "epicrisis": 46,
+                "motivo": "estratos de menos de 50 epicrisis cada uno, agrupados"
+              }
+            },
+            "grupo_edad": {
+              "18 a 44": {
+                "evaluable": true,
+                "epicrisis": 2243,
+                "con_evento": 797,
+                "sin_evento": 1446,
+                "pacientes": 1686,
+                "roc_auc_abc": 0.8885585815410834,
+                "roc_auc_c": 0.8010233743064847,
+                "diferencia": 0.08753520723459862,
+                "ic95": [
+                  0.06712269656699058,
+                  0.11161513943269355
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "45 a 64": {
+                "evaluable": true,
+                "epicrisis": 4449,
+                "con_evento": 2198,
+                "sin_evento": 2251,
+                "pacientes": 3053,
+                "roc_auc_abc": 0.8715170166004471,
+                "roc_auc_c": 0.7785139675056966,
+                "diferencia": 0.09300304909475055,
+                "ic95": [
+                  0.0817505697967404,
+                  0.10544233744765177
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "65 a 79": {
+                "evaluable": true,
+                "epicrisis": 3611,
+                "con_evento": 1958,
+                "sin_evento": 1653,
+                "pacientes": 2616,
+                "roc_auc_abc": 0.8585448687408352,
+                "roc_auc_c": 0.7829433221672053,
+                "diferencia": 0.07560154657362994,
+                "ic95": [
+                  0.06331633557764069,
+                  0.08780013045724383
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "80 o más": {
+                "evaluable": true,
+                "epicrisis": 2018,
+                "con_evento": 1028,
+                "sin_evento": 990,
+                "pacientes": 1533,
+                "roc_auc_abc": 0.8422051251817789,
+                "roc_auc_c": 0.744555476948473,
+                "diferencia": 0.09764964823330591,
+                "ic95": [
+                  0.0789856111369261,
+                  0.11514688353680969
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            },
+            "decil_largo": {
+              "1": {
+                "evaluable": true,
+                "epicrisis": 1234,
+                "con_evento": 401,
+                "sin_evento": 833,
+                "pacientes": 1172,
+                "roc_auc_abc": 0.8722730987656908,
+                "roc_auc_c": 0.7452197836740682,
+                "diferencia": 0.12705331509162265,
+                "ic95": [
+                  0.09889640277259976,
+                  0.15597148553671475
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "2": {
+                "evaluable": true,
+                "epicrisis": 1231,
+                "con_evento": 461,
+                "sin_evento": 770,
+                "pacientes": 1155,
+                "roc_auc_abc": 0.8396287010169874,
+                "roc_auc_c": 0.7278953150970504,
+                "diferencia": 0.11173338591993698,
+                "ic95": [
+                  0.08634071429804802,
+                  0.13769559409640503
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "3": {
+                "evaluable": true,
+                "epicrisis": 1235,
+                "con_evento": 482,
+                "sin_evento": 753,
+                "pacientes": 1182,
+                "roc_auc_abc": 0.8465419098157853,
+                "roc_auc_c": 0.7351424178803458,
+                "diferencia": 0.11139949193543941,
+                "ic95": [
+                  0.08691418435382986,
+                  0.13641662104963415
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "4": {
+                "evaluable": true,
+                "epicrisis": 1229,
+                "con_evento": 494,
+                "sin_evento": 735,
+                "pacientes": 1166,
+                "roc_auc_abc": 0.8509570629871381,
+                "roc_auc_c": 0.744468313641246,
+                "diferencia": 0.10648874934589214,
+                "ic95": [
+                  0.08090171882727845,
+                  0.13138211019763985
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "5": {
+                "evaluable": true,
+                "epicrisis": 1233,
+                "con_evento": 543,
+                "sin_evento": 690,
+                "pacientes": 1176,
+                "roc_auc_abc": 0.838804814903782,
+                "roc_auc_c": 0.7508847786051724,
+                "diferencia": 0.08792003629860956,
+                "ic95": [
+                  0.06355063433998823,
+                  0.11224396639407834
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "6": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 591,
+                "sin_evento": 641,
+                "pacientes": 1149,
+                "roc_auc_abc": 0.8636991164925785,
+                "roc_auc_c": 0.7507331765351831,
+                "diferencia": 0.11296593995739534,
+                "ic95": [
+                  0.08958786863641711,
+                  0.13531056751698076
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "7": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 591,
+                "sin_evento": 641,
+                "pacientes": 1146,
+                "roc_auc_abc": 0.8571447426424974,
+                "roc_auc_c": 0.7599985217682819,
+                "diferencia": 0.09714622087421554,
+                "ic95": [
+                  0.07464641694954581,
+                  0.12146922518368015
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "8": {
+                "evaluable": true,
+                "epicrisis": 1231,
+                "con_evento": 699,
+                "sin_evento": 532,
+                "pacientes": 1124,
+                "roc_auc_abc": 0.8479783148859272,
+                "roc_auc_c": 0.750432949326105,
+                "diferencia": 0.09754536555982218,
+                "ic95": [
+                  0.07496599387843952,
+                  0.12166899719623785
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "9": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 777,
+                "sin_evento": 455,
+                "pacientes": 1107,
+                "roc_auc_abc": 0.860947289518718,
+                "roc_auc_c": 0.7733010875868018,
+                "diferencia": 0.08764620193191619,
+                "ic95": [
+                  0.06550484312282834,
+                  0.10972656990055861
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "10": {
+                "evaluable": true,
+                "epicrisis": 1232,
+                "con_evento": 942,
+                "sin_evento": 290,
+                "pacientes": 1064,
+                "roc_auc_abc": 0.8841166996119776,
+                "roc_auc_c": 0.8115747858554798,
+                "diferencia": 0.07254191375649777,
+                "ic95": [
+                  0.0514344322101909,
+                  0.09428615828464602
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            }
+          },
+          "estratos_original": {
+            "servicio_ingreso": {
+              "CMED": {
+                "evaluable": true,
+                "epicrisis": 1190,
+                "con_evento": 546,
+                "sin_evento": 644,
+                "pacientes": 1043,
+                "roc_auc_abc": 0.827727913908038,
+                "roc_auc_c": 0.7327230223192955,
+                "diferencia": 0.09500489158874248,
+                "ic95": [
+                  0.0701207459888472,
+                  0.1198921996253057
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "CSURG": {
+                "evaluable": true,
+                "epicrisis": 351,
+                "con_evento": 229,
+                "sin_evento": 122,
+                "pacientes": 339,
+                "roc_auc_abc": 0.8211038728613358,
+                "roc_auc_c": 0.6708425799985682,
+                "diferencia": 0.15026129286276757,
+                "ic95": [
+                  0.09083404615452502,
+                  0.20625442841424066
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "GU": {
+                "evaluable": false,
+                "epicrisis": 194,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "GYN": {
+                "evaluable": true,
+                "epicrisis": 223,
+                "con_evento": 78,
+                "sin_evento": 145,
+                "pacientes": 217,
+                "roc_auc_abc": 0.8419098143236075,
+                "roc_auc_c": 0.7664898320070735,
+                "diferencia": 0.0754199823165339,
+                "ic95": [
+                  0.028625920449868468,
+                  0.12493783814895817
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "MED": {
+                "evaluable": true,
+                "epicrisis": 6010,
+                "con_evento": 3150,
+                "sin_evento": 2860,
+                "pacientes": 4307,
+                "roc_auc_abc": 0.8376837606837606,
+                "roc_auc_c": 0.7273973803973803,
+                "diferencia": 0.11028638028638027,
+                "ic95": [
+                  0.09836785645159692,
+                  0.12369907422522758
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NMED": {
+                "evaluable": true,
+                "epicrisis": 631,
+                "con_evento": 199,
+                "sin_evento": 432,
+                "pacientes": 567,
+                "roc_auc_abc": 0.8339847385073516,
+                "roc_auc_c": 0.7472082635399218,
+                "diferencia": 0.0867764749674298,
+                "ic95": [
+                  0.054999668782718364,
+                  0.11960263176237085
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "NSURG": {
+                "evaluable": true,
+                "epicrisis": 528,
+                "con_evento": 310,
+                "sin_evento": 218,
+                "pacientes": 501,
+                "roc_auc_abc": 0.7567031666173424,
+                "roc_auc_c": 0.6637466706126074,
+                "diferencia": 0.09295649600473499,
+                "ic95": [
+                  0.06294446725636012,
+                  0.12530075296642604
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "OBS": {
+                "evaluable": false,
+                "epicrisis": 125,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "OMED": {
+                "evaluable": true,
+                "epicrisis": 1112,
+                "con_evento": 796,
+                "sin_evento": 316,
+                "pacientes": 719,
+                "roc_auc_abc": 0.7839156224158769,
+                "roc_auc_c": 0.7127091151962344,
+                "diferencia": 0.0712065072196425,
+                "ic95": [
+                  0.04155249853321034,
+                  0.10158148868493547
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "ORTHO": {
+                "evaluable": true,
+                "epicrisis": 886,
+                "con_evento": 596,
+                "sin_evento": 290,
+                "pacientes": 805,
+                "roc_auc_abc": 0.8252661420967369,
+                "roc_auc_c": 0.722286507752835,
+                "diferencia": 0.1029796343439019,
+                "ic95": [
+                  0.07444134609020167,
+                  0.13129754320997006
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "PSURG": {
+                "evaluable": false,
+                "epicrisis": 138,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "PSYCH": {
+                "evaluable": true,
+                "epicrisis": 269,
+                "con_evento": 36,
+                "sin_evento": 233,
+                "pacientes": 243,
+                "roc_auc_abc": 0.8026943252265141,
+                "roc_auc_c": 0.7191225560324273,
+                "diferencia": 0.08357176919408682,
+                "ic95": [
+                  0.0035900195358518077,
+                  0.16155620879644755
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "SURG": {
+                "evaluable": true,
+                "epicrisis": 1459,
+                "con_evento": 796,
+                "sin_evento": 663,
+                "pacientes": 1222,
+                "roc_auc_abc": 0.858985728036866,
+                "roc_auc_c": 0.7811379673632113,
+                "diferencia": 0.07784776067365473,
+                "ic95": [
+                  0.05759689285751104,
+                  0.09776405739093506
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "TRAUM": {
+                "evaluable": true,
+                "epicrisis": 282,
+                "con_evento": 197,
+                "sin_evento": 85,
+                "pacientes": 281,
+                "roc_auc_abc": 0.8297999402806808,
+                "roc_auc_c": 0.7645267243953419,
+                "diferencia": 0.06527321588533896,
+                "ic95": [
+                  0.026963629831654033,
+                  0.1076119184166088
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "TSURG": {
+                "evaluable": false,
+                "epicrisis": 152,
+                "motivo": "menos de 200 epicrisis"
+              },
+              "VSURG": {
+                "evaluable": true,
+                "epicrisis": 489,
+                "con_evento": 354,
+                "sin_evento": 135,
+                "pacientes": 362,
+                "roc_auc_abc": 0.8356350700983469,
+                "roc_auc_c": 0.7403850177861477,
+                "diferencia": 0.09525005231219918,
+                "ic95": [
+                  0.05747463825709109,
+                  0.13475868214336512
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "Otros no evaluables": {
+                "evaluable": false,
+                "epicrisis": 46,
+                "motivo": "estratos de menos de 50 epicrisis cada uno, agrupados"
+              }
+            },
+            "grupo_edad": {
+              "18 a 44": {
+                "evaluable": true,
+                "epicrisis": 2427,
+                "con_evento": 952,
+                "sin_evento": 1475,
+                "pacientes": 1823,
+                "roc_auc_abc": 0.8477453354223046,
+                "roc_auc_c": 0.7615517732516737,
+                "diferencia": 0.0861935621706309,
+                "ic95": [
+                  0.06692615760125868,
+                  0.10840822844831015
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "45 a 64": {
+                "evaluable": true,
+                "epicrisis": 4950,
+                "con_evento": 2628,
+                "sin_evento": 2322,
+                "pacientes": 3323,
+                "roc_auc_abc": 0.8437190686137626,
+                "roc_auc_c": 0.7528542090283268,
+                "diferencia": 0.09086485958543578,
+                "ic95": [
+                  0.07979862946297589,
+                  0.10199975265362891
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "65 a 79": {
+                "evaluable": true,
+                "epicrisis": 4095,
+                "con_evento": 2383,
+                "sin_evento": 1712,
+                "pacientes": 2919,
+                "roc_auc_abc": 0.8314269004357189,
+                "roc_auc_c": 0.7539801985245959,
+                "diferencia": 0.07744670191112302,
+                "ic95": [
+                  0.0656460533481071,
+                  0.08881591158857298
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "80 o más": {
+                "evaluable": true,
+                "epicrisis": 2613,
+                "con_evento": 1594,
+                "sin_evento": 1019,
+                "pacientes": 1937,
+                "roc_auc_abc": 0.8083539475190944,
+                "roc_auc_c": 0.6881848393694214,
+                "diferencia": 0.12016910814967297,
+                "ic95": [
+                  0.10304938992699507,
+                  0.13825403987889318
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            },
+            "decil_largo": {
+              "1": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 609,
+                "sin_evento": 800,
+                "pacientes": 1344,
+                "roc_auc_abc": 0.8168226600985222,
+                "roc_auc_c": 0.7095299671592775,
+                "diferencia": 0.1072926929392447,
+                "ic95": [
+                  0.08442102136897431,
+                  0.13065709227116445
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "2": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 651,
+                "sin_evento": 758,
+                "pacientes": 1311,
+                "roc_auc_abc": 0.8129405136810023,
+                "roc_auc_c": 0.7059060750864308,
+                "diferencia": 0.10703443859457151,
+                "ic95": [
+                  0.08363789604300965,
+                  0.1284125410781427
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "3": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 634,
+                "sin_evento": 775,
+                "pacientes": 1343,
+                "roc_auc_abc": 0.8226498422712935,
+                "roc_auc_c": 0.7178386079169635,
+                "diferencia": 0.10481123435432993,
+                "ic95": [
+                  0.08293401293431447,
+                  0.1271377500016593
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "4": {
+                "evaluable": true,
+                "epicrisis": 1407,
+                "con_evento": 651,
+                "sin_evento": 756,
+                "pacientes": 1329,
+                "roc_auc_abc": 0.8220076561090385,
+                "roc_auc_c": 0.721336324254911,
+                "diferencia": 0.10067133185412747,
+                "ic95": [
+                  0.07678690622914955,
+                  0.12471327622848206
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "5": {
+                "evaluable": true,
+                "epicrisis": 1411,
+                "con_evento": 695,
+                "sin_evento": 716,
+                "pacientes": 1327,
+                "roc_auc_abc": 0.8121216992886138,
+                "roc_auc_c": 0.7179815923797275,
+                "diferencia": 0.0941401069088863,
+                "ic95": [
+                  0.07216368770520448,
+                  0.11614953820320009
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "6": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 726,
+                "sin_evento": 683,
+                "pacientes": 1312,
+                "roc_auc_abc": 0.8471881062723601,
+                "roc_auc_c": 0.7325161639017622,
+                "diferencia": 0.11467194237059786,
+                "ic95": [
+                  0.09374667749741136,
+                  0.13675911254382414
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "7": {
+                "evaluable": true,
+                "epicrisis": 1405,
+                "con_evento": 734,
+                "sin_evento": 671,
+                "pacientes": 1292,
+                "roc_auc_abc": 0.8327438407842213,
+                "roc_auc_c": 0.7390531030589993,
+                "diferencia": 0.09369073772522196,
+                "ic95": [
+                  0.07303555175355977,
+                  0.11461145794196921
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "8": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 843,
+                "sin_evento": 566,
+                "pacientes": 1273,
+                "roc_auc_abc": 0.83121235365869,
+                "roc_auc_c": 0.7274163868733994,
+                "diferencia": 0.10379596678529057,
+                "ic95": [
+                  0.08242126332606936,
+                  0.12697129914122626
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "9": {
+                "evaluable": true,
+                "epicrisis": 1408,
+                "con_evento": 919,
+                "sin_evento": 489,
+                "pacientes": 1257,
+                "roc_auc_abc": 0.8336014739948063,
+                "roc_auc_c": 0.7443095211074543,
+                "diferencia": 0.08929195288735203,
+                "ic95": [
+                  0.06831685172155552,
+                  0.11089903130588594
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              },
+              "10": {
+                "evaluable": true,
+                "epicrisis": 1409,
+                "con_evento": 1095,
+                "sin_evento": 314,
+                "pacientes": 1198,
+                "roc_auc_abc": 0.853500276299334,
+                "roc_auc_c": 0.7832388098769741,
+                "diferencia": 0.07026146642235986,
+                "ic95": [
+                  0.048626915023637876,
+                  0.09219753282658336
+                ],
+                "remuestreos_validos": 2000,
+                "remuestreos_reemplazados": 0
+              }
+            }
+          }
+        },
+        "43": {
+          "entrenamiento": 55828,
+          "filas_d2": 48891,
+          "prueba": 14172,
+          "sin_dudosa": {
+            "epicrisis": 12428,
+            "con_evento": 6039,
+            "sin_evento": 6389,
+            "pacientes": 8675,
+            "roc_auc_abc": 0.8654593993842548,
+            "roc_auc_c": 0.7769675799845481,
+            "diferencia": 0.08849181939970663,
+            "ic95": [
+              0.08179421558103779,
+              0.0948977109756039
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "44": {
+          "entrenamiento": 56094,
+          "filas_d2": 49142,
+          "prueba": 13906,
+          "sin_dudosa": {
+            "epicrisis": 12177,
+            "con_evento": 5894,
+            "sin_evento": 6283,
+            "pacientes": 8651,
+            "roc_auc_abc": 0.8573888875897123,
+            "roc_auc_c": 0.76833712635898,
+            "diferencia": 0.08905176123073233,
+            "ic95": [
+              0.08268959483577396,
+              0.09573982608356088
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "45": {
+          "entrenamiento": 55919,
+          "filas_d2": 49072,
+          "prueba": 14081,
+          "sin_dudosa": {
+            "epicrisis": 12247,
+            "con_evento": 5903,
+            "sin_evento": 6344,
+            "pacientes": 8577,
+            "roc_auc_abc": 0.8621513330580407,
+            "roc_auc_c": 0.7759292515678544,
+            "diferencia": 0.08622208149018629,
+            "ic95": [
+              0.07990462185032945,
+              0.09265936134909064
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "46": {
+          "entrenamiento": 55916,
+          "filas_d2": 49049,
+          "prueba": 14084,
+          "sin_dudosa": {
+            "epicrisis": 12270,
+            "con_evento": 5970,
+            "sin_evento": 6300,
+            "pacientes": 8630,
+            "roc_auc_abc": 0.864430937757571,
+            "roc_auc_c": 0.7775781819148653,
+            "diferencia": 0.08685275584270569,
+            "ic95": [
+              0.08042505526576492,
+              0.09340141817663689
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        },
+        "47": {
+          "entrenamiento": 56102,
+          "filas_d2": 49197,
+          "prueba": 13898,
+          "sin_dudosa": {
+            "epicrisis": 12122,
+            "con_evento": 5846,
+            "sin_evento": 6276,
+            "pacientes": 8619,
+            "roc_auc_abc": 0.8565279555761682,
+            "roc_auc_c": 0.7608801985178538,
+            "diferencia": 0.09564775705831441,
+            "ic95": [
+              0.08901075334499915,
+              0.10248720071194894
+            ],
+            "remuestreos_validos": 2000,
+            "remuestreos_reemplazados": 0
+          }
+        }
+      },
+      "criterio": {
+        "1_diferencia_al_menos": true,
+        "2_limite_inferior_mayor_que": true,
+        "3_estabilidad_en_las_cinco": true,
+        "se_cumplen_las_tres": true,
+        "limite_inferior_por_particion": {
+          "43": 0.08179421558103779,
+          "44": 0.08268959483577396,
+          "45": 0.07990462185032945,
+          "46": 0.08042505526576492,
+          "47": 0.08901075334499915
+        }
+      },
+      "criterio_por_estrato": {
+        "sin_dudosa": {
+          "estratos_evaluables": 25,
+          "estratos_con_limite_inferior_no_mayor_que_cero": [],
+          "se_cumple": true
+        },
+        "original": {
+          "estratos_evaluables": 26,
+          "estratos_con_limite_inferior_no_mayor_que_cero": [],
+          "se_cumple": true
+        }
+      }
+    }
+  },
+  "he1_se_cumple": true,
+  "candidata": "calculada",
+  "nota": "la HE1 no es ciega respecto de su dirección (Enmienda 1, estado 3; Enmienda 8, estado); la candidata es sensibilidad"
+}

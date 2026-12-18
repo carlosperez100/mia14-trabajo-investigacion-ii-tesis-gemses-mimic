@@ -1,0 +1,40 @@
+# Huellas SHA-256 de los tres programas que se corrieron sobre la muestra de la revisión ciega después de abrir sus
+# resultados, y de las salidas que escribieron. Hacen cálculos descriptivos no prerregistrados. Se informan aparte,
+# rotulados como no prerregistrados, por extensión de la regla que la Enmienda 7, sección 2.5, fija para las mejoras
+# posteriores, y se declaran en el anexo de decisiones del informe final.
+# Los resultados se abrieron el 7 de diciembre de 2026 a las 15:30, hora de Lima, en la corrida del programa del
+# análisis, versión 1.15, que empezó a las 15:29:59 y terminó a las 15:30:17. Su huella está en el commit 2027b49.
+# Ninguno de los tres programas reemplaza un análisis registrado. Cada uno escribió su salida con nombre propio en la
+# carpeta de la apertura, sin reescribir la salida de esta.
+# Programa, versión y fecha y hora que escribió en su salida, en la hora de Lima:
+#   conteo_por_categoria.py, versión 1.0, 7 de diciembre de 2026, 22:17;
+#   conteo_evento_por_anios.py, versión 1.0, 9 de diciembre de 2026, 08:52;
+#   prevalencia_por_estancia.py, versión 1.0, 9 de diciembre de 2026, 09:25.
+# En el equipo del investigador, la fecha de modificación de cada programa es anterior a la de su salida. Esas fechas
+# son del sistema de archivos de ese equipo y no las puede comprobar un tercero.
+# Los programas de tablas y figuras que se corrieron después de la apertura no se registran aquí, porque solo leen
+# salidas agregadas.
+# Las huellas de los tres programas y de sus salidas se calcularon el 9 de diciembre de 2026 a las 18:44, hora de Lima,
+# sobre los archivos tal como están en ese equipo. Los programas tienen fin de línea LF y las salidas, CRLF. Cada
+# archivo se nombra por su carpeta y su nombre a partir de la carpeta del informe final, con el mismo formato que el
+# registro del commit 2027b49.
+# El código y las salidas no se publican en este commit. La salida de la prevalencia no se publicará, porque en una
+# celda sus sumas corresponden a una sola estancia con evento.
+892a31cce7aa37d1656e5d6c5a3e3aa9d4cb96e5981484e9f428047cf9c39d3a  programas_apertura/conteo_por_categoria.py
+b3a0f9e031d4f22e2e57ad2e07249ce86918da41d983fabda42c05d0b2864fd4  programas_informe/conteo_evento_por_anios.py
+819b5ed7724dfaa32a6413a7cf63e35eaa75df33e7f0b477a75ca8c10d56474f  programas_informe/prevalencia_por_estancia.py
+7f464bdd14b95d99ecf4a2b179f44176e8f984d7cd261ed90e9fd68e175a324e  apertura_revision_ciega_2026-12-07/conteo_epicrisis_por_categoria_2026-12-07.json
+c7906b0ac49a910666fa6fb400fe2b7ac54d31faf460f8efd161764f28f21ed3  apertura_revision_ciega_2026-12-07/conteo_evento_por_anios_2026-12-09.json
+dc071da553d56abecd4b024d104c17613511e9f465bb9a29311103d924a44b5b  apertura_revision_ciega_2026-12-07/prevalencia_por_estancia_2026-12-09.json
+# Salidas de la apertura. Sus huellas no se habían registrado. Se registran ahora, el 9 de diciembre de 2026, para
+# fijar resultados.json, del que el informe toma los resultados de la HE2 y de la hipótesis general, e
+# informe_resultados.md, el resumen que el programa del análisis escribió en la misma corrida. En el equipo del
+# investigador conservan la fecha de modificación del 7 de diciembre de 2026 a las 15:30:17. Tienen fin de línea CRLF.
+ab11a8bc610d5cfaca009eba52fdf3f30de9f7230b67c326becc3841e8846857  apertura_revision_ciega_2026-12-07/resultados.json
+4e3156754a15d129e262be0fabad0d9ef21f945db023453f0d7c13ec27590bd3  apertura_revision_ciega_2026-12-07/informe_resultados.md
+# Si una de estas cuatro salidas se sube desde este equipo, cuya configuración de Git convierte CRLF en LF al guardar,
+# su huella cambia. Con LF, las huellas son estas:
+# ba4d0ae4d39fae9afa92f7a99b54ca2e56543ed288dfbb18dba4706fde3c89c7  apertura_revision_ciega_2026-12-07/conteo_epicrisis_por_categoria_2026-12-07.json
+# 6644ff46e97e6c36d4b0ea68cd16cb1f4d2737f22dfa0cc1a03d9bd1587058f3  apertura_revision_ciega_2026-12-07/conteo_evento_por_anios_2026-12-09.json
+# 05694140f10e63475d57aee92e0a5117da01b88a139f0e38563fa63f12aa932f  apertura_revision_ciega_2026-12-07/resultados.json
+# af107312108036f4866867c856fd5c95587495306d7ad27ea088bc87b69a9894  apertura_revision_ciega_2026-12-07/informe_resultados.md
