@@ -13,13 +13,13 @@ Este README es el índice único del código del curso. La rama `sprint5-semana1
 
 ## 1. Dónde se ejecutó el código
 
-Como se aprecia en la Tabla 1, el código corrió en dos equipos. Todo lo que usa MIMIC-IV se ejecutó en la computadora del autor. El servidor de demostración solo ejecutó el prototipo con el modelo de demostración.
+Como se aprecia en la Tabla 1, el código corrió en dos equipos. Todo lo que usa MIMIC-IV se ejecutó en una computadora personal. El servidor de demostración solo ejecutó el prototipo con el modelo de demostración.
 
 Tabla 1. Equipos en los que se ejecutó el código
 
 | Equipo | Características | Qué se ejecutó | Evidencia |
 |---|---|---|---|
-| Computadora del autor | Windows 11, Intel Core i5-11400H (6 núcleos, 12 hilos), 15.6 GB de RAM, Python 3.13.9. Tiene una GPU NVIDIA GeForce GTX 1650 que no se usó: todo corrió en CPU | Todas las corridas con MIMIC-IV, de la semana 3 a la semana 13, y el contraste de la HE1. También los 11 cuadernos, las 89 pruebas del prototipo y la medición de latencia local con el modelo de demostración | [`logs/`](logs/), con un registro por corrida y su fecha y hora en el nombre; campo `entorno` de [`latencia/resultados/etapas.json`](latencia/resultados/etapas.json) |
+| Computadora personal | Windows 11, Intel Core i5-11400H (6 núcleos, 12 hilos), 15.6 GB de RAM, Python 3.13.9. Tiene una GPU NVIDIA GeForce GTX 1650, que no se usó. Todo corrió en CPU | Todas las corridas con MIMIC-IV, de la semana 3 a la semana 13, y el contraste de la HE1. También los 11 cuadernos, las 89 pruebas del prototipo y la medición de latencia local con el modelo de demostración | [`logs/`](logs/), con un registro por corrida y su fecha y hora en el nombre; campo `entorno` de [`latencia/resultados/etapas.json`](latencia/resultados/etapas.json) |
 | Servidor de demostración | Linux, AMD EPYC 9354P, 2 núcleos, 7.8 GB de RAM. El contenedor se limitó a 1.5 núcleos y 1 GiB. Python 3.13.18 | El prototipo con el modelo de demostración, entrenado con historias clínicas inventadas, y la medición de latencia del 14-12-2026. No se usó ningún dato de MIMIC-IV | [`latencia/resultados/servidor/`](latencia/resultados/servidor/), campo `entorno` de [`etapas.json`](latencia/resultados/servidor/etapas.json) |
 
 Fuente: elaboración propia a partir de los campos `entorno` de los dos archivos `etapas.json` y de los metadatos de los cuadernos.
@@ -28,11 +28,13 @@ Los datos de MIMIC-IV no están en el repositorio, porque el acuerdo de uso de P
 
 ### Cómo se reconoce que el código corrió
 
-1) Cada programa de [`src/`](src/) escribe al empezar un registro en [`logs/`](logs/), con la fecha y la hora en el nombre. El registro guarda la configuración usada y el resultado de cada *fold*.
-2) Los registros que llevan `_prueba_` en el nombre son corridas cortas de control, hechas antes de la corrida completa.
-3) Los resultados de cada corrida quedan en [`reportes/`](reportes/) como archivos JSON y CSV, y las figuras en [`reportes/figuras/`](reportes/figuras/).
-4) Los 11 cuadernos de [`notebooks/`](notebooks/) están ejecutados. Todas sus celdas de código tienen número de ejecución y salida guardada, y GitHub los muestra sin volver a correrlos.
-5) Las 89 pruebas del prototipo se ejecutaron en esta rama el 18-12-2026 y pasan (`python -m pytest tests`).
+Cada programa de [`src/`](src/) escribe al empezar un registro en [`logs/`](logs/), con la fecha y la hora en el nombre. El registro guarda la configuración usada y el resultado de cada *fold*. Los registros que llevan `_prueba_` en el nombre son corridas cortas de control, hechas antes de la corrida completa.
+
+Los resultados de cada corrida quedan en [`reportes/`](reportes/) como archivos JSON y CSV, y las figuras en [`reportes/figuras/`](reportes/figuras/).
+
+Los 11 cuadernos de [`notebooks/`](notebooks/) están ejecutados. Todas sus celdas de código tienen número de ejecución y salida guardada. Por ello, GitHub los muestra sin volver a correrlos.
+
+Las 89 pruebas del prototipo se ejecutaron en esta rama el 18-12-2026 y pasan (`python -m pytest tests`).
 
 ---
 
@@ -47,7 +49,8 @@ Los entregables siguen el orden y las fechas de Teachlr. En cada uno se indica l
 
 ### Semana 3 (02-10-2026). Repositorio con su README y la primera corrida del *pipeline*
 
-- Código: [`src/run_pipeline.py`](src/run_pipeline.py), [`src/ingesta.py`](src/ingesta.py), [`src/preprocesado.py`](src/preprocesado.py), [`src/baseline.py`](src/baseline.py), [`src/reporte_baseline.py`](src/reporte_baseline.py) y [`src/utils.py`](src/utils.py). Configuración en [`config/config.yaml`](config/config.yaml).
+- Código: [`src/run_pipeline.py`](src/run_pipeline.py), [`src/ingesta.py`](src/ingesta.py), [`src/preprocesado.py`](src/preprocesado.py), [`src/baseline.py`](src/baseline.py), [`src/reporte_baseline.py`](src/reporte_baseline.py) y [`src/utils.py`](src/utils.py).
+- Configuración: [`config/config.yaml`](config/config.yaml).
 - Cuaderno ejecutado: [`notebooks/01_EDA_sprint1.ipynb`](notebooks/01_EDA_sprint1.ipynb).
 - Corridas: [`logs/ingesta_20260930_170447.log`](logs/ingesta_20260930_170447.log), [`logs/preprocesado_20260930_170515.log`](logs/preprocesado_20260930_170515.log) y [`logs/baseline_20260930_170652.log`](logs/baseline_20260930_170652.log).
 - Resultados: [`logs/metrics_baseline.txt`](logs/metrics_baseline.txt), [`reportes/ingesta_resumen.json`](reportes/ingesta_resumen.json), [`reportes/preprocesado_resumen.json`](reportes/preprocesado_resumen.json) y [`reportes/baseline_resultados.json`](reportes/baseline_resultados.json).
@@ -91,14 +94,16 @@ Los entregables siguen el orden y las fechas de Teachlr. En cada uno se indica l
 
 - Código: [`src/experimentos_hp_pruning.py`](src/experimentos_hp_pruning.py) y [`src/figuras_hp_pruning.py`](src/figuras_hp_pruning.py).
 - Cuaderno ejecutado: [`notebooks/07_sprint3_semana8_hiperparametros_pruning.ipynb`](notebooks/07_sprint3_semana8_hiperparametros_pruning.ipynb).
-- Corridas: [`logs/experimentos_hp_pruning_20261102_131402.log`](logs/experimentos_hp_pruning_20261102_131402.log) y [`logs/experimentos_hp_pruning_20261104_133819.log`](logs/experimentos_hp_pruning_20261104_133819.log), porque la corrida se interrumpió y se retomó. Registro de ensayos en [`logs/hpo_runs.csv`](logs/hpo_runs.csv).
+- Corridas: [`logs/experimentos_hp_pruning_20261102_131402.log`](logs/experimentos_hp_pruning_20261102_131402.log) y [`logs/experimentos_hp_pruning_20261104_133819.log`](logs/experimentos_hp_pruning_20261104_133819.log), porque la corrida se interrumpió y se retomó.
+- Registro de ensayos: [`logs/hpo_runs.csv`](logs/hpo_runs.csv).
 - Resultados: [`logs/metrics_hp_pruning.txt`](logs/metrics_hp_pruning.txt), [`reportes/hp_pruning_resultados.json`](reportes/hp_pruning_resultados.json) y [`reportes/hp_pruning_ensayos.csv`](reportes/hp_pruning_ensayos.csv).
 - Rama original: [`sprint3-hiperparametros-pruning`](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/tree/sprint3-hiperparametros-pruning).
 
 ### Examen parcial (13-11-2026). Informe parcial y prototipo
 
 - Informe y presentación: [`slides/examen_parcial/`](slides/examen_parcial/).
-- Prototipo del sistema: [`prototipo/`](prototipo/), con su explicación en [`prototipo/README.md`](prototipo/README.md). Se ejecuta con `streamlit run prototipo/app.py`.
+- Prototipo del sistema: [`prototipo/`](prototipo/), con su explicación en [`prototipo/README.md`](prototipo/README.md).
+- Ejecución del prototipo: `streamlit run prototipo/app.py`.
 - Pruebas: [`tests/`](tests/).
 - Ramas originales: [`sprint4-informe-parcial`](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/tree/sprint4-informe-parcial) y [`sprint4-prototipo`](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/tree/sprint4-prototipo).
 
@@ -121,7 +126,8 @@ Los entregables siguen el orden y las fechas de Teachlr. En cada uno se indica l
 
 ### Semana 13 (11-12-2026). *Slicing*, ablación por bloques y otro algoritmo
 
-- Código: [`src/slices_semana13.py`](src/slices_semana13.py), [`src/ablacion_semana13.py`](src/ablacion_semana13.py) y [`src/experimentos_linearsvc.py`](src/experimentos_linearsvc.py). Diseños en [`config/semana13_slices.yaml`](config/semana13_slices.yaml), [`config/semana13_adicional.yaml`](config/semana13_adicional.yaml), [`config/semana13_ablacion.yaml`](config/semana13_ablacion.yaml) y [`config/logistica_vs_linearsvc.yaml`](config/logistica_vs_linearsvc.yaml).
+- Código: [`src/slices_semana13.py`](src/slices_semana13.py), [`src/ablacion_semana13.py`](src/ablacion_semana13.py) y [`src/experimentos_linearsvc.py`](src/experimentos_linearsvc.py).
+- Diseños: [`config/semana13_slices.yaml`](config/semana13_slices.yaml), [`config/semana13_adicional.yaml`](config/semana13_adicional.yaml), [`config/semana13_ablacion.yaml`](config/semana13_ablacion.yaml) y [`config/logistica_vs_linearsvc.yaml`](config/logistica_vs_linearsvc.yaml).
 - Cuadernos ejecutados: [`notebooks/10_sprint5_semana13_slices.ipynb`](notebooks/10_sprint5_semana13_slices.ipynb) y [`notebooks/11_sprint5_semana13_ablacion.ipynb`](notebooks/11_sprint5_semana13_ablacion.ipynb).
 - Corridas: [`logs/slices_semana13_20261204_203735.log`](logs/slices_semana13_20261204_203735.log), [`logs/slices_semana13_adicional_20261204_215935.log`](logs/slices_semana13_adicional_20261204_215935.log), [`logs/experimentos_linearsvc_20261204_215123.log`](logs/experimentos_linearsvc_20261204_215123.log) y [`logs/ablacion_semana13_20261209_193325.log`](logs/ablacion_semana13_20261209_193325.log).
 - Resultados: [`reportes/semana13_resultados.json`](reportes/semana13_resultados.json), [`reportes/semana13_slices.csv`](reportes/semana13_slices.csv), [`reportes/semana13_ablacion_resultados.json`](reportes/semana13_ablacion_resultados.json) y [`reportes/linearsvc_resultados.json`](reportes/linearsvc_resultados.json).
@@ -130,10 +136,12 @@ Los entregables siguen el orden y las fechas de Teachlr. En cada uno se indica l
 
 ### Semana 14 (18-12-2026). Últimas mejoras del último *sprint*
 
-- Latencia: programas en [`latencia/`](latencia/), con su explicación en [`latencia/README.md`](latencia/README.md). Informe en [`entregables/semana15/Informe_latencia_CarlosPerez.md`](entregables/semana15/Informe_latencia_CarlosPerez.md).
-- Corridas en la computadora del autor: [`latencia/resultados/`](latencia/resultados/), con [`etapas.json`](latencia/resultados/etapas.json), [`carga_resumen.json`](latencia/resultados/carga_resumen.json) y los registros `carga_rep1.log` a `carga_rep3.log`.
+- Latencia: programas en [`latencia/`](latencia/), con su explicación en [`latencia/README.md`](latencia/README.md).
+- Informe de latencia: [`entregables/semana15/Informe_latencia_CarlosPerez.md`](entregables/semana15/Informe_latencia_CarlosPerez.md).
+- Corridas en la computadora personal: [`latencia/resultados/`](latencia/resultados/), con [`etapas.json`](latencia/resultados/etapas.json), [`carga_resumen.json`](latencia/resultados/carga_resumen.json) y los registros `carga_rep1.log` a `carga_rep3.log`.
 - Corridas en el servidor de demostración: [`latencia/resultados/servidor/`](latencia/resultados/servidor/), con [`etapas.json`](latencia/resultados/servidor/etapas.json) y [`carga_resumen.json`](latencia/resultados/servidor/carga_resumen.json).
-- Mejoras del prototipo: texto compartido en [`prototipo/texto_compartido.py`](prototipo/texto_compartido.py) y largo máximo de la entrada en [`prototipo/contrato.py`](prototipo/contrato.py), versión 1.2 del contrato. Contenedor en [`prototipo/Dockerfile`](prototipo/Dockerfile) y [`prototipo/compose.vps.yml`](prototipo/compose.vps.yml).
+- Mejoras del prototipo: texto compartido en [`prototipo/texto_compartido.py`](prototipo/texto_compartido.py) y largo máximo de la entrada en [`prototipo/contrato.py`](prototipo/contrato.py), versión 1.2 del contrato.
+- Contenedor: [`prototipo/Dockerfile`](prototipo/Dockerfile) y [`prototipo/compose.vps.yml`](prototipo/compose.vps.yml).
 - Ramas originales: [`sprint5-semana14-servidor`](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/tree/sprint5-semana14-servidor), [`sprint5-semana15-latencia`](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/tree/sprint5-semana15-latencia) y [`sprint5-prototipo-mejoras-latencia`](https://github.com/carlosperez100/mia14-trabajo-investigacion-ii-tesis-gemses-mimic/tree/sprint5-prototipo-mejoras-latencia).
 
 ### Tesis: prerregistro y contraste de la HE1
