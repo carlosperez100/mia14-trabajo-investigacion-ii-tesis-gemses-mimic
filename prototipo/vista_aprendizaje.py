@@ -5,6 +5,7 @@ decidir. La llama prototipo/app.py; el cálculo y las reglas están en aprendiza
 """
 import hashlib
 import json
+import re
 
 import altair as alt
 import pandas as pd
@@ -17,6 +18,7 @@ from .rutas import ruta_modelo_demo
 from .vistas_ciclo import SERIES, TINTE, _legible, _plural, _revisor
 
 NB = "\u00a0"                    # espacio que no se parte, entre la cifra y su unidad
+FLOTANTE = 104                   # un aviso flotante más largo se corta y muestra un botón en inglés
 CORTO = {"sensibilidad": "Sensibilidad", "vpp": "Valor predictivo positivo", "previas": "Marcadas por error", "otras": "Otras palabras"}
 COLOR_LECTURA = {"mejora": TINTE["bien"], "empeora": TINTE["grave"], "sin diferencia clara": TINTE["neutro"]}
 
@@ -25,10 +27,21 @@ def _avisar(tipo, texto):
     st.session_state["aviso_aprende"] = (tipo, texto)
 
 
+def _corto(texto):
+    """Las primeras oraciones que caben en un aviso flotante. El texto completo queda arriba de la pestaña."""
+    corto, *resto = re.split(r"(?<=\.) (?=[A-ZÁÉÍÓÚÑ“])", texto)
+    for oracion in resto:
+        if len(corto) + 1 + len(oracion) > FLOTANTE:
+            break
+        corto += " " + oracion
+    return corto if len(corto) <= FLOTANTE else corto[:FLOTANTE - 1].rsplit(" ", 1)[0] + "…"
+
+
 def _aviso():
     a = st.session_state.pop("aviso_aprende", None)
     if a:
         getattr(st, a[0])(a[1])
+        st.toast(_corto(a[1]))       # el botón que se pulsó puede estar más abajo, donde el aviso de arriba no se ve
 
 
 def _pct(x, signo=False):

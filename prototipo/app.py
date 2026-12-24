@@ -425,7 +425,7 @@ def _procesar_lote():
 def formulario_lote(det):
     st.caption("Columnas: id_epicrisis, texto, las 18 variables (opcionales), codigos_cie (separados por “;”) y version_cie. "
                "La salida no repite el texto. Ejemplo: prototipo/datos_demo/epicrisis_demo.csv.")
-    st.file_uploader("CSV de entrada", type=["csv"], key="f_lote", on_change=lambda: st.session_state.pop("res_lote", None))
+    st.file_uploader(f"CSV de entrada (hasta {st.get_option('server.maxUploadSize')} MB)", type=["csv"], key="f_lote", on_change=lambda: st.session_state.pop("res_lote", None))
     st.checkbox("Reemplazar las historias clínicas que ya existan", key="f_lote_reemplazar")
     st.button("Procesar el lote", type="primary", on_click=_procesar_lote, disabled=st.session_state.get("f_lote") is None)
     res = st.session_state.get("res_lote")
@@ -482,7 +482,7 @@ def formulario_fhir(det):
     st.download_button("Descargar un Bundle FHIR de ejemplo (las 10 historias inventadas)",
                        json.dumps(ejemplo, ensure_ascii=False, indent=1).encode("utf-8"), "historias_demo_fhir.json",
                        "application/fhir+json", on_click="ignore")
-    archivo = st.file_uploader("Bundle FHIR R4 (JSON)", type=["json"], key="f_fhir")
+    archivo = st.file_uploader(f"Bundle FHIR R4 (JSON, hasta {st.get_option('server.maxUploadSize')} MB)", type=["json"], key="f_fhir")
     reemplazar = st.checkbox("Reemplazar las historias clínicas que ya existan", key="f_fhir_reemplazar")
     if st.button("Leer y procesar el Bundle", type="primary", disabled=archivo is None):
         try:

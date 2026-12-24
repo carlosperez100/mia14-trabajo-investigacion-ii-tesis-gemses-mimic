@@ -772,7 +772,9 @@ def tab_verificar():
                     help=f"Intervalo de confianza del 95 %: de {100 * r['cambio_anual_li']:+.0f} % a {100 * r['cambio_anual_ls']:+.0f} %. "
                          f"p = {r['p']:.3f}")
         c[2].metric("Promedio mensual observado", f"{r['promedio_mensual']:.1f}")
-        c[3].metric("Últimos 12 meses", r["ultimos12"] if r["ultimos12"] is not None else "—")
+        c[3].metric("Últimos 12 meses completos", r["ultimos12"] if r["ultimos12"] is not None else "—",
+                    help="Sin el mes en curso. Por eso puede ser distinto de los ERSP de 12 meses de Inicio y del Tablero, que "
+                         "cuentan hasta hoy.")
         pr = pd.DataFrame(r["proyecciones"])
         pr_vista = pd.DataFrame({"Horizonte": pr.horizonte.map(lambda h: f"Próximos {h} meses"),
                                  "ERSP esperados": pr.esperado.round(1),
@@ -783,7 +785,7 @@ def tab_verificar():
             p12 = r["proyecciones"][-1]["esperado"]
             st.write(f"Si no se hace nada, en los próximos 12 meses se esperan {p12:.0f} ERSP (intervalo del 95 %: "
                      f"{r['proyecciones'][-1]['li']:.0f} a {r['proyecciones'][-1]['ls']:.0f}), frente a {r['ultimos12']} de "
-                     f"los últimos 12 meses.")
+                     f"los últimos 12 meses completos, sin el mes en curso.")
         st.caption("Método: regresión de Poisson de los ERSP por mes sobre el tiempo, con la sobredispersión estimada "
                    f"(φ = {r['phi']:.2f}), e intervalos por simulación que incluyen la incertidumbre de la tendencia. Supone "
                    "que la tendencia de la serie continúa igual y no incluye el efecto de planes futuros. Con pocos ERSP por "
@@ -794,10 +796,10 @@ def tab_verificar():
             pe.insert(1, "evento", pe.id_ev.map(catalogo.nombre))
             st.dataframe(pe.rename(columns={"id_ev": "Id. Evento", "evento": "Evento", "meses": "Meses", "eventos": "ERSP",
                                             "tendencia": "Tendencia", "cambio_anual": "Cambio anual", "p": "p",
-                                            "ultimos12": "Últimos 12 meses", "p3": "Proyección 3 meses",
+                                            "ultimos12": "Últimos 12 meses completos", "p3": "Proyección 3 meses",
                                             "p6": "Proyección 6 meses", "p12": "Proyección 12 meses"}),
                          hide_index=True, width="stretch", column_order=["Id. Evento", "Evento", "ERSP", "Tendencia",
-                                                                         "Cambio anual", "p", "Últimos 12 meses",
+                                                                         "Cambio anual", "p", "Últimos 12 meses completos",
                                                                          "Proyección 3 meses", "Proyección 6 meses",
                                                                          "Proyección 12 meses"],
                          column_config={"Cambio anual": st.column_config.NumberColumn(format="percent"),

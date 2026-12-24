@@ -225,6 +225,7 @@ def test_cada_pestana_muestra_su_contenido(pagina):
 def test_la_carpeta_publica_esta_activa_y_la_pagina_lleva_el_guion():
     c = tomllib.loads((diseno.CARPETA / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
     assert c["server"]["enableStaticServing"] is True
+    assert c["client"]["toolbarMode"] == "minimal"               # sin el menú general, que está en inglés
     assert "diseno.GUION_PESTANAS" in APP.read_text(encoding="utf-8") and "ir-a-pestana" in diseno.GUION_PESTANAS
 
 

@@ -17,7 +17,8 @@ enableStaticServing = true
 gatherUsageStats = false
 
 [client]
-toolbarMode = "viewer"
+# El menú general de Streamlit está en inglés y permite cambiar el tema de la página: no se muestra.
+toolbarMode = "minimal"
 # En el navegador, un error no controlado muestra solo el tipo de excepción y un mensaje genérico; el mensaje completo,
 # que podría repetir texto, se imprime solo en la consola.
 showErrorDetails = "type"

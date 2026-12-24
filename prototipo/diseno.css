@@ -9,6 +9,18 @@
 
 /* ---------- página, barra superior y pestañas ---------- */
 [data-testid="stHeader"] {background: #fff; height: var(--alto-barra); min-height: var(--alto-barra); border-bottom: 1px solid var(--linea);}
+/* Dos controles en inglés de la biblioteca: el que detiene la carga y el menú de los gráficos, que además los abre con sus datos en
+   un editor externo. */
+[data-testid="stStatusWidget"] button, .vega-embed > details {display: none !important;}
+/* Textos fijos en inglés de la biblioteca, puestos en español. El tamaño máximo del archivo va en la etiqueta del campo. */
+[data-testid="InputInstructions"] > span:first-child, [data-testid="stFileUploaderDropzoneInstructions"] > div > span,
+[data-testid="stFileUploaderDropzone"] button {font-size: 0 !important;}
+[data-testid="InputInstructions"] > span:first-child::after {content: "Enter para aplicar"; font-size: .75rem;}
+[data-testid="stTextArea"] [data-testid="InputInstructions"] > span:first-child::after {content: "Ctrl + Enter para aplicar";}
+[data-testid="stForm"] [data-testid="InputInstructions"] > span:first-child::after {content: "Enter para enviar";}
+[data-testid="stForm"] [data-testid="stTextArea"] [data-testid="InputInstructions"] > span:first-child::after {content: "Ctrl + Enter para enviar";}
+[data-testid="stFileUploaderDropzoneInstructions"] > div > span:first-child::after {content: "Arrastrar el archivo aquí"; font-size: .95rem;}
+[data-testid="stFileUploaderDropzone"] button::after {content: "Buscar archivo"; font-size: .95rem;}
 [data-testid="stMainBlockContainer"] {padding: calc(var(--alto-barra) + 1rem) 3.25rem 3rem; max-width: 1360px; margin: 0 auto;}
 [data-testid="stElementContainer"]:has(> [data-testid="stIFrame"][height="0"]), [data-testid="stElementContainer"]:has(> iframe[height="0"]) {position: absolute; height: 0;}
 [data-testid="stTabs"] > div > div:first-child {position: sticky; top: var(--alto-barra); z-index: 90; background: #fff;}

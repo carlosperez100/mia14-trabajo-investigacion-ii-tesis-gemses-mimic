@@ -18,7 +18,7 @@ from sklearn.metrics import precision_score, recall_score
 from streamlit.testing.v1 import AppTest
 
 from prototipo import (almacen, anexo02_texto, aprendizaje as ap, contrato, detector, diseno, lote, modelo_demo, practica, revision,
-                       rutas)
+                       rutas, vista_aprendizaje)
 from prototipo.entrenar_local import construir_pipeline, entrenar
 from prototipo.vistas_ciclo import MOTIVOS_NO
 
@@ -748,13 +748,15 @@ def test_recorrido_completo_en_la_pagina(pagina):
     assert not at.exception and _boton(at, "Entrenar la versión").disabled
     at = _boton(at, "Cargar la tanda 1 (60 historias)").click().run()
     assert "Tanda 1 de práctica" in _avisos(at) and _boton(at, "Entrenar la versión").disabled
+    (flotante,) = [t.value for t in at.toast]                                      # el aviso completo queda arriba
+    assert flotante.startswith("Tanda 1 de práctica") and len(flotante) <= vista_aprendizaje.FLOTANTE
     at = _boton(at, "Simular las").click().run()
     assert "No las tomó una persona" in _avisos(at)
     at = _boton(at, "Entrenar la versión").click().run()
     assert not at.exception and "Versión 1 entrenada" in _avisos(at)
     _campo(at, "ap_nota_1").input("Marca menos por error.")
     at = _boton(at, "Aprobar y poner en uso").click().run()                       # “Revisor 1” no es un nombre
-    assert "se escribe en “Revisor”" in _avisos(at)
+    assert "se escribe en “Revisor”" in _avisos(at) and "se escribe en “Revisor”" in at.toast[0].value
     at = at.sidebar.text_input(key="revisor").input("Ana").run()
     _campo(at, "ap_nota_1").input(" ")
     at = _boton(at, "Aprobar y poner en uso").click().run()
@@ -765,6 +767,17 @@ def test_recorrido_completo_en_la_pagina(pagina):
     lateral = " ".join(e.proto.body for e in at.sidebar.get("html"))
     assert "versión\u00a01" in lateral and "Sin valor clínico" in lateral
     assert _cifra(at, "Historias que enseñan") == "55" and _cifra(at, "De ellas, nuevas") == "0"
+
+
+@pytest.mark.parametrize("texto,corto", [
+    ("Versión 1 en uso.", "Versión 1 en uso."),
+    ("Tanda 1 de práctica: 60 historias inventadas. El modelo en uso marcó 44. A “2 · Validar” pasaron esas y 16 no marcadas.",
+     "Tanda 1 de práctica: 60 historias inventadas. El modelo en uso marcó 44."),
+    ("Falta el modelo del Id. de Evento. Se rechaza.", "Falta el modelo del Id. de Evento. Se rechaza."),
+    ("palabra " * 20 + "final.", "palabra " * 11 + "palabra…")])
+def test_el_aviso_flotante_cabe_entero(texto, corto):
+    """Si no cabe, Streamlit lo corta y agrega un botón en inglés."""
+    assert vista_aprendizaje._corto(texto) == corto and len(corto) <= vista_aprendizaje.FLOTANTE
 
 
 def test_nadie_aprueba_en_la_pagina_una_version_que_no_vio(pagina):
