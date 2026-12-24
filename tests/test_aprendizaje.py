@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import threading
 import time
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -881,6 +882,27 @@ def test_nadie_vuelve_a_otra_version_que_lleva_el_mismo_numero(pagina):
         assert ap.en_uso(con)["version"] == 1
 
 
+def test_volver_al_inicial_no_retira_otra_version_de_mismo_numero(pagina):
+    """Ana ve en uso la versión 1 y elige el modelo inicial. Antes de que pulse, Luis pone en uso otra versión 1."""
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón", enterado=True)
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_volver").input("Vuelve el inicial.")
+    _otra_version_1(solo_el_id=True)
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Luis", "Razón", enterado=True)
+        otra = ap.identidad(ap.en_uso(con))
+    at = _boton(at, "Ponerla en uso").click().run()
+    with almacen.conexion() as con:
+        assert ap.identidad(ap.en_uso(con)) == otra
+    assert not at.exception and "La versión en uso cambió desde otra página" in _avisos(at)
+    _campo(at, "ap_nota_volver").input("Ahora sí se miró.")                          # el camino normal sigue igual
+    at = _boton(at, "Ponerla en uso").click().run()
+    with almacen.conexion() as con:
+        assert not at.exception and ap.en_uso(con) is None
+
+
 def test_la_tecla_intro_no_decide_nada(pagina):
     """En la decisión de una versión, en la vuelta atrás y al validar, la tecla Intro no envía el formulario."""
     at = pagina("candidata")
@@ -968,6 +990,43 @@ def test_si_la_base_esta_ocupada_la_pagina_lo_dice_y_no_cambia_nada(pagina, monk
         assert len(ap.versiones(con)) == 1 and con.execute("SELECT COUNT(*) FROM epicrisis").fetchone()[0] == 60
         assert almacen.identificados(con, practica=True).set_index("id").estado[i] == "pendiente"
     assert ap.reiniciar(todo=True)[:2] == (1, 60)
+
+
+def test_con_la_base_ocupada_cada_boton_que_escribe_lo_dice(pagina, monkeypatch):
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        almacen.cargar_historial_demo(con, *modelo_demo.historial_demo(date.today()))
+        planes = almacen.planes(con)
+    monkeypatch.setattr(almacen, "ESPERA", 0.1)
+    casos = [("2 · Validar", "Volver a pendiente", lambda: at.radio(key="va_vista").set_value("Confirmados").run()),
+             ("2 · Validar", "Agregar a la lista", lambda: next(s for s in at.selectbox if str(s.key).startswith("va_add_ev_")).select(202).run()),
+             ("4 · Gestionar", "Guardar el avance", lambda: at.selectbox(key="pl_sel").set_value(int(planes[planes.estado != "gestionado"].id.iloc[0])).run()),
+             ("4 · Gestionar", "Reabrir el plan", lambda: at.selectbox(key="pl_sel").set_value(int(planes[planes.estado == "gestionado"].id.iloc[0])).run())]
+    for pestana, boton, preparar in casos:
+        at = at.run()
+        at = preparar()
+        otra = sqlite3.connect(almacen.ruta_base())
+        lee = otra.execute("SELECT texto FROM epicrisis")
+        lee.fetchone()                                                             # otra conexión sigue leyendo
+        at = next(b for b in _pestana(at, pestana).button if b.label.startswith(boton)).click().run()
+        lee.close()
+        otra.close()
+        assert not at.exception and "no se cambió nada" in " ".join(e.value for e in _pestana(at, pestana).error), boton
+
+
+def test_si_no_se_pueden_guardar_los_archivos_de_la_version_se_dice(etapa, monkeypatch):
+    etapa("decidida")
+    guardar = ap.entrenar
+
+    def sin_permiso(*args, **kw):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(ap, "entrenar", sin_permiso)
+    with pytest.raises(ap.ErrorAprendizaje, match="El modelo en uso no cambió"):
+        ap.entrenar_candidata("Ana")
+    with almacen.conexion() as con:
+        assert ap.versiones(con).empty
+    monkeypatch.setattr(ap, "entrenar", guardar)
+    assert ap.entrenar_candidata("Ana") == 1                                       # y después se puede entrenar
 
 
 def test_la_pagina_exige_declarar_que_una_medida_empeora(pagina):
@@ -1089,13 +1148,16 @@ def test_demostracion_igual_en_cualquier_computadora(etapa, monkeypatch):
 
 
 def test_un_ejemplo_detectado_solo_dice_su_puntaje_en_la_demostracion(pagina):
-    """En “1 · Identificar” las variables salen del texto y DEMO-02 da 0.465. La página dice que en la demostración da 0.481. Si el
-    texto cambia, ya no es el ejemplo."""
+    """En “1 · Identificar” las variables salen del texto y DEMO-02 da 0.465. La página dice que en la demostración da 0.481. Si
+    cambian el texto, los códigos o su versión, ya no es el ejemplo."""
     at = pagina("inicial").selectbox(key="ejemplo_sel").select("DEMO-02").run()
     texto = at.text_area(key="f_texto").value.replace("\r\n", "\n")                  # como lo puede devolver el navegador
-    for agregado, origen in (("", "demo"), ("\nCaída desde la cama el día 3.", "usuario")):
-        at = at.selectbox(key="ejemplo_sel").select("DEMO-02").run()
+    codigos = at.text_input(key="f_codigos").value
+    for agregado, otro_codigo, version, origen in (("", "", 10, "demo"), ("\nCaída desde la cama el día 3.", "", 10, "usuario"),
+                                                   ("", "; W06", 10, "usuario"), ("", "", 9, "usuario"), ("", "", 10, "demo")):
         at.text_area(key="f_texto").set_value(texto + agregado)
+        at.text_input(key="f_codigos").set_value(codigos + otro_codigo)
+        at.radio(key="f_version").set_value(version)
         at.checkbox(key="f_reemplazar").check()
         at = next(b for b in at.button if b.label == "Detectar").click().run()
         puntaje = next(m.value for m in at.metric if m.label == "Probabilidad")

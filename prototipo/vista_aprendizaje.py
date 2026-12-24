@@ -424,8 +424,8 @@ def _volver(versiones, vigente):
     if not opciones:
         st.caption("Ninguna otra versión estuvo en uso.")
         return
-    lista = hashlib.sha256(repr([(v, vistas.get(v)) for v in opciones]).encode()).hexdigest()[:12]
-    with st.form(f"ap_volver_{lista}", enter_to_submit=False):                   # si la lista cambia, se vuelve a elegir
+    lista = hashlib.sha256(repr([_identidad(vigente), vistas]).encode()).hexdigest()[:12]
+    with st.form(f"ap_volver_{lista}", enter_to_submit=False):                   # si la lista o la versión en uso cambian, se vuelve a elegir
         v = st.selectbox("Volver a", opciones, format_func=nombre_version)
         nota = st.text_input("Razón (obligatoria)", key="ap_nota_volver")
         if st.form_submit_button("Ponerla en uso"):

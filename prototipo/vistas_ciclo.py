@@ -467,10 +467,13 @@ def _panel_validacion(f, id_ide, texto_de):
                    if f.estado == "confirmado" else f"No confirmado: {f.motivo}")
             st.info(f"{txt}. Validó: {diseno.plano(f.revisor)} ({f.fecha_decision}).")
             if st.button("Volver a pendiente", key=f"va_reab_{id_ide}"):
-                with almacen.conexion() as con:
-                    almacen.volver_a_pendiente(con, id_ide, _revisor())
-                _avisar("validar", "info", f"El evento N.° {id_ide} volvió a pendiente; si estaba confirmado, salió de la Matriz.")
-                st.rerun()
+                try:
+                    with almacen.conexion() as con:
+                        almacen.volver_a_pendiente(con, id_ide, _revisor())
+                    _avisar("validar", "info", f"El evento N.° {id_ide} volvió a pendiente; si estaba confirmado, salió de la Matriz.")
+                    st.rerun()
+                except FALLAS as e:
+                    st.error(str(e))
         ids = catalogo.eventos().index.tolist()
         defecto = int(f.id_ev_final) if pd.notna(f.id_ev_final) else (int(f.id_ev) if pd.notna(f.id_ev) else None)
         serv = str(((ep or {}).get("variables") or {}).get("servicio") or "")
@@ -511,10 +514,13 @@ def _panel_validacion(f, id_ide, texto_de):
             nuevo = st.selectbox("Id. de Evento", ids, index=None, format_func=catalogo.etiqueta, key=f"va_add_ev_{id_ide}",
                                  placeholder="Elegir el evento")
             if st.button("Agregar a la lista de validación", key=f"va_add_{id_ide}", disabled=nuevo is None):
-                with almacen.conexion() as con:
-                    n = almacen.agregar_identificado(con, f.id_epicrisis, nuevo, _revisor())
-                _avisar("validar", "success", f"Se agregó el evento N.° {n} ({_etq(nuevo)}) a la historia {diseno.plano(f.id_epicrisis)}.")
-                st.rerun()
+                try:
+                    with almacen.conexion() as con:
+                        n = almacen.agregar_identificado(con, f.id_epicrisis, nuevo, _revisor())
+                    _avisar("validar", "success", f"Se agregó el evento N.° {n} ({_etq(nuevo)}) a la historia {diseno.plano(f.id_epicrisis)}.")
+                    st.rerun()
+                except FALLAS as e:
+                    st.error(str(e))
 
 
 # ---------------------------------------------------------------- gestionar
@@ -579,12 +585,15 @@ def _detalle_plan(p, id_plan, hoy):
                                  disabled=[c for c in t.columns if c not in ("% completo",)],
                                  column_config={"id": None, "% completo": st.column_config.NumberColumn(min_value=0, max_value=100, step=10)})
         if st.button("Guardar el avance", key=f"pl_av_{id_plan}"):
-            with almacen.conexion() as con:
-                avance = pd.to_numeric(editado["% completo"], errors="coerce").fillna(0)   # celda vacía = 0
-                for (_, r), a in zip(editado.iterrows(), avance):
-                    almacen.avance_actividad(con, int(r["id"]), int(a), _revisor())
-            _avisar("gestionar", "success", "Avance guardado.")
-            st.rerun()
+            try:
+                with almacen.conexion() as con:
+                    avance = pd.to_numeric(editado["% completo"], errors="coerce").fillna(0)   # celda vacía = 0
+                    for (_, r), a in zip(editado.iterrows(), avance):
+                        almacen.avance_actividad(con, int(r["id"]), int(a), _revisor())
+                _avisar("gestionar", "success", "Avance guardado.")
+                st.rerun()
+            except FALLAS as e:
+                st.error(str(e))
         st.download_button("Descargar el plan (Excel, formato del Anexo N.° 04)", _excel_plan(p, id_plan, act),
                            f"plan_accion_{id_plan}.xlsx",
                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", on_click="ignore",
@@ -625,9 +634,12 @@ def _detalle_plan(p, id_plan, hoy):
                 except FALLAS as e:
                     st.error(str(e))
     elif st.button("Reabrir el plan", key=f"pl_reab_{id_plan}"):
-        with almacen.conexion() as con:
-            almacen.reabrir_plan(con, id_plan, _revisor())
-        st.rerun()
+        try:
+            with almacen.conexion() as con:
+                almacen.reabrir_plan(con, id_plan, _revisor())
+            st.rerun()
+        except FALLAS as e:
+            st.error(str(e))
 
 
 def _excel_plan(p, id_plan, act):

@@ -199,12 +199,11 @@ def _prefill_ejemplo():
 
 
 def _ejemplo_sin_cambios(ep):
-    """El ejemplo inventado, con los datos de su archivo, si la historia es uno de ellos sin cambios. Se comparan las palabras, porque
-    el navegador puede cambiar los saltos de línea."""
-    for fila in ejemplos().to_dict("records"):
-        if fila["id_epicrisis"] == ep.id_epicrisis and fila["texto"].split() == ep.texto.split():
-            return contrato.desde_fila(fila)
-    return None
+    """El ejemplo inventado, con los datos de su archivo, si la historia es uno de ellos sin cambios en el texto ni en los códigos.
+    Del texto se comparan las palabras, porque el navegador puede cambiar los saltos de línea."""
+    def datos(x):
+        return x.id_epicrisis, x.texto.split(), x.codigos_cie, x.version_cie
+    return next((e for e in map(contrato.desde_fila, ejemplos().to_dict("records")) if datos(e) == datos(ep)), None)
 
 
 def _detectar_una():

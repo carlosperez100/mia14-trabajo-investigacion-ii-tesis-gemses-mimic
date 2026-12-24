@@ -367,6 +367,9 @@ def entrenar_candidata(responsable, declaradas=()):
             _anotar(con, version, "entrenada", responsable, f"Historias decididas: {len(d)}; nuevas: {len(nuevas)}"
                     + (f"; cargadas por usuarios y declaradas inventadas: {n_usuarios}" if n_usuarios else ""))
         return version
+    except OSError as e:
+        raise ErrorAprendizaje("No se pudieron guardar los archivos de la versión: otro programa tiene uno en uso o falta espacio en el "
+                               "disco. El modelo en uso no cambió.") from e
     finally:
         _CANDADO.release()
 
