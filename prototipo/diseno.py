@@ -104,8 +104,14 @@ def nota_fotos():
 def plano(texto):
     """Texto que escribió una persona, para mostrarlo tal cual dentro de Markdown: sin enlaces, imágenes ni formato. Una dirección
     web o de correo se vuelve enlace aunque lleve signos escapados. Por eso se le intercala un carácter invisible (U+2060)."""
-    escapado = re.sub(r"([\\`*_\[\]!<>$~|#])", r"\\\1", str(texto))
+    escapado = re.sub(r"([\\`*_\[\]!<>$~|#&])", r"\\\1", str(texto))
     return re.sub(r":(?=\S)|@(?=\S)|www(?=\.)", lambda m: m.group() + "\u2060", escapado, flags=re.I)
+
+
+def texto_clinico(texto, clase=""):
+    """El texto de una historia clínica, letra por letra. Va con st.html: con st.markdown, lo que sigue a una línea en blanco se
+    interpreta como formato, y un “#”, un “*” o un “$” cambian lo que lee quien valida."""
+    return f'<div class="epicrisis notranslate{" " + clase if clase else ""}" translate="no">{html.escape(str(texto))}</div>'
 
 
 def _img(nombre, alt="", ansiosa=False):

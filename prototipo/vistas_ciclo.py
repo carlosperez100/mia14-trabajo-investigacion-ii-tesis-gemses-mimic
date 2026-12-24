@@ -4,7 +4,6 @@ VISTAS DEL CICLO DE GESTIÓN (Streamlit): portada, tablero, validación de los e
 acción y verificación con proyección. Las llama prototipo/app.py; el cálculo está en almacen.py y ciclo.py, y el aspecto,
 en diseno.py.
 """
-import html
 import io
 import json
 from datetime import date
@@ -17,6 +16,7 @@ from . import almacen, aprendizaje, catalogo, ciclo, diseno, gemses, interoperab
 
 MOTIVOS_NO = [*revision.MOTIVOS_SIN_EVENTO.values(), revision.MOTIVO_NINGUN_EVENTO, revision.MOTIVO_OTRO_EVENTO,
               revision.MOTIVO_NOTIFICADO, "Otro"]
+FALLAS = (ValueError, almacen.BaseOcupada)               # una regla que no se cumple o la base ocupada: se muestra el mensaje
 # Paleta GEMSES: esmeralda, oro, azul marino y aqua, los colores de marca. Las series van en orden fijo y pasaron el
 # validador de la guía de visualización (separación mínima entre vecinos: ΔE 16.1 con daltonismo y 17.4 en visión
 # normal). La naturaleza conserva su color aunque cambie el filtro; las que no están en la lista van como “Otras”.
@@ -450,8 +450,7 @@ def _panel_validacion(f, id_ide, texto_de):
     with col1:
         st.markdown(f"**Historia clínica {diseno.plano(f.id_epicrisis)}**")
         if ep:
-            st.markdown(f'<div class="epicrisis hoja">{html.escape(ep["texto"])}</div>', unsafe_allow_html=True)
-            v = ep.get("variables") or {}
+            st.html(diseno.texto_clinico(ep["texto"], "hoja"))
             if ep.get("codigos_cie"):
                 st.caption("Códigos CIE del alta: " + diseno.plano("; ".join(ep["codigos_cie"])))
     with col2:
@@ -492,7 +491,7 @@ def _panel_validacion(f, id_ide, texto_de):
                     _avisar("validar", "success", f"Evento N.° {id_ide} confirmado: {_etq(id_ev)}. "
                             + ("Puede servir de ejemplo para el aprendizaje." if es_practica else "Ya cuenta en la Matriz."))
                     st.rerun()
-                except ValueError as e:
+                except FALLAS as e:
                     st.error(str(e))
         with st.form(f"va_no_{id_ide}", enter_to_submit=False):
             st.markdown("**No confirmar el evento**")
@@ -506,7 +505,7 @@ def _panel_validacion(f, id_ide, texto_de):
                             + (" Si falta el evento correcto, se busca esta historia en “No confirmados” y se agrega ahí."
                                if motivo == revision.MOTIVO_OTRO_EVENTO else ""))
                     st.rerun()
-                except ValueError as e:
+                except FALLAS as e:
                     st.error(str(e))
         with st.expander("Agregar un evento que el sistema no identificó en esta historia"):
             nuevo = st.selectbox("Id. de Evento", ids, index=None, format_func=catalogo.etiqueta, key=f"va_add_ev_{id_ide}",
@@ -609,7 +608,7 @@ def _detalle_plan(p, id_plan, hoy):
                                                                  "costo": costo, "avance": 0})
                     _avisar("gestionar", "success", "Actividad agregada.")
                     st.rerun()
-                except ValueError as e:
+                except FALLAS as e:
                     st.error(str(e))
     if p.estado != "gestionado":
         with st.form(f"pl_cerrar_{id_plan}"):
@@ -623,7 +622,7 @@ def _detalle_plan(p, id_plan, hoy):
                     _avisar("gestionar", "success", f"El plan N.° {id_plan} figura como gestionado. La verificación del resultado empieza: "
                                        "si el evento reaparece en los 3 meses siguientes, la gestión no fue efectiva.")
                     st.rerun()
-                except ValueError as e:
+                except FALLAS as e:
                     st.error(str(e))
     elif st.button("Reabrir el plan", key=f"pl_reab_{id_plan}"):
         with almacen.conexion() as con:
@@ -705,7 +704,7 @@ def _nuevo_plan(m, hoy):
                         actividades)
                 _avisar("gestionar", "success", f"Plan N.° {n} registrado.")
                 st.rerun()
-            except ValueError as e:
+            except FALLAS as e:
                 st.error(str(e))
 
 

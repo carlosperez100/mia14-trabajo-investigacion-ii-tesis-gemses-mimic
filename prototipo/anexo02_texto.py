@@ -135,6 +135,7 @@ def cargar(ruta, sha_principal, huella_esperada=None):
         ficha = json.loads(ruta_ficha.read_text(encoding="utf-8"))
     except ValueError as e:
         raise ErrorAnexo02("La ficha del modelo del Id. de Evento no se puede leer: no se abre.") from e
+    ficha = ficha if isinstance(ficha, dict) else {}
     datos = ruta.read_bytes()
     huella = hashlib.sha256(datos).hexdigest()
     if ficha.get("tipo") != TIPO or ficha.get("sha256") != huella:

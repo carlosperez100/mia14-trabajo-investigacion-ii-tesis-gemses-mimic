@@ -13,7 +13,6 @@ detiene si la dirección de escucha es otra, salvo en el contenedor. No muestra 
 modelo. En el servidor de demostración (PROTOTIPO_SERVIDOR=1, prototipo/compose.vps.yml) usa solo el modelo de
 demostración y avisa que no se ingresen epicrisis reales.
 """
-import html
 import io
 import json
 import os
@@ -183,7 +182,7 @@ def _borrar_todo():
     st.session_state.pop("ap_vista", None)
     try:
         versiones, n_e, n_v = aprendizaje.reiniciar(todo=True)   # las versiones aprendidas también guardan historias
-    except almacen.BaseOcupada as e:
+    except (almacen.BaseOcupada, aprendizaje.ErrorAprendizaje) as e:
         avisar("aviso_lateral", "error", str(e))
         return
     aprendidas = f"; también {versiones} {'versión aprendida' if versiones == 1 else 'versiones aprendidas'}" if versiones else ""
@@ -595,9 +594,9 @@ def tab_revision():
     fila = t[t.id_epicrisis == sel].iloc[0]
     izq, der = st.columns([1.05, 1])
     with izq:
-        st.markdown(f"**{sel}** · probabilidad {fila.probabilidad:.3f} · {fila.cola}")
+        st.markdown(f"**{diseno.plano(sel)}** · probabilidad {fila.probabilidad:.3f} · {fila.cola}")
         with st.container(height=560, border=True):
-            st.markdown(f'<div class="epicrisis notranslate" translate="no">{html.escape(ep["texto"])}</div>', unsafe_allow_html=True)
+            st.html(diseno.texto_clinico(ep["texto"]))
         with st.expander("Datos de la hospitalización y códigos (solo lectura)"):
             v = {contrato.ETIQUETAS[k]: x for k, x in ep["variables"].items() if not contrato.vacio(x)}
             st.write(v or "Sin variables registradas.")

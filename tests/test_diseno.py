@@ -2,6 +2,7 @@
 """Pruebas del aspecto de la interfaz (diseno.py, diseno.css y static/): cada imagen tiene autoría, la página funciona con las
 fotos y sin ellas, no pide archivos a otros sitios, los textos se escapan y los conteos de la portada son los del tablero. Las
 fotos no están en el repositorio, por su licencia. Solo datos inventados."""
+import html
 import re
 import tomllib
 from pathlib import Path
@@ -143,14 +144,14 @@ def test_los_textos_se_escapan():
 
 
 # lo que Markdown y la biblioteca vuelven enlace, imagen, dibujo o ícono
-CON_FORMATO = re.compile(r"(?<!\\)\[|!\[|https?://|www\.|\w@\w|:[a-z+-][\w/+-]*:", re.I)
+CON_FORMATO = re.compile(r"(?<!\\)\[|!\[|https?://|www\.|\w@\w|:[a-z+-][\w/+-]*:|(?<!\\)&\w+;", re.I)
 
 
 def test_lo_que_escribe_una_persona_se_muestra_tal_cual(pagina):
     """El servicio y el nombre de quien valida son texto libre: ni enlaces ni imágenes de otro sitio."""
     imagen, enlace = "![x](http://otro.example/x.png)", "[Ana](http://otro.example)"
     assert diseno.plano("Cirugía 2.º piso") == "Cirugía 2.º piso" and diseno.plano("**Ana**") == r"\*\*Ana\*\*"
-    for suelto in (enlace, "Ana https://otro.example", "WWW.otro.example", "ana@otro.example", ":smile:", ":material/home:"):
+    for suelto in (enlace, "Ana https://otro.example", "WWW.otro.example", "ana@otro.example", ":smile:", ":material/home:", "PA &lt;90"):
         visible = diseno.plano(suelto)
         assert CON_FORMATO.search(suelto) and not CON_FORMATO.search(visible) and re.sub(r"[\\\u2060]", "", visible) == suelto
     at = pagina.button(key="inicio_demo").click().run()
@@ -167,11 +168,14 @@ def test_lo_que_trae_un_archivo_se_muestra_tal_cual(pagina):
     """El identificador y las variables de un archivo también son texto libre. “www.otro.example” es un identificador válido."""
     ide, malo = "www.otro.example", "[Ana](http://otro.example)"
     assert contrato.id_valido(ide)
-    ep = contrato.Epicrisis(ide, "Historia clínica inventada de prueba.", {"servicio": malo})
+    texto = modelo_demo.tabla_demo().texto.iloc[0] + f"\n\n# Nota\n1. {malo} **x**, $5 y $6, <90"
+    ep = contrato.Epicrisis(ide, texto, {"servicio": malo})
+    det = detector.cargar(rutas.ruta_modelo_demo())
     with almacen.conexion() as con:
-        almacen.guardar_epicrisis(con, ep, "lote")
+        almacen.guardar_lote(con, [ep], detector.detectar(det, [ep])[0], "lote")
+        con.execute("DELETE FROM identificados")
         con.execute("INSERT INTO identificados (id_epicrisis, id_ev, fuente, creado) VALUES (?, 202, 'texto', '2026-12-24')", (ide,))
-    vistos = detector.categorias_no_vistas(detector.cargar(rutas.ruta_modelo_demo()), [ep])
+    vistos = detector.categorias_no_vistas(det, [ep])
     assert len(vistos) == 1 and malo in vistos[0]
     leido = {"dets": [], "errores": {ide: [malo]}, "omitidas": [ide], "avisos": vistos}
     informe = dict.fromkeys(("recursos", "hospitalizaciones", "con_texto", "con_resumen_alta_loinc", "con_codigos_cie"), 1)
@@ -180,13 +184,15 @@ def test_lo_que_trae_un_archivo_se_muestra_tal_cual(pagina):
              ("HL7 FHIR R4", "res_fhir", leido | {"informe": informe | {"sin_texto": [ide]}}, 4),
              ("Base de datos de historias clínicas", "res_bd", leido, 3),
              ("Base de datos de historias clínicas", "res_bd", {"error": malo}, 1)]
-    at = pagina
+    at = pagina.toggle(key="va_detalle").set_value(True).run()                       # con el registro detallado a la vista
     for modo, clave, resultado, n in casos:
         at.session_state[clave] = resultado
         at = at.radio(key="modo_entrada").set_value(modo).run()
         textos = [e.value for tipo in ("error", "warning", "caption", "info", "markdown") for e in at.get(tipo) if "otro" in e.value]
-        assert not at.exception and len(textos) == n + 1, modo                      # y el título de la historia por validar
+        assert not at.exception and len(textos) == n + 2, modo                      # y el título de la historia, en “2 · Validar” y en su detalle
         assert not any(CON_FORMATO.search(t) for t in textos), modo
+    hojas = [e.proto.body for e in at.get("html") if 'class="epicrisis' in e.proto.body]
+    assert len(hojas) == 2 and all(html.escape(texto) in h for h in hojas)          # el texto clínico, letra por letra
 
 
 def test_cada_pieza_abre_su_pestana():

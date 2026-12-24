@@ -73,7 +73,7 @@ src/
  ├── perfil_liberadas.py      # perfil de las liberadas frente a las negativas y las positivas CIE-10 del corpus, sin modelo (semana 7)
  └── utils.py                 # configuración, logging y hash
 prototipo/                    # prototipo del sistema: detección, revisión y Matriz de Priorización GEMSES (ver prototipo/README.md)
-tests/                        # 211 pruebas del prototipo (pytest)
+tests/                        # 218 pruebas del prototipo (pytest)
 config/config.yaml            # semilla, split e hiperparámetros
 logs/                         # logs por etapa, metrics_baseline.txt, metrics_eda.txt, metrics_fe.txt, metrics_datos.txt, metrics_hp.txt, metrics_importancia.txt, metrics_d3.txt, metrics_hp_pruning.txt y hpo_runs.csv (registro de los ensayos de las semanas 7 y 8)
 reportes/                     # resultados en JSON y CSV, y figuras

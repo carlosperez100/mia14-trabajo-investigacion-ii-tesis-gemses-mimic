@@ -76,13 +76,13 @@ def _hacer(accion, *args, exito=None, **kw):
 
 
 def _identidad(fila):
-    """Número y huella de una versión. El número solo no basta: al empezar de nuevo, vuelve a contar desde la 1."""
-    return (int(fila["version"]), fila["sha256"]) if fila else (ap.INICIAL, None)
+    """Número e identidad de una versión. El número solo no basta: al empezar de nuevo, vuelve a contar desde la 1."""
+    return (int(fila["version"]), ap.identidad(fila)) if fila else (ap.INICIAL, None)
 
 
 def _cambio_en_otra_pagina(vigente, candidata):
     """Dice si otra página decidió la candidata que se miraba o cambió la versión en uso. Lo que se pulsó aquí no tiene efecto,
-    porque los botones llevan el número y la huella de su versión: nadie aprueba una que no vio."""
+    porque los botones llevan el número y la identidad de su versión: nadie aprueba una que no vio."""
     ahora = _identidad(vigente), _identidad(candidata)
     antes = st.session_state.get("ap_vista") or ahora
     st.session_state["ap_vista"] = ahora
@@ -322,10 +322,10 @@ def _cambios(c):
 
 
 def _decidir(candidata, comparacion, sirve):
-    """Formulario con el número y la huella de la versión: lo que se pulsa vale solo para la que se está mirando. La tecla Intro no
-    aprueba."""
-    v, huella = _identidad(candidata)
-    clave = f"{v}_{huella[:12]}"
+    """Formulario con el número y la identidad de la versión: lo que se pulsa vale solo para la que se está mirando. La tecla Intro
+    no aprueba."""
+    v, vista = _identidad(candidata)
+    clave = f"{v}_{vista[:12]}"
     peores = ap.empeora(comparacion) if sirve else []
     quien = ("Falta el nombre de quien decide: se escribe en “Revisor”, en la barra lateral" if ap.falta_nombre(_revisor())
              else f"Responsable: {diseno.plano(_revisor())} (se cambia en la barra lateral)")
@@ -340,11 +340,11 @@ def _decidir(candidata, comparacion, sirve):
         si = c1.form_submit_button("Aprobar y poner en uso", type="primary", width="stretch", disabled=not sirve)
         no = c2.form_submit_button("Rechazar", width="stretch")
     if si:
-        _hacer(ap.aprobar, v, _revisor(), nota, enterado, huella=huella, exito=f"{nombre_version(v)} en uso desde la próxima carga. Las historias ya "
-               "cargadas conservan la probabilidad con que se identificaron.")
+        _hacer(ap.aprobar, v, _revisor(), nota, enterado, vista=vista, exito=f"{nombre_version(v)} en uso desde la próxima carga. Las "
+               "historias ya cargadas conservan la probabilidad con que se identificaron.")
         st.rerun()
     if no:
-        _hacer(ap.rechazar, v, _revisor(), nota, huella=huella, exito=f"{nombre_version(v)} rechazada. El modelo en uso no cambió, y las "
+        _hacer(ap.rechazar, v, _revisor(), nota, vista=vista, exito=f"{nombre_version(v)} rechazada. El modelo en uso no cambió, y las "
                "decisiones siguen disponibles para la próxima candidata.")
         st.rerun()
 
@@ -419,17 +419,17 @@ def _versiones(versiones, vigente, historial, seguimiento):
 
 
 def _volver(versiones, vigente):
-    huellas = {int(f.version): f.sha256 for f in versiones[versiones.estado == "anterior"].itertuples()}
-    opciones = ([ap.INICIAL] if vigente else []) + list(huellas)
+    vistas = dict(_identidad(f) for f in versiones[versiones.estado == "anterior"].to_dict("records"))
+    opciones = ([ap.INICIAL] if vigente else []) + list(vistas)
     if not opciones:
         st.caption("Ninguna otra versión estuvo en uso.")
         return
-    lista = hashlib.sha256(repr([(v, huellas.get(v)) for v in opciones]).encode()).hexdigest()[:12]
+    lista = hashlib.sha256(repr([(v, vistas.get(v)) for v in opciones]).encode()).hexdigest()[:12]
     with st.form(f"ap_volver_{lista}", enter_to_submit=False):                   # si la lista cambia, se vuelve a elegir
         v = st.selectbox("Volver a", opciones, format_func=nombre_version)
         nota = st.text_input("Razón (obligatoria)", key="ap_nota_volver")
         if st.form_submit_button("Ponerla en uso"):
-            _hacer(ap.volver, v, _revisor(), nota, huella=huellas.get(v), exito=f"{nombre_version(v)} en uso otra vez.")
+            _hacer(ap.volver, v, _revisor(), nota, vista=vistas.get(v), exito=f"{nombre_version(v)} en uso otra vez.")
             st.rerun()
 
 

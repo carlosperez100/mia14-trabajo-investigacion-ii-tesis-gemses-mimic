@@ -752,15 +752,20 @@ def _formularios(bloque):
     return r
 
 
-def _otra_version_1(cambios=25):
-    """Alguien empieza de nuevo, decide la misma tanda de otra manera y entrena otra versión, que vuelve a ser la 1."""
+def _otra_version_1(solo_el_id):
+    """Alguien empieza de nuevo, decide la misma tanda de otra manera y entrena otra versión, que vuelve a ser la 1. Si solo cambian
+    los Id. de Evento, el modelo principal sale igual y el segundo no."""
     ap.reiniciar()
     ap.cargar_practica()
     ap.simular_decisiones()
     with almacen.conexion() as con:
         ide = almacen.identificados(con, practica=True)
-        for i in ide[ide.estado == "confirmado"].id.head(cambios):
-            almacen.no_confirmar(con, int(i), SIN["C1"], "Luis")
+        for f in ide[ide.estado == "confirmado"].head(None if solo_el_id else 25).itertuples():
+            if solo_el_id:
+                almacen.volver_a_pendiente(con, int(f.id), "Luis")
+                almacen.confirmar(con, int(f.id), 202 if f.id_ev_final == 602 else 602, "Hospitalización", "MEDICINA", "2026-12-24", "Luis")
+            else:
+                almacen.no_confirmar(con, int(f.id), SIN["C1"], "Luis")
     assert ap.entrenar_candidata("Luis") == 1
 
 
@@ -825,22 +830,24 @@ def test_nadie_aprueba_en_la_pagina_una_version_que_no_vio(pagina):
     assert "ya se decidió" in _avisos(at.run())
 
 
-def test_nadie_aprueba_otra_version_que_lleva_el_mismo_numero(pagina):
+@pytest.mark.parametrize("solo_el_id", [False, True])
+def test_nadie_aprueba_otra_version_que_lleva_el_mismo_numero(pagina, solo_el_id):
     """Ana mira la versión 1. Luis empieza de nuevo y entrena otra, que también es la 1. El botón de Ana no aprueba la de Luis."""
     at = pagina("candidata")
     at = at.sidebar.text_input(key="revisor").input("Ana").run()
     _campo(at, "ap_nota_1").input("Marca menos por error.")
     with almacen.conexion() as con:
-        vista = ap.candidata(con)["sha256"]
-    _otra_version_1()
+        vista = dict(ap.candidata(con))
+    _otra_version_1(solo_el_id)
     with almacen.conexion() as con:
-        assert ap.candidata(con)["sha256"] != vista
+        otra = dict(ap.candidata(con))
+        assert (otra["sha256"] == vista["sha256"]) == solo_el_id and otra["sha256_anexo02"] != vista["sha256_anexo02"]
         for accion in (ap.aprobar, ap.rechazar):                                   # la regla tampoco lo permite
             with pytest.raises(ap.ErrorAprendizaje, match="ya no espera una decisión"):
-                accion(con, 1, "Ana", "Razón", huella=vista)
+                accion(con, 1, "Ana", "Razón", vista=ap.identidad(vista))
     at = _boton(at, "Aprobar y poner en uso").click().run()
     with almacen.conexion() as con:
-        assert ap.en_uso(con) is None and ap.candidata(con)["sha256"] != vista
+        assert ap.en_uso(con) is None and dict(ap.candidata(con)) == otra
     assert not at.exception and "Versión 1 ya se decidió o se borró desde otra página" in _avisos(at)
     _campo(at, "ap_nota_1").input("Ahora sí se miró.")
     at = _boton(at, "Aprobar y poner en uso").click().run()
@@ -848,25 +855,30 @@ def test_nadie_aprueba_otra_version_que_lleva_el_mismo_numero(pagina):
         next(c for c in _pestana(at).checkbox if c.label.startswith("Se conoce este resultado")).check()
         at = _boton(at, "Aprobar y poner en uso").click().run()
     with almacen.conexion() as con:
-        assert not at.exception and ap.en_uso(con)["sha256"] != vista
+        assert not at.exception and ap.identidad(ap.en_uso(con)) == ap.identidad(otra)
 
 
 def test_nadie_vuelve_a_otra_version_que_lleva_el_mismo_numero(pagina):
-    """Ana elige volver a la versión 1. Antes de que pulse, otra versión 1 reemplaza a la que veía."""
+    """Ana elige volver a la versión 1. Antes de que pulse, otra versión 1, que también estuvo en uso, reemplaza a la que veía."""
+    def estuvo_en_uso(quien):
+        with almacen.conexion() as con:
+            ap.aprobar(con, 1, quien, "Razón", enterado=True)
+            ap.volver(con, 0, quien, "Se revisa")
+            return ap.identidad(con.execute("SELECT * FROM versiones_modelo").fetchone())
     at = pagina("candidata")
-    with almacen.conexion() as con:
-        ap.aprobar(con, 1, "Ana", "Razón")
-        ap.volver(con, 0, "Ana", "Se revisa")
-        vista = con.execute("SELECT sha256 FROM versiones_modelo").fetchone()[0]
+    vista = estuvo_en_uso("Ana")
     at = at.sidebar.text_input(key="revisor").input("Ana").run()
     _campo(at, "ap_nota_volver").input("Vuelve la 1.")
+    _otra_version_1(solo_el_id=True)
+    otra = estuvo_en_uso("Luis")
     with almacen.conexion() as con:
-        con.execute("UPDATE versiones_modelo SET sha256 = 'otra'")
         with pytest.raises(ap.ErrorAprendizaje, match="ya estuvo en uso"):
-            ap.volver(con, 1, "Ana", "Razón", huella=vista)
+            ap.volver(con, 1, "Ana", "Razón", vista=vista)
     at = _boton(at, "Ponerla en uso").click().run()
     with almacen.conexion() as con:
         assert not at.exception and ap.en_uso(con) is None
+        ap.volver(con, 1, "Ana", "Ahora sí se miró", vista=otra)
+        assert ap.en_uso(con)["version"] == 1
 
 
 def test_la_tecla_intro_no_decide_nada(pagina):
@@ -906,20 +918,55 @@ def test_no_se_vuelve_a_un_modelo_inicial_que_no_abre(pagina):
     assert not at.exception and _pestana(at).error and "en uso otra vez" not in _avisos(at)
 
 
-def test_si_la_base_esta_ocupada_la_pagina_lo_dice_y_no_borra_nada(pagina, monkeypatch):
+@pytest.mark.parametrize("contenido", [b"[]", b"{}", b"", b"\xff\xfe"])
+def test_una_ficha_dañada_del_segundo_modelo_no_corta_la_deteccion(etapa, contenido):
+    etapa("inicial")
+    anexo02_texto.ruta_companero(rutas.ruta_modelo_demo()).with_suffix(".ficha.json").write_bytes(contenido)
+    det = detector.cargar(rutas.ruta_modelo_demo())
+    assert det.anexo02 is None and any("Id. de Evento" in a for a in det.avisos)
+
+
+@pytest.mark.parametrize("todo", [False, True])
+def test_si_otro_programa_tiene_abierto_un_archivo_se_dice_que_queda(pagina, monkeypatch, todo):
     at = pagina("candidata")
+    borrar = Path.unlink
+
+    def abierto(self, *args, **kw):
+        if self.name == "version_001.joblib":
+            raise PermissionError(13, "The process cannot access the file")
+        return borrar(self, *args, **kw)
+    monkeypatch.setattr(Path, "unlink", abierto)
+    if todo:
+        at = next(b for b in at.sidebar.button if b.label.startswith("Borrar todo lo cargado")).click().run()
+    else:
+        at = _pestana(at).checkbox(key="ap_seguro").check().run()
+        at = _boton(at, "Empezar de nuevo").click().run()
+    with almacen.conexion() as con:
+        assert ap.versiones(con).empty and [p.name for p in rutas.dir_versiones().iterdir()] == ["version_001.joblib"]
+    assert not at.exception and "salvo 1 archivo de la carpeta “versiones”" in " ".join(e.value for e in at.error)
+
+
+def test_si_la_base_esta_ocupada_la_pagina_lo_dice_y_no_cambia_nada(pagina, monkeypatch):
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        i = int(almacen.identificados(con, practica=True).id.iloc[0])
+        almacen.volver_a_pendiente(con, i, "Ana")
+    at = at.run()
     monkeypatch.setattr(almacen, "ESPERA", 0.1)
     otra = sqlite3.connect(almacen.ruta_base())
     lee = otra.execute("SELECT texto FROM epicrisis")
     lee.fetchone()                                                                 # otra conexión sigue leyendo
     at = next(b for b in at.sidebar.button if b.label.startswith("Borrar todo lo cargado")).click().run()
     assert not at.exception and "no se cambió nada" in " ".join(e.value for e in at.error)
+    at = next(b for b in _pestana(at, "2 · Validar").button if b.label == "Confirmar").click().run()
+    assert not at.exception and "no se cambió nada" in " ".join(e.value for e in _pestana(at, "2 · Validar").error)
     with pytest.raises(almacen.BaseOcupada, match="no se pudo reescribir el archivo"):
         almacen.compactar()
     lee.close()
     otra.close()
     with almacen.conexion() as con:
         assert len(ap.versiones(con)) == 1 and con.execute("SELECT COUNT(*) FROM epicrisis").fetchone()[0] == 60
+        assert almacen.identificados(con, practica=True).set_index("id").estado[i] == "pendiente"
     assert ap.reiniciar(todo=True)[:2] == (1, 60)
 
 
