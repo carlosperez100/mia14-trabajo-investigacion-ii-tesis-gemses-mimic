@@ -171,6 +171,12 @@ button.tarjeta:focus-visible, .boton:focus-visible {outline: 3px solid var(--mar
   [data-testid="stTabs"] [role="tablist"] {gap: .62rem;}
   [data-testid="stTab"] p {font-size: .78rem;}
 }
+@media (max-width: 1240px) {                      /* proyector o ventana angosta: seis cifras en dos filas, sin partir palabras */
+  .st-key-cifras_identificar [data-testid="stHorizontalBlock"], .st-key-cifras_gestionar [data-testid="stHorizontalBlock"] {flex-wrap: wrap; gap: .8rem 1rem;}
+  .st-key-cifras_identificar [data-testid="stColumn"], .st-key-cifras_gestionar [data-testid="stColumn"]
+    {min-width: calc(33.33% - .7rem); flex: 1 1 calc(33.33% - .7rem); width: auto;}
+  .st-key-cifras_aprende [data-testid="stMetric"] {padding-left: .7rem; padding-right: .7rem;}
+}
 @media (max-width: 1100px) {
   .rejilla.etapas {grid-template-columns: repeat(3, minmax(0, 1fr));}
   .rejilla.servicios, .pasos, .medidas {grid-template-columns: repeat(2, minmax(0, 1fr));}
