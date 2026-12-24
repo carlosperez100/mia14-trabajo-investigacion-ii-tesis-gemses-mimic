@@ -40,6 +40,13 @@ def ruta_modelo_demo():
     return dir_datos() / "modelo_demo.joblib"
 
 
+def dir_versiones():
+    """Carpeta de las versiones que aprendieron de las validaciones (prototipo/aprendizaje.py)."""
+    d = dir_datos() / "versiones"
+    d.mkdir(exist_ok=True)
+    return d
+
+
 def modo_servidor():
     """Demostración en el servidor (PROTOTIPO_SERVIDOR=1): solo el modelo de demostración y epicrisis inventadas."""
     return os.environ.get("PROTOTIPO_SERVIDOR", "").strip() == "1"

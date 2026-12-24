@@ -129,6 +129,41 @@ CREATE TABLE IF NOT EXISTS actividades (
     costo    REAL,
     avance   INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS versiones_modelo (
+    version        INTEGER PRIMARY KEY,
+    estado         TEXT NOT NULL,
+    archivo        TEXT NOT NULL,
+    sha256         TEXT NOT NULL,
+    sha256_anexo02 TEXT NOT NULL,
+    origen         INTEGER NOT NULL,
+    n_decisiones   INTEGER NOT NULL,
+    n_nuevas       INTEGER NOT NULL,
+    n_simuladas    INTEGER NOT NULL,
+    n_usuarios     INTEGER NOT NULL,
+    comparacion    TEXT NOT NULL,
+    entreno        TEXT NOT NULL,
+    fecha          TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ejemplos_version (
+    version      INTEGER NOT NULL REFERENCES versiones_modelo(version) ON DELETE CASCADE,
+    huella       TEXT NOT NULL,
+    id_epicrisis TEXT NOT NULL,
+    texto        TEXT NOT NULL,
+    variables    TEXT NOT NULL,
+    y            INTEGER NOT NULL,
+    id_ev        TEXT NOT NULL,
+    simulada     INTEGER NOT NULL,
+    origen       TEXT NOT NULL,
+    PRIMARY KEY (version, huella)
+);
+CREATE TABLE IF NOT EXISTS decisiones_version (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha       TEXT NOT NULL,
+    version     INTEGER NOT NULL,
+    accion      TEXT NOT NULL,
+    responsable TEXT NOT NULL,
+    nota        TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS bitacora (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha        TEXT NOT NULL,
@@ -137,6 +172,11 @@ CREATE TABLE IF NOT EXISTS bitacora (
     detalle      TEXT
 );
 """
+
+
+# Origen de las historias inventadas de práctica (prototipo/practica.py). Enseñan al modelo y no cuentan en Inicio, en el
+# tablero ni en la Matriz: las consultas las dejan fuera, salvo que se pidan.
+PRACTICA = "practica"
 
 
 def _ahora():
@@ -265,13 +305,14 @@ def guardar_lote(con, epicrisis, detecciones, origen, reemplazar=False, accion="
     return omitidas
 
 
-def detecciones(con):
-    """Última detección de cada epicrisis, con su estado de revisión (sin el texto)."""
-    q = """SELECT d.*, e.origen, c.resultado AS cierre, c.motivo AS motivo_cierre,
+def detecciones(con, practica=False):
+    """Última detección de cada epicrisis, con su estado de revisión (sin el texto). Las de práctica, solo si se piden."""
+    q = f"""SELECT d.*, e.origen, c.resultado AS cierre, c.motivo AS motivo_cierre,
                   (SELECT COUNT(*) FROM eventos v WHERE v.id_epicrisis = d.id_epicrisis AND v.estado != 'descartado') AS n_eventos
            FROM detecciones d JOIN epicrisis e USING (id_epicrisis)
            LEFT JOIN cierres c USING (id_epicrisis)
            WHERE d.id = (SELECT MAX(id) FROM detecciones x WHERE x.id_epicrisis = d.id_epicrisis)
+                 {"" if practica else f"AND e.origen != '{PRACTICA}'"}
            ORDER BY d.probabilidad DESC"""
     t = pd.read_sql_query(q, con)
     t["codigos_evento"] = t.codigos_evento.map(json.loads)
@@ -334,19 +375,21 @@ def reabrir(con, id_epicrisis, revisor):
 
 # ---------------------------------------------------------------- validación de los eventos identificados
 ESTADOS_IDENTIFICADO = {"pendiente": "Pendiente", "confirmado": "Confirmado", "no_confirmado": "No confirmado"}
-FUENTES = {"texto": "Texto de la historia", "cie": "Código CIE del alta", "revisor": "Agregado por quien valida"}
+FUENTES = {"texto": "Texto de la historia", "cie": "Código CIE del alta", "revisor": "Agregado por quien valida",
+           "muestra": "Muestra al azar de las no marcadas"}
 
 
-def identificados(con, estados=None):
-    """Eventos identificados con el origen y la probabilidad de detección de su historia (sin texto)."""
+def identificados(con, estados=None, practica=False):
+    """Eventos identificados con el origen y la probabilidad de detección de su historia (sin texto). Los de las historias de
+    práctica, solo si se piden."""
     q = """SELECT i.*, e.origen,
                   (SELECT d.probabilidad FROM detecciones d WHERE d.id_epicrisis = i.id_epicrisis ORDER BY d.id DESC LIMIT 1)
                       AS prob_deteccion
            FROM identificados i JOIN epicrisis e USING (id_epicrisis)"""
-    p = []
-    if estados:
-        q += f" WHERE i.estado IN ({', '.join('?' * len(estados))})"
-        p = list(estados)
+    p = list(estados or [])
+    filtros = ([f"i.estado IN ({', '.join('?' * len(p))})"] if p else []) + ([] if practica else [f"e.origen != '{PRACTICA}'"])
+    if filtros:
+        q += " WHERE " + " AND ".join(filtros)
     return pd.read_sql_query(q + " ORDER BY i.estado != 'pendiente', prob_deteccion DESC, i.id", con, params=p)
 
 
@@ -357,17 +400,20 @@ def _quitar_evento_de(con, id_identificado):
 
 
 def confirmar(con, id_identificado, id_ev, proceso, servicio, fecha_evento, revisor, nota=None):
-    """Confirma el evento: queda como ERSP confirmado (tabla eventos, origen “validacion”) y entra a la Matriz."""
+    """Confirma el evento: queda como ERSP confirmado (tabla eventos, origen “validacion”) y entra a la Matriz. En una
+    historia de práctica solo se guarda la decisión: no crea un ERSP. Devuelve el ERSP creado, o None."""
     f = con.execute("SELECT * FROM identificados WHERE id = ?", (int(id_identificado),)).fetchone()
     if f is None:
         raise ValueError("No existe ese evento identificado.")
     if not proceso or not str(servicio or "").strip() or not fecha_evento or id_ev is None:
         raise ValueError("Para confirmar se indican el Id. de Evento, el proceso, el servicio y la fecha del evento.")
     _quitar_evento_de(con, id_identificado)
-    id_evento = guardar_evento(con, {"id_epicrisis": f["id_epicrisis"], "id_ev": int(id_ev), "proceso": proceso,
-                                     "servicio": str(servicio).strip(), "fecha": str(fecha_evento), "ersp": "EA",
-                                     "nota": nota or None, "estado": "confirmado", "revisor": revisor,
-                                     "origen": "validacion"})
+    id_evento = None
+    if origen_de(con, f["id_epicrisis"]) != PRACTICA:
+        id_evento = guardar_evento(con, {"id_epicrisis": f["id_epicrisis"], "id_ev": int(id_ev), "proceso": proceso,
+                                         "servicio": str(servicio).strip(), "fecha": str(fecha_evento), "ersp": "EA",
+                                         "nota": nota or None, "estado": "confirmado", "revisor": revisor,
+                                         "origen": "validacion"})
     con.execute("""UPDATE identificados SET estado = 'confirmado', id_ev_final = ?, motivo = NULL, nota = ?, proceso = ?,
                    servicio = ?, fecha_evento = ?, revisor = ?, fecha_decision = ?, id_evento = ? WHERE id = ?""",
                 (int(id_ev), nota or None, proceso, str(servicio).strip(), str(fecha_evento), revisor, _ahora(), id_evento,
@@ -530,21 +576,23 @@ def cargar_ersp_demo(con, tabla):
 
 def borrar_todo(con):
     """Servidor de demostración: borra todas las epicrisis, detecciones, eventos y cierres, también los que pegó o
-    subió un usuario. La bitácora, que no guarda texto, y las valoraciones de impacto se conservan."""
+    subió un usuario, y las versiones que aprendieron de ellos. La bitácora, que no guarda texto, y las valoraciones de
+    impacto se conservan. Los archivos de las versiones los borra aprendizaje.reiniciar()."""
     n_e = con.execute("SELECT COUNT(*) FROM epicrisis").fetchone()[0]
     n_v = con.execute("SELECT COUNT(*) FROM eventos").fetchone()[0]
-    for tabla in ("actividades", "planes", "identificados", "cierres", "eventos", "detecciones", "epicrisis"):
+    for tabla in ("actividades", "planes", "identificados", "cierres", "eventos", "detecciones", "epicrisis",
+                  "ejemplos_version", "versiones_modelo", "decisiones_version"):
         con.execute(f"DELETE FROM {tabla}")
     registrar(con, "servidor_borrado_total", None, f"epicrisis={n_e}; eventos={n_v}")
     return n_e, n_v
 
 
 def borrar_demo(con):
-    n_e = con.execute("SELECT COUNT(*) FROM epicrisis WHERE origen = 'demo'").fetchone()[0]
+    n_e = con.execute("SELECT COUNT(*) FROM epicrisis WHERE origen IN ('demo', ?)", (PRACTICA,)).fetchone()[0]
     n_v = con.execute("SELECT COUNT(*) FROM eventos WHERE origen = 'demo'").fetchone()[0]
     con.execute("DELETE FROM eventos WHERE origen = 'demo'")
     con.execute("DELETE FROM planes WHERE origen = 'demo'")
     con.execute("DELETE FROM eventos WHERE id_epicrisis IN (SELECT id_epicrisis FROM epicrisis WHERE origen = 'demo')")
-    con.execute("DELETE FROM epicrisis WHERE origen = 'demo'")
+    con.execute("DELETE FROM epicrisis WHERE origen IN ('demo', ?)", (PRACTICA,))
     registrar(con, "demo_borrada", None, f"epicrisis={n_e}; ersp={n_v}")
     return n_e, n_v

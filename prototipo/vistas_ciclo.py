@@ -15,9 +15,7 @@ import streamlit as st
 
 from . import almacen, catalogo, ciclo, diseno, gemses, interoperabilidad, revision
 
-MOTIVOS_NO = ([v for v in revision.MOTIVOS_SIN_EVENTO.values()]
-              + ["El texto no describe ese evento (el sistema se equivocó de evento o no hay evento)",
-                 "Ya estaba notificado como ERSP por otra vía", "Otro"])
+MOTIVOS_NO = [*revision.MOTIVOS_SIN_EVENTO.values(), revision.MOTIVO_OTRO_EVENTO, revision.MOTIVO_NOTIFICADO, "Otro"]
 # Paleta GEMSES: esmeralda, oro, azul marino y aqua, los colores de marca. Las series van en orden fijo y pasaron el
 # validador de la guía de visualización (separación mínima entre vecinos: ΔE 16.1 con daltonismo y 17.4 en visión
 # normal). La naturaleza conserva su color aunque cambie el filtro; las que no están en la lista van como “Otras”.
@@ -64,14 +62,15 @@ def _revisor():
     return (st.session_state.get("revisor") or "").strip() or "Sin nombre"
 
 
-def _aviso():
-    a = st.session_state.pop("aviso_ciclo", None)
+def _aviso(pestana):
+    a = st.session_state.pop(f"aviso_{pestana}", None)
     if a:
         getattr(st, a[0])(a[1])
 
 
-def _avisar(tipo, texto):
-    st.session_state["aviso_ciclo"] = (tipo, texto)
+def _avisar(pestana, tipo, texto):
+    """El aviso se muestra en la pestaña donde se hizo la acción."""
+    st.session_state[f"aviso_{pestana}"] = (tipo, texto)
 
 
 def leer_datos():
@@ -153,6 +152,8 @@ def tab_inicio(d, cargar_demo=None):
          "4 · Gestionar", activos if hay else None, _plural(activos, "plan en ejecución", "planes en ejecución")),
         ("etapa_verificar", "Verificar", "Se comprueba si el evento reaparece y se proyecta la tendencia.",
          "5 · Verificar y proyectar", persisten if hay else None, _plural(persisten, "evento que persiste", "eventos que persisten"))]))
+    st.html(diseno.franja("El modelo aprende de cada decisión", "Las historias validadas sirven de ejemplo para una versión nueva. Se "
+                          "compara con la que está en uso, y una persona decide si la reemplaza.", "Ver el aprendizaje", "Aprendizaje"))
 
     if evp.empty:
         st.html(diseno.seccion("Servicios", "Con ERSP confirmados, cada tarjeta muestra cuántos tuvo el servicio y el evento más "
@@ -401,10 +402,11 @@ def tab_validar(det_modelo, texto_de, detallado):
         "Cada evento que el sistema identificó en una historia clínica espera la decisión de una persona. Al "
         "confirmarlo, se indican el Id. de Evento del Anexo N.° 02 (num. 19.5), el proceso (num. 19.6), el servicio "
         "(num. 19.7) y la fecha, y el evento entra a la Matriz como ERSP confirmado. Al no confirmarlo, se indica el "
-        "motivo. Ningún evento entra a la Matriz sin esta decisión.", "etapa_validar"))
-    _aviso()
+        "motivo. Ningún evento entra a la Matriz sin esta decisión. Cada historia validada sirve además de ejemplo para la "
+        "próxima versión del modelo (pestaña “Aprendizaje”).", "etapa_validar"))
+    _aviso("validar")
     with almacen.conexion() as con:
-        ide = almacen.identificados(con)
+        ide = almacen.identificados(con, practica=True)
     if ide.empty:
         st.info("Aún no hay eventos identificados. Se cargan historias clínicas en la pestaña “1 · Identificar” o con "
                 "“Cargar la demostración completa”.")
@@ -413,6 +415,11 @@ def tab_validar(det_modelo, texto_de, detallado):
         filtro = {"Pendientes": ["pendiente"], "Confirmados": ["confirmado"], "No confirmados": ["no_confirmado"],
                   "Todos": list(almacen.ESTADOS_IDENTIFICADO)}[vista]
         t = ide[ide.estado.isin(filtro)]
+        de_practica = ide.origen == almacen.PRACTICA
+        if de_practica.any() and not de_practica.all():
+            cuales = st.radio("Historias", ["Todas", "De práctica", "Las demás"], horizontal=True, key="va_historias")
+            if cuales != "Todas":
+                t = t[de_practica[t.index] == (cuales == "De práctica")]
         st.dataframe(pd.DataFrame({
             "N.°": t.id, "Historia clínica": t.id_epicrisis, "Evento identificado": t.id_ev.map(_etq),
             "Fuente": t.fuente.map(almacen.FUENTES), "Prob. del evento": t.probabilidad,
@@ -434,6 +441,7 @@ def tab_validar(det_modelo, texto_de, detallado):
 
 def _panel_validacion(f, id_ide, texto_de):
     ep = texto_de(f.id_epicrisis)
+    es_practica = f.origen == almacen.PRACTICA
     col1, col2 = st.columns([3, 2])
     with col1:
         st.markdown(f"**Historia clínica {html.escape(f.id_epicrisis)}**")
@@ -444,7 +452,13 @@ def _panel_validacion(f, id_ide, texto_de):
                 st.caption("Códigos CIE del alta: " + "; ".join(ep["codigos_cie"]))
     with col2:
         prob = f" · probabilidad {f.probabilidad:.2f}" if pd.notna(f.probabilidad) else ""
-        st.markdown(f"**Evento identificado:** {_etq(f.id_ev)}{prob}  \nFuente: {almacen.FUENTES.get(f.fuente, f.fuente)}")
+        if f.fuente == "muestra":
+            st.markdown(f"**El modelo no marcó esta historia** (probabilidad de detección {f.prob_deteccion:.2f}). Se revisa al azar para "
+                        "encontrar los eventos que se le escapan.")
+        else:
+            st.markdown(f"**Evento identificado:** {_etq(f.id_ev)}{prob}  \nFuente: {almacen.FUENTES.get(f.fuente, f.fuente)}")
+        if es_practica:
+            st.caption("Historia inventada de práctica: la decisión enseña al modelo y no entra a la Matriz.")
         if f.estado != "pendiente":
             txt = (f"Confirmado como {_etq(f.id_ev_final)} · {f.proceso} · {f.servicio} · {f.fecha_evento}"
                    if f.estado == "confirmado" else f"No confirmado: {f.motivo}")
@@ -452,7 +466,7 @@ def _panel_validacion(f, id_ide, texto_de):
             if st.button("Volver a pendiente", key=f"va_reab_{id_ide}"):
                 with almacen.conexion() as con:
                     almacen.volver_a_pendiente(con, id_ide, _revisor())
-                _avisar("info", f"El evento N.° {id_ide} volvió a pendiente; si estaba confirmado, salió de la Matriz.")
+                _avisar("validar", "info", f"El evento N.° {id_ide} volvió a pendiente; si estaba confirmado, salió de la Matriz.")
                 st.rerun()
         ids = catalogo.eventos().index.tolist()
         defecto = int(f.id_ev_final) if pd.notna(f.id_ev_final) else (int(f.id_ev) if pd.notna(f.id_ev) else None)
@@ -471,7 +485,8 @@ def _panel_validacion(f, id_ide, texto_de):
                 try:
                     with almacen.conexion() as con:
                         almacen.confirmar(con, id_ide, id_ev, proceso, servicio, fecha.isoformat(), _revisor(), nota)
-                    _avisar("success", f"Evento N.° {id_ide} confirmado: {_etq(id_ev)}. Ya cuenta en la Matriz.")
+                    _avisar("validar", "success", f"Evento N.° {id_ide} confirmado: {_etq(id_ev)}. "
+                            + ("Sirve de ejemplo para el aprendizaje." if es_practica else "Ya cuenta en la Matriz."))
                     st.rerun()
                 except ValueError as e:
                     st.error(str(e))
@@ -483,7 +498,7 @@ def _panel_validacion(f, id_ide, texto_de):
                 try:
                     with almacen.conexion() as con:
                         almacen.no_confirmar(con, id_ide, motivo, _revisor(), nota_no)
-                    _avisar("warning", f"Evento N.° {id_ide} no confirmado. Motivo: {motivo}")
+                    _avisar("validar", "warning", f"Evento N.° {id_ide} no confirmado. Motivo: {motivo}")
                     st.rerun()
                 except ValueError as e:
                     st.error(str(e))
@@ -493,7 +508,7 @@ def _panel_validacion(f, id_ide, texto_de):
             if st.button("Agregar a la lista de validación", key=f"va_add_{id_ide}", disabled=nuevo is None):
                 with almacen.conexion() as con:
                     n = almacen.agregar_identificado(con, f.id_epicrisis, nuevo, _revisor())
-                _avisar("success", f"Se agregó el evento N.° {n} ({_etq(nuevo)}) a la historia {f.id_epicrisis}.")
+                _avisar("validar", "success", f"Se agregó el evento N.° {n} ({_etq(nuevo)}) a la historia {f.id_epicrisis}.")
                 st.rerun()
 
 
@@ -507,7 +522,7 @@ def tab_gestionar(matriz_actual):
         "(num. 21.6). Concluido el plazo, se verifica la ejecución, se adjunta el sustento y el grupo figura como "
         "“Gestionado” (num. 21.8). El plazo de ejecución se cuenta desde la fecha de registro del plan, porque el "
         "num. 21.6 no dice desde cuándo; los días hábiles no descuentan feriados.", "etapa_gestionar"))
-    _aviso()
+    _aviso("gestionar")
     hoy = date.today()
     with almacen.conexion() as con:
         planes = almacen.planes(con)
@@ -562,7 +577,7 @@ def _detalle_plan(p, id_plan, hoy):
                 avance = pd.to_numeric(editado["% completo"], errors="coerce").fillna(0)   # celda vacía = 0
                 for (_, r), a in zip(editado.iterrows(), avance):
                     almacen.avance_actividad(con, int(r["id"]), int(a), _revisor())
-            _avisar("success", "Avance guardado.")
+            _avisar("gestionar", "success", "Avance guardado.")
             st.rerun()
         st.download_button("Descargar el plan (Excel, formato del Anexo N.° 04)", _excel_plan(p, id_plan, act),
                            f"plan_accion_{id_plan}.xlsx",
@@ -585,7 +600,7 @@ def _detalle_plan(p, id_plan, hoy):
                         almacen.guardar_actividad(con, id_plan, {"que": que, "como": como, "quien": quien, "inicio": ini.isoformat(),
                                                                  "fin": fin.isoformat(), "donde": donde, "porque": porque,
                                                                  "costo": costo, "avance": 0})
-                    _avisar("success", "Actividad agregada.")
+                    _avisar("gestionar", "success", "Actividad agregada.")
                     st.rerun()
                 except ValueError as e:
                     st.error(str(e))
@@ -598,7 +613,7 @@ def _detalle_plan(p, id_plan, hoy):
                 try:
                     with almacen.conexion() as con:
                         almacen.cerrar_plan(con, id_plan, fc.isoformat(), sustento, _revisor())
-                    _avisar("success", f"El plan N.° {id_plan} figura como gestionado. La verificación del resultado empieza: "
+                    _avisar("gestionar", "success", f"El plan N.° {id_plan} figura como gestionado. La verificación del resultado empieza: "
                                        "si el evento reaparece en los 3 meses siguientes, la gestión no fue efectiva.")
                     st.rerun()
                 except ValueError as e:
@@ -681,7 +696,7 @@ def _nuevo_plan(m, hoy):
                         "limite_ejecucion": ciclo.limite_ejecucion(hoy, g.nivel).isoformat(), "objetivo": objetivo,
                         "indicador": indicador, "basal": basal, "meta": meta, "revisor": _revisor(), "origen": "usuario"},
                         actividades)
-                _avisar("success", f"Plan N.° {n} registrado.")
+                _avisar("gestionar", "success", f"Plan N.° {n} registrado.")
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))

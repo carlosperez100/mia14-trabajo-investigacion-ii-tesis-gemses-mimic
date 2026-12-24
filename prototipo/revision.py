@@ -65,6 +65,10 @@ MOTIVOS_SIN_EVENTO = {
     "D3": "El daño era el fin buscado o parte del plan documentado (D3, R-08)",
 }
 
+# Otros motivos de “2 · Validar”, que no son del manual de anotación.
+MOTIVO_OTRO_EVENTO = "El texto no describe ese evento (el sistema se equivocó de evento o no hay evento)"
+MOTIVO_NOTIFICADO = "Ya estaba notificado como ERSP por otra vía"
+
 _COMILLAS = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'", " ": " "})
 
 

@@ -12,7 +12,7 @@ sabría a qué epicrisis corresponde cada detección.
 
 --guardar     registra las epicrisis y sus detecciones en la base local (origen “lote”) para revisarlas en la interfaz.
 --reemplazar  con --guardar, reemplaza las epicrisis que ya existan y reinicia su revisión (queda en la bitácora).
---modelo      un .joblib con su ficha; por defecto, el modelo activo (local o de demostración).
+--modelo      un .joblib con su ficha; por defecto, el que usa la aplicación (local, de demostración o su versión aprendida).
 --sha256      huella SHA-256 esperada del modelo de --modelo; sin ella, un modelo de otra ruta no se abre.
 """
 import argparse
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import almacen, contrato, detector
+from . import almacen, aprendizaje, contrato, detector
 
 
 def main(argv=None):
@@ -30,13 +30,13 @@ def main(argv=None):
     ap.add_argument("salida", type=Path, help="CSV de salida (probabilidad, marca, cola, códigos de evento, huella)")
     ap.add_argument("--guardar", action="store_true", help="registra las epicrisis y sus detecciones en la base local")
     ap.add_argument("--reemplazar", action="store_true", help="con --guardar, reemplaza las epicrisis que ya existan")
-    ap.add_argument("--modelo", type=Path, help="modelo .joblib con su ficha (por defecto, el activo)")
+    ap.add_argument("--modelo", type=Path, help="modelo .joblib con su ficha (por defecto, el que usa la aplicación)")
     ap.add_argument("--sha256", help="huella SHA-256 esperada del modelo indicado con --modelo")
     a = ap.parse_args(argv)
     if a.salida.resolve() == a.entrada.resolve():
         ap.error("la salida no puede sobrescribir la entrada")
     try:
-        det = detector.cargar(a.modelo, a.sha256)
+        det = detector.cargar(a.modelo, a.sha256) if a.modelo or a.sha256 else aprendizaje.detector_en_uso()
     except detector.ErrorModelo as e:
         print(f"Error: {e}", file=sys.stderr)
         return 2

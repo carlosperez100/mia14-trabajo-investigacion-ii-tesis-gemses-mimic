@@ -24,7 +24,7 @@ TITULO_TESIS = ("Detección Automatizada y Priorización de Eventos Adversos en 
                 "MIMIC-IV")
 # Posición de cada pestaña de app.py. Las tarjetas y los botones de la portada abren la pestaña por esta posición.
 PESTANAS = ["Inicio", "Tablero", "1 · Identificar", "2 · Validar", "3 · Priorizar", "4 · Gestionar",
-            "5 · Verificar y proyectar", "Acerca del sistema"]
+            "5 · Verificar y proyectar", "Aprendizaje", "Acerca del sistema"]
 
 # Imagen de cada servicio. Se compara el nombre del servicio sin tildes y en mayúsculas, en este orden: la primera regla
 # que se cumple decide. “ UCI ”, con espacios, es la palabra completa. Un servicio que no está en la lista lleva la imagen
@@ -166,6 +166,12 @@ def botones(pares):
         for i, (t, p) in enumerate(pares)) + "</div>"
 
 
+def franja(titulo, texto, boton, pestana):
+    """Aviso de ancho completo con un botón que abre una pestaña."""
+    return (f'<div class="franja"><div><span class="titulo">{html.escape(titulo)}</span><span class="texto">{html.escape(texto)}</span></div>'
+            f'<button type="button" class="boton" data-ir="{PESTANAS.index(pestana)}">{html.escape(boton)}</button></div>')
+
+
 def _dato(numero, texto):
     return f'<span class="dato"><b>{html.escape(str(numero))}</b>{html.escape(texto)}</span>' if numero is not None else ""
 
@@ -211,6 +217,28 @@ def tarjetas_servicios(servicios):
 
 def nivel(rotulo, n, color):
     return f'<div class="nivel" style="--color-nivel:{color}"><span>{html.escape(rotulo)}</span><b>{int(n)}</b>grupo(s)</div>'
+
+
+def pasos(lista):
+    """Recorrido en orden: [(título, texto, estado)], con estado “hecho”, “ahora” o “falta”. El estado también va escrito para
+    los lectores de pantalla, porque en la página lo dan el color y el signo."""
+    dice = {"hecho": "Hecho", "ahora": "Paso actual", "falta": "Pendiente"}
+    return '<ol class="pasos">' + "".join(
+        f'<li class="paso {estado}"><span class="numero" aria-hidden="true">{"✓" if estado == "hecho" else i}</span>'
+        f'<span class="oculto">{dice[estado]}: </span><b>{html.escape(titulo)}</b><span class="texto">{html.escape(texto)}</span></li>'
+        for i, (titulo, texto, estado) in enumerate(lista, start=1)) + "</ol>"
+
+
+def medidas(lista):
+    """Una tarjeta por medida: [(nombre, valor en uso, valor de la candidata, lectura, detalle)]. La lectura es “mejora”,
+    “empeora” o “sin diferencia clara”, siempre escrita."""
+    clase = {"mejora": "mejora", "empeora": "empeora"}
+    return '<div class="medidas">' + "".join(
+        f'<article class="medida {clase.get(lectura, "igual")}"><span class="nombre">{html.escape(nombre)}</span>'
+        f'<span class="valores"><span>{html.escape(antes)}</span><span class="flecha" aria-hidden="true">→</span>'
+        f'<span class="oculto">pasa a</span><b>{html.escape(despues)}</b></span>'
+        f'<span class="lectura">{html.escape(lectura.capitalize())}</span><span class="detalle">{html.escape(detalle)}</span></article>'
+        for nombre, antes, despues, lectura, detalle in lista) + "</div>"
 
 
 def pie():

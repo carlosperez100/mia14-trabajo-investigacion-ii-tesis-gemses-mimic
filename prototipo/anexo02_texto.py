@@ -124,8 +124,9 @@ class ModeloAnexo02:
         return salida
 
 
-def cargar(ruta, sha_principal):
-    """Abre el modelo del Id. de Evento solo si su huella coincide con su ficha y si acompaña al modelo binario cargado."""
+def cargar(ruta, sha_principal, huella_esperada=None):
+    """Abre el modelo del Id. de Evento solo si su huella coincide con su ficha y si acompaña al modelo binario cargado. Con
+    huella_esperada (la que guarda la base para una versión aprendida), también debe coincidir con ella."""
     ruta = Path(ruta)
     ruta_ficha = ruta.with_suffix(".ficha.json")
     if not ruta.exists() or not ruta_ficha.exists():
@@ -135,6 +136,8 @@ def cargar(ruta, sha_principal):
     huella = hashlib.sha256(datos).hexdigest()
     if ficha.get("tipo") != TIPO or ficha.get("sha256") != huella:
         raise ErrorAnexo02("La huella del modelo del Id. de Evento no coincide con su ficha: no se abre.")
+    if huella_esperada and huella != huella_esperada:
+        raise ErrorAnexo02("La huella del modelo del Id. de Evento no coincide con la registrada: no se abre.")
     if ficha.get("modelo_principal_sha256") != sha_principal:
         raise ErrorAnexo02("El modelo del Id. de Evento no se entrenó junto con el modelo de detección cargado: no se abre.")
     obj = joblib.load(io.BytesIO(datos))              # solo llega aquí con las dos huellas verificadas

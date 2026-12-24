@@ -20,7 +20,7 @@ Tabla 1. Pasos del prototipo
 
 Fuente: elaboración propia a partir de la Directiva N.° 7-OGCyH-ESSALUD-2020 V.01 (EsSalud, 2020), del manual de anotación v2 y del plan de tesis.
 
-Los pasos 1 a 3 corresponden a la detección, la revisión y la priorización de la tesis. La tesis evaluó los dos primeros con sus hipótesis y aplicó el tercero en forma exploratoria. Los pasos 4 y 5 se agregaron en el prototipo y la tesis no los evaluó.
+Los pasos 1 a 3 corresponden a la detección, la revisión y la priorización de la tesis. La tesis evaluó los dos primeros con sus hipótesis y aplicó el tercero en forma exploratoria. Los pasos 4 y 5 y el aprendizaje por tandas (sección 14) se agregaron en el prototipo y la tesis no los evaluó.
 
 La aplicación abre en la pestaña Inicio, que presenta las cinco etapas y los servicios. Cada etapa muestra su conteo y abre su pestaña. De los servicios se muestran hasta ocho, los que tienen más ERSP confirmados en los últimos 12 meses, cada uno con su imagen, ese número y su evento más frecuente. Los conteos salen de los mismos datos del tablero.
 
@@ -46,6 +46,7 @@ Los comandos se ejecutan desde la raíz del repositorio con Python 3.13. La apli
 5) En “2 · Validar”, confirmar o no confirmar cada evento identificado. Al no confirmar, el motivo es obligatorio.
 6) En “3 · Priorizar”, revisar la Matriz con la fecha de corte del día y descargarla en CSV o en Excel. Si no se configuró la tabla local de impactos (sección 10, limitación 5), antes se valoran los cuatro impactos de cada evento en la tabla que muestra la misma pestaña.
 7) En “4 · Gestionar”, registrar el plan de acción de un grupo de la Matriz y su avance. En “5 · Verificar y proyectar”, revisar si el evento persiste, si la gestión fue efectiva y la proyección a 3, 6 y 12 meses.
+8) En “Aprendizaje”, cargar una tanda de historias de práctica, validarlas, entrenar la versión candidata y decidir si reemplaza a la que está en uso (sección 14).
 
 La base de datos, la bitácora y los modelos se guardan en la carpeta local del prototipo, que por defecto es `~/.mia14_prototipo` y se puede cambiar con la variable PROTOTIPO_DATOS del `.env`. De esta manera, ninguno de esos archivos entra al repositorio.
 
@@ -80,7 +81,7 @@ La detección también se puede ejecutar sin la interfaz sobre un CSV con las co
 python -m prototipo.lote entrada.csv salida.csv --guardar
 ```
 
-Con `--guardar`, las epicrisis y sus detecciones se registran en la base local para revisarlas en la interfaz, y con `--reemplazar` se reemplazan las epicrisis que ya existían, lo cual reinicia su revisión y queda en la bitácora. Por otra parte, `--modelo` indica otro modelo con su ficha, el cual solo se abre si también se indica su huella SHA-256 esperada con `--sha256`.
+Con `--guardar`, las epicrisis y sus detecciones se registran en la base local para revisarlas en la interfaz, y con `--reemplazar` se reemplazan las epicrisis que ya existían, lo cual reinicia su revisión y queda en la bitácora. El lote usa el mismo modelo que la aplicación, incluida la versión aprendida que esté en uso. Por otra parte, `--modelo` indica otro modelo con su ficha, el cual solo se abre si también se indica su huella SHA-256 esperada con `--sha256`.
 
 La epicrisis que no cumple el contrato no detiene el lote, ya que se informa en la consola con su motivo y con su identificador o, si este no es válido, con su número de fila. En cambio, un identificador válido repetido detiene el lote antes de calcular, porque no se sabría a qué epicrisis corresponde cada detección.
 
@@ -150,7 +151,7 @@ También cuenta si pertenece a las familias de causa explícita de la etiqueta o
 
 ## 8. Gobernanza, privacidad y seguridad
 
-Dado que un archivo `.joblib` puede ejecutar código al abrirse, el modelo solo se abre si su huella SHA-256 coincide con todas las que exige su origen. El modelo de demostración de la carpeta local se contrasta con su ficha, el modelo local con su ficha y con la huella fijada en el `.env`, y cualquier otro modelo con su ficha y con la huella que indica el usuario.
+Dado que un archivo `.joblib` puede ejecutar código al abrirse, el modelo solo se abre si su huella SHA-256 coincide con todas las que exige su origen. El modelo de demostración de la carpeta local se contrasta con su ficha, el modelo local con su ficha y con la huella fijada en el `.env`, una versión aprendida con su ficha y con la huella que guarda la base, y cualquier otro modelo con su ficha y con la huella que indica el usuario.
 
 Además, la huella se calcula sobre los mismos *bytes* que luego se abren. Por otra parte, la aplicación no muestra términos, coeficientes ni resaltados del modelo, de modo que cada caso se decide con la lectura de la epicrisis.
 
@@ -192,13 +193,17 @@ Fuente: elaboración propia a partir del marco del autor para proyectos de salud
 11) La proyección supone que la tendencia observada sigue igual. No incluye estacionalidad, y con menos de 6 meses de serie o menos de 8 ERSP no se calcula. Tampoco se calcula si los ERSP caen en menos de 3 meses distintos o si la tendencia ajustada los multiplica o divide por más de 10 en un año, porque en la prueba una serie con 8 ERSP en un solo mes llegó a proyectar 16 495 ERSP en 12 meses.
 12) El plazo de 10 días hábiles se cuenta de lunes a viernes y no descuenta los feriados. En una semana con feriado, el límite real es posterior al que muestra la aplicación.
 13) En SQLite, la consulta a la base de historias clínicas se detiene a los 15 segundos. En todos los motores, la consulta se rechaza entera si alguna historia pasa de 100 000 caracteres, porque eso indica que no devuelve epicrisis; en las demás entradas, solo se rechaza esa historia. En otros motores, la solo lectura y el tiempo máximo dependen de la cuenta con que se conecta, que debe ser una cuenta que solo pueda leer.
+14) El aprendizaje por tandas se probó solo con historias inventadas y decisiones simuladas. Sus límites están en la sección 14.
 
 ## 11. Estructura y pruebas
 
 ```
 prototipo/
- ├── app.py               # interfaz (Streamlit): inicio, tablero, identificar, validar, priorizar, gestionar, verificar y acerca del sistema
+ ├── app.py               # interfaz (Streamlit): inicio, tablero, identificar, validar, priorizar, gestionar, verificar, aprendizaje y acerca del sistema
  ├── vistas_ciclo.py      # pantallas de inicio, el tablero, la validación, la gestión y la verificación
+ ├── vista_aprendizaje.py # pantalla del aprendizaje por tandas
+ ├── aprendizaje.py       # aprendizaje por tandas: ejemplos, versión candidata, comparación, aprobación y vuelta atrás
+ ├── practica.py          # historias inventadas de práctica y las 400 reservadas para comparar versiones
  ├── diseno.py            # aspecto de la interfaz: portada, encabezados, tarjetas, avisos y autoría de las imágenes
  ├── diseno.css           # estilos: colores, tipografías y tamaños para computadora y celular
  ├── static/              # emblema, tipografías y licencias; aquí van también las fotos, que no están en el repositorio (carpeta pública, sin datos)
@@ -221,18 +226,18 @@ prototipo/
  ├── datos_demo/          # las 10 epicrisis inventadas
  ├── .streamlit/          # config.toml: atiende solo en 127.0.0.1, sin estadísticas de uso, y colores de la interfaz
  └── requirements.txt, Dockerfile, compose.yaml y compose.vps.yml
-tests/                    # 120 pruebas (pytest)
+tests/                    # 164 pruebas (pytest)
 ```
 
-Las 120 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. También cubren el ciclo de gestión: el generador en español, el modelo del Id. de Evento, la validación, los planes y sus plazos, la persistencia por trimestre, la proyección, las variables tomadas del texto y la entrada y salida FHIR y por base de datos. Una parte reproduce los casos que halló la auditoría del 11-12-2026, como las negaciones de UCI, el tablero sin Id. de Evento y las series con ERSP concentrados. Otra comprueba que el texto compartido da exactamente las mismas probabilidades que el *pipeline* original, con y sin el modelo del Id. de Evento, que el detector la usa solo si cubre los modelos cargados, y que el texto de más de 100 000 caracteres se rechaza sin leerlo. Las 31 del aspecto comprueban que cada imagen tiene autoría, que la página funciona también sin las fotos, que no pide archivos a otros sitios, que los textos se escapan, que el aviso de privacidad se ve, que cada pestaña muestra su contenido y que los conteos de Inicio son los del tablero. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
+Las 164 pruebas se ejecutan con `python -m pytest tests` y cubren el cálculo de la Matriz con un ejemplo calculado a mano, la regla de “sin código”, el contrato y las reglas de bloqueo de la revisión. Asimismo, cubren el almacén con su bitácora, la verificación de la huella del modelo según su origen, el modo servidor, la tanda de epicrisis al azar y la detección por lote de punta a punta, con un modelo pequeño que se entrena durante la prueba. También cubren el ciclo de gestión: el generador en español, el modelo del Id. de Evento, la validación, los planes y sus plazos, la persistencia por trimestre, la proyección, las variables tomadas del texto y la entrada y salida FHIR y por base de datos. Una parte reproduce los casos que halló la auditoría del 11-12-2026, como las negaciones de UCI, el tablero sin Id. de Evento y las series con ERSP concentrados. Otra comprueba que el texto compartido da exactamente las mismas probabilidades que el *pipeline* original, con y sin el modelo del Id. de Evento, que el detector la usa solo si cubre los modelos cargados, y que el texto de más de 100 000 caracteres se rechaza sin leerlo. Las 31 del aspecto comprueban que cada imagen tiene autoría, que la página funciona también sin las fotos, que no pide archivos a otros sitios, que los textos se escapan, que el aviso de privacidad se ve, que cada pestaña muestra su contenido y que los conteos de Inicio son los del tablero. Las 44 del aprendizaje comprueban qué enseña cada decisión, que las historias de práctica no cuentan ni crean un ERSP y que la comparación da lo mismo si se recalcula aparte. También comprueban que solo una persona con nombre y razón aprueba una versión, que se puede volver atrás, que un archivo cambiado no se abre y el recorrido completo en la página. Para usar un contenedor, se ejecuta `docker compose -f prototipo/compose.yaml up --build` desde la raíz, opción que no se probó.
 
 ## 12. Demostración en el servidor
 
 Para mostrar el recorrido sin instalar nada, el prototipo puede correr en un servidor con el archivo `prototipo/compose.vps.yml`. Esa copia usa la misma imagen del `Dockerfile` y fija la variable PROTOTIPO_SERVIDOR en 1. Se presenta como un módulo de GEM·VigIA y atiende en una ruta del mismo dominio, por ejemplo `/tesis/`, que se fija con PROTOTIPO_RUTA.
 
-En ese modo, la aplicación solo abre el modelo de demostración, aunque el `.env` fije el modelo local. Lo comprueba por la ruta y por el tipo que declara la ficha (`prototipo/rutas.py` y `prototipo/detector.py`). Además, muestra un aviso para que no se ingresen epicrisis ni datos de pacientes reales, ni notas de MIMIC-IV, y limita el texto y los archivos que se pueden cargar. El modelo entrenado con MIMIC-IV no se publica, y no se montan la carpeta `data/` ni la del modelo local.
+En ese modo, la aplicación solo abre el modelo de demostración y sus versiones aprendidas (sección 14), aunque el `.env` fije el modelo local. Lo comprueba por la ruta y por el tipo que declara la ficha (`prototipo/rutas.py` y `prototipo/detector.py`). Además, muestra un aviso para que no se ingresen epicrisis ni datos de pacientes reales, ni notas de MIMIC-IV, y limita el texto y los archivos que se pueden cargar. El modelo entrenado con MIMIC-IV no se publica, y no se montan la carpeta `data/` ni la del modelo local.
 
-La copia no publica ningún puerto. El proxy Traefik del servidor la atiende por HTTPS y pide un usuario y una contraseña propios antes de abrirla. Su regla pide la ruta completa y tiene prioridad sobre la de GEM·VigIA, que atiende el resto del dominio. La copia no comparte base, sesión de usuario ni código con GEM·VigIA. Sí comparte el origen del navegador, por lo que Traefik le agrega cabeceras de seguridad propias. El dominio y la contraseña cifrada se fijan en un archivo de variables que queda fuera del repositorio. Todos los usuarios con acceso comparten la misma base, de modo que lo que uno carga lo ven los demás. Por ello, en este modo la barra lateral ofrece además un botón que borra todo lo cargado. Si la copia atiende en una ruta del dominio, la barra lateral también enlaza la página de inicio de GEM·VigIA.
+La copia no publica ningún puerto. El proxy Traefik del servidor la atiende por HTTPS y pide un usuario y una contraseña propios antes de abrirla. Su regla pide la ruta completa y tiene prioridad sobre la de GEM·VigIA, que atiende el resto del dominio. La copia no comparte base, sesión de usuario ni código con GEM·VigIA. Sí comparte el origen del navegador, por lo que Traefik le agrega cabeceras de seguridad propias. El dominio y la contraseña cifrada se fijan en un archivo de variables que queda fuera del repositorio. Todos los usuarios con acceso comparten la misma base, de modo que lo que uno carga lo ven los demás. Por ello, en este modo la barra lateral ofrece además un botón que borra todo lo cargado, incluidas las versiones aprendidas. Si la copia atiende en una ruta del dominio, la barra lateral también enlaza la página de inicio de GEM·VigIA.
 
 La tabla de impactos del Anexo N.° 02 tampoco está en el repositorio. Para que la Matriz calcule los impactos sin valorarlos a mano, el CSV se copia al volumen de datos y su ruta se fija en PROTOTIPO_IMPACTOS_CSV, dentro del mismo archivo de variables. La pestaña de priorización muestra la huella SHA-256 del archivo que usa. Sin esa variable, la copia del servidor pide valorar los cuatro impactos, como la copia local.
 
@@ -242,7 +247,7 @@ En el servidor, la copia se levanta desde la raíz del repositorio:
 docker compose --env-file /opt/mia14-prototipo.env -f prototipo/compose.vps.yml up -d --build
 ```
 
-Dos pruebas verifican que, en este modo, solo se abre el modelo de demostración, aunque se indiquen la ruta y la huella del modelo local o se ponga otro modelo en la ruta del de demostración. Otra verifica el borrado total.
+Dos pruebas verifican que, en este modo, solo se abre el modelo de demostración, aunque se indiquen la ruta y la huella del modelo local o se ponga otro modelo en la ruta del de demostración. Otra verifica el borrado total, y dos más, que una versión aprendida se abre solo con la huella que guarda la base y que el borrado total la elimina.
 
 ## 13. Imágenes y tipografías
 
@@ -252,7 +257,62 @@ Las fotos no están en el repositorio. La licencia de contenido de Pixabay permi
 
 Las tipografías son EB Garamond e Inter, con la licencia SIL Open Font License 1.1, y sí están en `prototipo/static/`. La página no pide archivos a otros sitios. El detalle está en `prototipo/static/LICENCIAS.md`.
 
+## 14. Aprendizaje por tandas
+
+El modelo de demostración puede aprender de lo que las personas deciden en “2 · Validar”. No cambia solo. Se reúne una tanda de decisiones, se entrena una versión candidata y se compara con la que está en uso. Una persona la aprueba o la rechaza. El recorrido está en la pestaña “Aprendizaje” y el cálculo, en `prototipo/aprendizaje.py`.
+
+Este aprendizaje se agregó en el prototipo y la tesis no lo evaluó. Solo actúa sobre el modelo de demostración y solo usa historias clínicas inventadas. Con el modelo local de MIMIC-IV queda apagado. La Tabla 5 resume los pasos.
+
+Tabla 5. Pasos del aprendizaje por tandas
+
+| Paso | Qué se hace | Regla |
+|---|---|---|
+| 1. Reunir decisiones | Cada historia clínica con todos sus eventos decididos es un ejemplo | Se necesitan 10 decisiones nuevas o más |
+| 2. Entrenar una candidata | Se entrena otra versión desde cero, con las 600 historias iniciales y todas las decisiones reunidas | Cada decisión pesa 5 veces lo que una historia inicial. Se probaron 1, 3, 5 y 10, y se tomó un valor intermedio, sin buscar el mejor |
+| 3. Comparar | Las dos versiones se miden en las mismas 400 historias reservadas, que ninguna usó para aprender | Hay cuatro medidas. Se lee “mejora” o “empeora” solo si el intervalo de confianza del 95 % de la diferencia no incluye el cero |
+| 4. Decidir | Una persona aprueba o rechaza la candidata | Escribe su nombre y su razón. Si una medida empeora, declara que lo sabe |
+
+Fuente: elaboración propia a partir de `prototipo/aprendizaje.py`.
+
+No todas las decisiones enseñan. Las reglas son las siguientes:
+
+1) Enseña que hay evento la historia con al menos un evento confirmado.
+2) Enseña que no lo hay la historia sin eventos confirmados cuyo motivo lo dice. Esos motivos son cuatro: no hay daño de gravedad E o mayor, el daño se atribuye a la enfermedad de base o ya estaba al ingreso, el daño era parte del plan, o el texto no describe ese evento.
+3) No enseñan los motivos “vínculo posible”, “ya estaba notificado” y “otro”, porque no dicen si hubo un evento adverso que el modelo debía marcar. Tampoco enseñan la historia con un evento pendiente ni los textos iguales con decisiones distintas.
+4) Las historias que cargó un usuario solo enseñan si una persona confirma que son inventadas.
+
+También se valida una muestra al azar de historias no marcadas, que es la cuarta parte de lo que se valida en cada tanda de práctica. Sin ella, el modelo solo aprendería de lo que él mismo marcó. En la tanda 1, aprender solo de las marcadas bajó la sensibilidad de 87.6 % a 85.5 %. Con la muestra, subió a 89.1 %.
+
+Las historias de práctica se escriben en `prototipo/practica.py`, en tandas de 60, y traen dos dificultades que el modelo inicial no conoce. La primera es un daño que el paciente ya traía al ingreso, el cual no es un evento de esa hospitalización. La segunda es un evento escrito con otras palabras. Estas historias no cuentan en Inicio, en el Tablero ni en la Matriz, y sus decisiones no crean un ERSP. Las 400 historias reservadas usan otras frases, de modo que la comparación no premia haber memorizado las de las tandas.
+
+La Tabla 6 muestra las tres primeras tandas, sin escoger las mejores. Las decisiones las simuló el sistema con la respuesta que ya traen las historias inventadas. No las tomó una persona. Por ello, estas cifras muestran que el recorrido funciona y no miden el desempeño con historias reales.
+
+Tabla 6. Tres tandas de práctica con decisiones simuladas, medidas en las 400 historias reservadas (193 con evento)
+
+| Versión | Historias de las que aprendió | Sensibilidad | Valor predictivo positivo | Marcadas por error: el daño ya venía al ingreso | Eventos escritos con otras palabras que detecta |
+|---|---|---|---|---|---|
+| Modelo inicial | 0 | 87.6 % | 71.3 % | 43.3 % | 63.2 % |
+| Versión 1 | 55 | 89.1 % | 80.8 % (mejora) | 26.1 % (mejora) | 70.2 % |
+| Versión 2 | 103 | 90.7 % | 85.4 % (mejora) | 19.1 % (mejora) | 75.4 % |
+| Versión 3 | 143 | 93.3 % | 87.8 % (mejora) | 15.9 % | 80.7 % |
+
+Nota: cada versión se compara con la anterior. Donde no dice “mejora”, no hubo una diferencia clara. En la columna de las marcadas por error, lo mejor es que baje.
+
+Fuente: elaboración propia a partir de la pestaña “Aprendizaje”. Se repite con sus botones, porque cada tanda sale de una semilla fija.
+
+Cada versión conserva sus ejemplos, su comparación, su huella SHA-256 y el nombre de quien la decidió. Se puede volver a una versión anterior o al modelo inicial. Las historias ya cargadas conservan la probabilidad y la huella del modelo que las procesó. Una versión solo se abre si su huella coincide con la de su ficha y con la que guarda la base. Si no coincide, el sistema no cambia de modelo por su cuenta: una persona elige a cuál volver.
+
+Las agencias reguladoras de los Estados Unidos, Canadá y el Reino Unido publicaron diez principios de buenas prácticas de aprendizaje automático para dispositivos médicos (Food and Drug Administration et al., 2026). Tres se relacionan con este aprendizaje. El principio 4 propone que los datos de entrenamiento sean independientes de los de prueba, y aquí las 400 historias reservadas no entran al entrenamiento. El principio 7 pone el foco en el desempeño de la persona y la IA como equipo, y aquí una persona decide cada evento y cada versión. El principio 10 dice “Deployed models are monitored for performance and retraining risks are managed”. Aquí, cada versión se compara antes de usarla y se sigue su desempeño con las historias que ya se decidieron. El prototipo no es un dispositivo médico y no se afirma que cumpla esos principios.
+
+Este aprendizaje tiene los siguientes límites:
+
+1) La comparación usa siempre las mismas 400 historias. Después de muchas versiones, favorece a la que mejor les calza. En un uso real harían falta casos nuevos en cada comparación.
+2) A cada historia la decide una sola persona, y el modelo aprende también de sus errores.
+3) El modelo aprende si hubo evento y cuál fue su Id. No usa los eventos del registro detallado del manual de anotación v2.
+4) El prototipo no aprende de historias clínicas reales. Antes harían falta autorización, protección de los datos, revisión por más de una persona y validación clínica.
+
 ## Referencias
 
+- Food and Drug Administration, Health Canada y Medicines and Healthcare products Regulatory Agency. (2026). *Good machine learning practice for medical device development: guiding principles* (actualizado el 5 de octubre de 2026). GOV.UK. https://www.gov.uk/government/publications/good-machine-learning-practice-for-medical-device-development-guiding-principles/good-machine-learning-practice-for-medical-device-development-guiding-principles
 - Pixabay. (s. f.). *Terms of Service*. Recuperado el 23 de diciembre de 2026, de https://pixabay.com/service/terms/
 - Seguro Social de Salud [EsSalud]. (2020). *Directiva de Gerencia General N.° 7-OGCyH-ESSALUD-2020 V.01: Registro, notificación y gestión de los eventos relacionados con la seguridad del paciente en ESSALUD*. Aprobada por la Resolución de Gerencia General N.° 402-GG-ESSALUD-2020, del 4 de marzo de 2020. Primera edición impresa: Lima, marzo de 2021.

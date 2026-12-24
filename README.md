@@ -73,7 +73,7 @@ src/
  ├── perfil_liberadas.py      # perfil de las liberadas frente a las negativas y las positivas CIE-10 del corpus, sin modelo (semana 7)
  └── utils.py                 # configuración, logging y hash
 prototipo/                    # prototipo del sistema: detección, revisión y Matriz de Priorización GEMSES (ver prototipo/README.md)
-tests/                        # 120 pruebas del prototipo (pytest)
+tests/                        # 164 pruebas del prototipo (pytest)
 config/config.yaml            # semilla, split e hiperparámetros
 logs/                         # logs por etapa, metrics_baseline.txt, metrics_eda.txt, metrics_fe.txt, metrics_datos.txt, metrics_hp.txt, metrics_importancia.txt, metrics_d3.txt, metrics_hp_pruning.txt y hpo_runs.csv (registro de los ensayos de las semanas 7 y 8)
 reportes/                     # resultados en JSON y CSV, y figuras
@@ -1175,6 +1175,8 @@ pip install -r prototipo/requirements.txt
 python -m prototipo.modelo_demo
 streamlit run prototipo/app.py
 ```
+
+En la rama `sprint5-prototipo-aprendizaje`, el modelo de demostración aprende por tandas de lo que se valida: se entrena una versión candidata, se compara con la que está en uso y una persona la aprueba o la rechaza. La tesis no evaluó este aprendizaje.
 
 Los comandos se ejecutan desde la raíz del repositorio, y la aplicación queda disponible en el navegador en http://127.0.0.1:8501. El recorrido de la demostración, el contrato de entrada y salida, los criterios aplicados donde la Directiva no resuelve, la gobernanza y las limitaciones se describen en [prototipo/README.md](prototipo/README.md).
 

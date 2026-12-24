@@ -8,8 +8,9 @@ abre si su SHA-256 coincide con todas las huellas que exige su origen:
   - modelo de demostración de la carpeta local: la huella de su ficha, que se escribe al entrenarlo en esta máquina;
   - modelo local (PROTOTIPO_MODELO): la de su ficha y la fijada en el .env (PROTOTIPO_MODELO_SHA256), sin la cual no
     se abre, porque quien pueda cambiar el modelo también puede cambiar la ficha que está a su lado;
+  - versión aprendida del modelo de demostración (prototipo/aprendizaje.py): la de su ficha y la que guarda la base;
   - cualquier otra ruta (por ejemplo, --modelo del lote): la de su ficha y la huella esperada que indica el usuario.
-En el servidor de demostración (PROTOTIPO_SERVIDOR=1) solo se abre el modelo de demostración.
+En el servidor de demostración (PROTOTIPO_SERVIDOR=1) solo se abren el modelo de demostración y sus versiones aprendidas.
 Con el modelo de demostración se abre además, si está y sus huellas coinciden, el modelo que propone el Id. de Evento
 del Anexo N.° 02 (prototipo/anexo02_texto.py). El modelo de la tesis es binario y no lo tiene.
 La huella se calcula sobre los mismos bytes que luego se abren, sin volver a leer el archivo.
@@ -33,7 +34,7 @@ import numpy as np
 import sklearn
 
 from . import anexo02_texto, codigos, contrato, texto_compartido
-from .rutas import SRC, modo_servidor, ruta_modelo_demo, ruta_modelo_local, sha256_esperado
+from .rutas import SRC, dir_versiones, modo_servidor, ruta_modelo_demo, ruta_modelo_local, sha256_esperado
 
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))          # el pipeline guardado usa las clases de src/features.py
@@ -94,10 +95,12 @@ def _misma_ruta(a, b):
         return False
 
 
-def cargar(ruta=None, huella_esperada=None):
-    """Abre el modelo solo si su huella SHA-256 coincide con todas las que exige su origen (ver el docstring del módulo)."""
+def cargar(ruta=None, huella_esperada=None, huella_anexo02=None):
+    """Abre el modelo solo si su huella SHA-256 coincide con todas las que exige su origen (ver el docstring del módulo).
+    Una versión aprendida se abre con las dos huellas que guarda la base: la del modelo y la del que propone el Id. de Evento."""
     ruta = Path(ruta) if ruta else ruta_activa()
-    if modo_servidor() and not _misma_ruta(ruta, ruta_modelo_demo()):
+    es_version = _misma_ruta(ruta.parent, dir_versiones())
+    if modo_servidor() and not es_version and not _misma_ruta(ruta, ruta_modelo_demo()):
         raise ErrorModelo("En el servidor de demostración solo se abre el modelo de demostración.")
     if not ruta.exists():
         raise ErrorModelo(f"No se encontró el modelo {ruta.name}. Para la demostración, ejecutar: python -m prototipo.modelo_demo")
@@ -107,8 +110,8 @@ def cargar(ruta=None, huella_esperada=None):
     ficha = json.loads(ruta_ficha.read_text(encoding="utf-8")) if ruta_ficha.exists() else {}
     if not ficha.get("sha256"):
         raise ErrorModelo("El modelo no tiene ficha con su huella registrada: no se abre.")
-    if modo_servidor() and ficha.get("tipo") != "demostracion":
-        raise ErrorModelo("En el servidor de demostración solo se abre el modelo de demostración.")
+    if (modo_servidor() or es_version) and ficha.get("tipo") != "demostracion":
+        raise ErrorModelo("En el servidor de demostración y en las versiones aprendidas solo se abre el modelo de demostración.")
     referencias = [ficha["sha256"]]
     if _misma_ruta(ruta, ruta_modelo_local()):
         if not sha256_esperado():
@@ -129,11 +132,11 @@ def cargar(ruta=None, huella_esperada=None):
     pipe = joblib.load(io.BytesIO(datos))              # joblib usa pickle: solo llega aquí con las huellas verificadas
     det = Detector(pipe, huella, ficha, ruta, avisos)
     # El modelo del Id. de Evento solo acompaña al modelo de demostración de su carpeta, que ya se abre con la misma
-    # confianza (su ficha). Junto a un modelo local u otro modelo no se abre: su ficha diría lo que quisiera quien la
-    # escribió, y la huella fijada en el .env no lo cubre.
-    if det.es_demo and _misma_ruta(ruta, ruta_modelo_demo()):
+    # confianza (su ficha), y a una versión aprendida, si se indica la huella que guarda la base. Junto a un modelo local u
+    # otro modelo no se abre: su ficha diría lo que quisiera quien la escribió, y la huella fijada en el .env no lo cubre.
+    if det.es_demo and (_misma_ruta(ruta, ruta_modelo_demo()) or (es_version and huella_anexo02)):
         try:
-            det.anexo02 = anexo02_texto.cargar(anexo02_texto.ruta_companero(ruta), huella)
+            det.anexo02 = anexo02_texto.cargar(anexo02_texto.ruta_companero(ruta), huella, huella_anexo02)
         except anexo02_texto.ErrorAnexo02 as e:
             det.avisos.append(f"{e} El Id. de Evento lo elige quien valida.")
     else:

@@ -71,13 +71,14 @@ def _commit():
         return None
 
 
-def entrenar(X, y, salida, tipo, procedencia, idioma=None):
+def entrenar(X, y, salida, tipo, procedencia, idioma=None, pesos=None):
     """Ajusta el pipeline, guarda el .joblib y su ficha, y devuelve la ficha (con la huella SHA-256). El idioma del texto
-    queda en la ficha cuando se indica; el modelo de la tesis lee epicrisis en inglés (MIMIC-IV)."""
+    queda en la ficha cuando se indica; el modelo de la tesis lee epicrisis en inglés (MIMIC-IV). Con pesos, cada fila
+    pesa lo indicado en la regresión logística; solo los usa prototipo/aprendizaje.py."""
     t0 = time.time()
     pipe, p, semilla = construir_pipeline()
     X = X[["text"] + contrato.VARIABLES]
-    pipe.fit(X, np.asarray(y, dtype=int))
+    pipe.fit(X, np.asarray(y, dtype=int), **({} if pesos is None else {"clf__sample_weight": np.asarray(pesos, dtype=float)}))
     salida = Path(salida)
     salida.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, salida, compress=3)

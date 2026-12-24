@@ -12,7 +12,7 @@
 [data-testid="stMainBlockContainer"] {padding: calc(var(--alto-barra) + 1rem) 3.25rem 3rem; max-width: 1360px; margin: 0 auto;}
 [data-testid="stElementContainer"]:has(> [data-testid="stIFrame"][height="0"]), [data-testid="stElementContainer"]:has(> iframe[height="0"]) {position: absolute; height: 0;}
 [data-testid="stTabs"] > div > div:first-child {position: sticky; top: var(--alto-barra); z-index: 90; background: #fff;}
-[data-testid="stTabs"] [role="tablist"] {gap: 1.7rem; border-bottom: 1px solid var(--linea); scrollbar-width: none;}
+[data-testid="stTabs"] [role="tablist"] {gap: 1.45rem; border-bottom: 1px solid var(--linea); scrollbar-width: none;}
 [data-testid="stTab"] {padding: .2rem 0; height: 2.9rem;}
 [data-testid="stTab"] p {font-size: .92rem; font-weight: 400; color: var(--gris); white-space: nowrap;}
 [data-testid="stTab"]:hover p {color: var(--esmeralda);}
@@ -94,6 +94,12 @@ button.tarjeta:focus-visible, .boton:focus-visible {outline: 3px solid var(--mar
 .tarjeta.al-tablero .titulo {color: #fff; font-size: 1.6rem;}
 .tarjeta.al-tablero .texto {color: #D5E0E8;}
 
+.franja {display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; background: var(--suave); border: 1px solid var(--linea);
+         border-radius: 10px; padding: 1rem 1.2rem; margin-top: 1.05rem;}
+.franja .titulo {display: block; font-family: var(--serif); font-size: 1.42rem; line-height: 1.15; color: var(--marino);}
+.franja .texto {display: block; margin-top: .25rem; font-size: .88rem; line-height: 1.5; color: var(--gris);}
+.franja .boton {flex: none;}
+
 /* ---------- cifras, gráficos, tablas y formularios ---------- */
 [data-testid="stMetric"] {background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: .8rem .95rem .75rem; height: 100%;}
 [data-testid="stMetricLabel"] > div, [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"] p
@@ -116,14 +122,47 @@ button.tarjeta:focus-visible, .boton:focus-visible {outline: 3px solid var(--mar
 .creditos th, .creditos td {text-align: left; padding: .35rem .7rem .35rem 0; border-bottom: 1px solid var(--linea); vertical-align: top;}
 .pie {border-top: 1px solid var(--linea); margin-top: 1.6rem; padding-top: .9rem; font-size: .8rem; line-height: 1.6; color: var(--gris);}
 
+/* ---------- aprendizaje: recorrido y medidas ---------- */
+.oculto {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}
+.pasos {list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.05rem; margin: .3rem 0 .4rem; padding: 0;}
+.paso {position: relative; margin: 0; padding: .9rem 1rem .95rem; background: #fff; border: 1px solid var(--linea); border-radius: 10px;}
+.paso:not(:last-child)::after {content: ""; position: absolute; right: calc(-.55rem - 5px); top: calc(50% - 5px); width: 8px; height: 8px; z-index: 1;
+                               border-top: 2px solid #A9C4BA; border-right: 2px solid #A9C4BA; transform: rotate(45deg);}
+.paso .numero {display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; margin-right: .55rem;
+               font-size: .86rem; font-weight: 700; border: 1px solid #A9C4BA; color: var(--gris);}
+.paso b {font-family: var(--serif); font-weight: 400; font-size: 1.28rem; line-height: 1.15; color: var(--marino);}
+.paso .texto {display: block; margin-top: .4rem; font-size: .84rem; line-height: 1.45; color: var(--gris);}
+.paso.hecho .numero {background: var(--esmeralda); border-color: var(--esmeralda); color: #fff;}
+.paso.ahora {border-color: var(--esmeralda); box-shadow: inset 0 3px 0 var(--esmeralda);}
+.paso.ahora .numero {border-color: var(--esmeralda); color: var(--esmeralda);}
+.paso.ahora .texto {color: var(--tinta);}
+.paso.falta {background: var(--suave);}
+.medidas {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.05rem; margin: .3rem 0;}
+.medida {display: flex; flex-direction: column; gap: .3rem; background: #fff; border: 1px solid var(--linea); border-top: 4px solid var(--color-lectura);
+         border-radius: 10px; padding: .8rem 1rem .9rem;}
+.medida.mejora {--color-lectura: #138A73; --fondo-lectura: #DCEFEA;}
+.medida.empeora {--color-lectura: #C0392B; --fondo-lectura: #F5D9D3;}
+.medida.igual {--color-lectura: #9AA5A1; --fondo-lectura: #ECEFEE;}
+.medida .nombre {font-size: .86rem; line-height: 1.4; color: var(--gris); min-height: 2.4rem;}
+.medida .valores {display: flex; align-items: baseline; gap: .45rem; font-variant-numeric: tabular-nums; color: var(--gris); font-size: 1.05rem;}
+.medida .valores b {font-size: 1.8rem; line-height: 1.15; color: var(--marino);}
+.medida .lectura {align-self: flex-start; font-size: .8rem; font-weight: 700; color: var(--tinta); background: var(--fondo-lectura); border-radius: 999px; padding: .14rem .7rem;}
+.medida .detalle {font-size: .8rem; line-height: 1.45; color: var(--gris);}
+
 /* ---------- pantallas medianas y celular ---------- */
+@media (max-width: 1345px) {
+  [data-testid="stTabs"] [role="tablist"] {gap: 1.15rem;}
+  [data-testid="stTab"] p {font-size: .86rem;}
+}
 @media (max-width: 1270px) {
-  [data-testid="stTabs"] [role="tablist"] {gap: .85rem;}
-  [data-testid="stTab"] p {font-size: .8rem;}
+  [data-testid="stMainBlockContainer"] {padding-left: 2.1rem; padding-right: 2.1rem;}
+  [data-testid="stTabs"] [role="tablist"] {gap: .62rem;}
+  [data-testid="stTab"] p {font-size: .78rem;}
 }
 @media (max-width: 1100px) {
   .rejilla.etapas {grid-template-columns: repeat(3, minmax(0, 1fr));}
-  .rejilla.servicios {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .rejilla.servicios, .pasos, .medidas {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .paso::after {display: none;}
   .encabezado {grid-template-columns: minmax(0, 1fr) 240px; gap: 1.4rem;}
 }
 @media (max-width: 760px) {
@@ -132,6 +171,9 @@ button.tarjeta:focus-visible, .boton:focus-visible {outline: 3px solid var(--mar
   .foto-portada img, .foto-portada .panel-emblema {aspect-ratio: 16 / 10;}
   .rejilla.etapas, .rejilla.servicios {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem;}
   .rejilla.etapas .tarjeta:last-child:nth-child(odd) {grid-column: 1 / -1;}
+  .pasos, .medidas {grid-template-columns: minmax(0, 1fr); gap: .7rem;}
+  .medida .nombre {min-height: 0;}
+  .franja {flex-direction: column; align-items: flex-start;}
   .tarjeta .cuerpo {padding: .7rem .75rem .8rem;}
   .tarjeta .titulo, .servicios .titulo {font-size: 1.2rem;}
   .encabezado {grid-template-columns: minmax(0, 1fr); padding-top: .8rem;}

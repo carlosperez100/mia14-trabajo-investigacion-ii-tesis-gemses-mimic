@@ -3,8 +3,9 @@
 INTERFAZ del prototipo (Streamlit): el ciclo completo de los eventos adversos de la historia clínica, según la Directiva
 N.° 7-OGCyH-ESSALUD-2020 V.01: tablero, 1) identificar (texto, CSV, HL7 FHIR R4 o base de datos), 2) validar (confirmar o
 no confirmar con motivo), 3) priorizar con la Matriz de Priorización GEMSES, 4) gestionar con el plan de acción y
-5) verificar si el evento reaparece y proyectar la tendencia a 3, 6 y 12 meses. El aspecto (estilos, imágenes y piezas
-de la portada) está en diseno.py y diseno.css.
+5) verificar si el evento reaparece y proyectar la tendencia a 3, 6 y 12 meses. En “Aprendizaje”, el modelo de demostración
+aprende por tandas de lo que se valida (vista_aprendizaje.py y aprendizaje.py). El aspecto (estilos, imágenes y piezas de la
+portada) está en diseno.py y diseno.css.
 
 Ejecutar desde la raíz del repositorio:   streamlit run prototipo/app.py
 Atiende solo en 127.0.0.1 (prototipo/.streamlit/config.toml, que Streamlit lee desde la carpeta del script) y se
@@ -28,8 +29,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from prototipo import (almacen, catalogo, contrato, detector, diseno, extraccion, gemses, interoperabilidad,  # noqa: E402
-                       modelo_demo, revision, vistas_ciclo)
+from prototipo import (almacen, aprendizaje, catalogo, contrato, detector, diseno, extraccion, gemses,  # noqa: E402
+                       interoperabilidad, modelo_demo, revision, vista_aprendizaje, vistas_ciclo)
 from prototipo.rutas import DEMO, dir_datos, modo_servidor  # noqa: E402
 
 st.set_page_config(page_title="Eventos adversos en la historia clínica · ciclo de gestión", page_icon=str(diseno.EMBLEMA),
@@ -72,17 +73,18 @@ for k, v in CLAVES_EVENTO.items():
 
 
 # ---------------------------------------------------------------- recursos
-@st.cache_resource(show_spinner="Cargando el modelo…")
-def _detector(ruta, marca_tiempo):      # la fecha de modificación entra a la clave: un modelo reentrenado se recarga
-    return detector.cargar(ruta)
+@st.cache_resource(show_spinner=False, max_entries=3)      # sin aviso de carga: movería las pestañas y la página volvería a Inicio
+def _detector(ruta, marca_tiempo, sha256, sha256_anexo02):   # la fecha de modificación entra a la clave: un modelo reentrenado se recarga
+    return detector.cargar(ruta, sha256, sha256_anexo02)
 
 
 def obtener_detector():
-    ruta = detector.ruta_activa()
+    """Modelo en uso: el activo o la versión que aprendió de las validaciones y que aprobó una persona (aprendizaje.py)."""
+    ruta, *huellas = aprendizaje.modelo_en_uso()[1]
     if not ruta.exists():
         return None, f"No se encontró el modelo ({ruta.name})."
     try:
-        return _detector(str(ruta), ruta.stat().st_mtime), None
+        return _detector(str(ruta), ruta.stat().st_mtime, *huellas), None
     except detector.ErrorModelo as e:
         return None, str(e)
 
@@ -176,6 +178,7 @@ def _borrar_demo():
 
 
 def _borrar_todo():
+    aprendizaje.reiniciar()                 # las versiones aprendidas también guardan historias: se borran con sus archivos
     with almacen.conexion() as con:
         n_e, n_v = almacen.borrar_todo(con)
     avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} historias clínicas y {n_v} eventos.")
@@ -277,13 +280,21 @@ def _guardar_impactos(tabla):
 def barra_lateral(det, error):
     with st.sidebar:
         st.html(diseno.marca())
-        if det is None:
+        version = aprendizaje.modelo_en_uso()[0]
+        if det is None and version:
+            st.error(f"La versión {version['version']} del modelo no se puede abrir. {error} En “Aprendizaje” se vuelve a otra.")
+        elif det is None:
             st.error(error)
             st.button("Entrenar el modelo de demostración", on_click=_entrenar_demo, type="primary", width="stretch")
         else:
-            st.html(diseno.ficha_modelo("Modelo de demostración", "Entrenado con historias clínicas inventadas, sin valor clínico.",
-                                        det.sha256[:16]) if det.es_demo else
-                    diseno.ficha_modelo("Modelo local", "Configuración actual (D2, A+B+C, corte 0.5).", det.sha256[:16]))
+            if version:
+                ficha = (f"Modelo de demostración · versión\u00a0{version['version']}",
+                         f"Aprendió de las 600 historias iniciales y de {version['n_decisiones']} validadas, todas inventadas. Sin valor clínico.")
+            elif det.es_demo:
+                ficha = "Modelo de demostración", "Entrenado con historias clínicas inventadas, sin valor clínico."
+            else:
+                ficha = "Modelo local", "Configuración actual (D2, A+B+C, corte 0.5)."
+            st.html(diseno.ficha_modelo(*ficha, det.sha256[:16]))
             for a in det.avisos:
                 st.warning(a)
         st.text_input("Revisor", key="revisor", help="Nombre o código de quien revisa; queda en la bitácora.")
@@ -825,8 +836,8 @@ El sistema cierra el ciclo de los eventos adversos de la historia clínica:
 
 Relación con la tesis:
 1) Las etapas 1 a 3 corresponden a los tres pasos de la solución de la tesis: detección, revisión y priorización. La tesis
-   evaluó los dos primeros con sus hipótesis y aplicó el tercero en forma exploratoria. Las etapas 4 y 5 se agregaron en el
-   prototipo y la tesis no las evaluó.
+   evaluó los dos primeros con sus hipótesis y aplicó el tercero en forma exploratoria. Las etapas 4 y 5 y el aprendizaje por
+   tandas se agregaron en el prototipo y la tesis no los evaluó.
 2) El informe final describe la versión del prototipo del 11 de noviembre de 2026, que tiene los tres primeros pasos. Esta
    versión es posterior.
 3) Las 331\u00a0793 epicrisis de MIMIC-IV, que son la población de la tesis, no están en la demostración. Su acuerdo de uso no
@@ -845,6 +856,10 @@ Modelos: el de la tesis lee epicrisis en inglés (MIMIC-IV) y solo da el puntaje
 demostración lee historias clínicas inventadas en español y lo acompaña un segundo modelo, también entrenado con historias
 inventadas, que propone el Id. de Evento; ninguno de los dos tiene validación clínica.
 
+Aprendizaje por tandas: el modelo de demostración puede aprender de lo que se decide en “2 · Validar”. No cambia solo. Se
+entrena una versión candidata, se compara con la que está en uso en 400 historias inventadas que ninguna usó para aprender, y
+una persona la aprueba o la rechaza. El modelo de la tesis no cambia por esta vía.
+
 Gobernanza del modelo:
 1) Validación clínica: la revisión ciega de la tesis (HE2) evalúa el modelo adoptado; el modelo de demostración no tiene
    validación clínica.
@@ -853,6 +868,11 @@ Gobernanza del modelo:
    inventado de la demostración. El sistema propone; no notifica ni decide.
 4) Auditoría: la bitácora registra cada acción con su fecha, las decisiones de revisión con el revisor, cada detección con la
    huella del modelo y cada reemplazo de una historia clínica con el número de eventos y de cierres que se borraron.
+5) Cambios del modelo: cada versión conserva sus ejemplos, su comparación y el nombre de quien la aprobó, y se puede volver a
+   una anterior. Las agencias reguladoras de los Estados Unidos, Canadá y el Reino Unido proponen, en el principio 10 de sus
+   buenas prácticas de aprendizaje automático para dispositivos médicos (GOV.UK, 5 de octubre de 2026), seguir el desempeño
+   del modelo y controlar los riesgos de volver a entrenarlo. El prototipo no es un dispositivo médico y no se afirma que
+   cumpla esos principios.
 
 El sistema no muestra términos, coeficientes ni resaltados del modelo, solo lee de las fuentes de historias clínicas (no
 escribe en ellas) y no notifica a nadie.
@@ -881,7 +901,7 @@ def _texto_de(id_epicrisis):
 
 
 datos = vistas_ciclo.leer_datos()
-ti, t0, t1, t2, t3, t4, t5, t6 = st.tabs(diseno.PESTANAS)
+ti, t0, t1, t2, t3, t4, t5, tap, t6 = st.tabs(diseno.PESTANAS)
 with ti:
     vistas_ciclo.tab_inicio(datos, _cargar_todo_demo if det is not None and det.es_demo else None)
 with t0:
@@ -896,6 +916,8 @@ with t4:
     vistas_ciclo.tab_gestionar(matriz)
 with t5:
     vistas_ciclo.tab_verificar()
+with tap:
+    vista_aprendizaje.tab_aprendizaje(det, error)
 with t6:
     tab_acerca(det)
 st.html(diseno.pie())

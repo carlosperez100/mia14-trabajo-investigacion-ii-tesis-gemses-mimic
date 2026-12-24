@@ -194,7 +194,8 @@ def test_el_aviso_se_ve_en_la_pagina(pagina):
 def test_cada_pestana_muestra_su_contenido(pagina):
     titulos = {"Inicio": "Eventos adversos en la historia clínica electrónica", "Tablero": "Tablero de eventos adversos",
                "1 · Identificar": "Identificar eventos adversos", "2 · Validar": "Validar: confirmar", "3 · Priorizar": "Priorizar con la Matriz",
-               "4 · Gestionar": "Gestionar: plan de acción", "5 · Verificar y proyectar": "Verificar y proyectar", "Acerca del sistema": "Acerca del prototipo"}
+               "4 · Gestionar": "Gestionar: plan de acción", "5 · Verificar y proyectar": "Verificar y proyectar",
+               "Aprendizaje": "Aprendizaje: el modelo aprende", "Acerca del sistema": "Acerca del prototipo"}
     assert [t.label for t in pagina.tabs] == list(titulos)
     for t in pagina.tabs:
         assert re.search(rf"<h[12][^>]*>{re.escape(titulos[t.label])}", "".join(e.proto.body for e in t.get("html"))), t.label
