@@ -9,6 +9,9 @@ port = 8501
 headless = true
 enableXsrfProtection = true
 maxUploadSize = 50
+# Sirve prototipo/static/ (imágenes y tipografías) en <ruta base>/app/static/. Esa carpeta solo tiene archivos públicos: nunca
+# se guardan ahí historias clínicas, bases ni modelos.
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
@@ -21,7 +24,29 @@ showErrorDetails = "type"
 
 [theme]
 base = "light"
-# Colores de marca GEMSES: esmeralda (primario), tinta (texto) y un fondo secundario verde muy claro.
+# Colores de marca GEMSES: esmeralda (primario), tinta (texto) y un fondo secundario verde muy claro. Los estilos propios
+# están en prototipo/diseno.css, que también carga las tipografías desde prototipo/static/fuentes/.
 primaryColor = "#0E6E5C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F7F5"
 textColor = "#0C2624"
-secondaryBackgroundColor = "#EEF4F1"
+linkColor = "#0B5C4C"
+borderColor = "#DCE5E1"
+showWidgetBorder = true
+baseRadius = "8px"
+buttonRadius = "8px"
+dataframeBorderColor = "#E3EAE7"
+dataframeHeaderBackgroundColor = "#F3F7F5"
+font = "Inter, 'Segoe UI', sans-serif"
+headingFont = "'EB Garamond', Georgia, serif"
+# Avisos de Streamlit (correcto, información, advertencia y error) en tonos de la misma paleta.
+greenBackgroundColor = "#E6F1ED"
+greenTextColor = "#0B5C4C"
+blueBackgroundColor = "#EAF1F6"
+blueTextColor = "#0A2A4A"
+yellowBackgroundColor = "#FCF8EA"
+yellowTextColor = "#463A0E"
+redBackgroundColor = "#FBEDEA"
+redTextColor = "#8C2A1C"
+headingFontWeights = [400, 400, 400, 400, 400, 700]
+headingFontSizes = ["2.6rem", "2.1rem", "1.75rem", "1.6rem", "1.5rem", "1.1rem"]

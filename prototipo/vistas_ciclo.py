@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-VISTAS DEL CICLO DE GESTIÓN (Streamlit): tablero, validación de los eventos identificados, gestión con planes de acción
-y verificación con proyección. Las llama prototipo/app.py; el cálculo está en almacen.py y ciclo.py.
+VISTAS DEL CICLO DE GESTIÓN (Streamlit): portada, tablero, validación de los eventos identificados, gestión con planes de
+acción y verificación con proyección. Las llama prototipo/app.py; el cálculo está en almacen.py y ciclo.py, y el aspecto,
+en diseno.py.
 """
 import html
 import io
@@ -12,7 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from . import almacen, catalogo, ciclo, gemses, interoperabilidad, revision
+from . import almacen, catalogo, ciclo, diseno, gemses, interoperabilidad, revision
 
 MOTIVOS_NO = ([v for v in revision.MOTIVOS_SIN_EVENTO.values()]
               + ["El texto no describe ese evento (el sistema se equivocó de evento o no hay evento)",
@@ -38,6 +39,12 @@ COLOR_RESULTADO = {"No efectivo": TINTE["grave"], "Plazo vencido": TINTE["grave"
 
 def _nombres():
     return catalogo.eventos().nombre_oficial.to_dict()
+
+
+def _legible(grafico):
+    """Ejes y leyendas en el gris del texto secundario de la página (contraste 6.3 sobre blanco)."""
+    return grafico.configure_axis(labelColor="#55635E", titleColor="#55635E").configure_legend(
+        labelColor="#0C2624", titleColor="#55635E")
 
 
 def _nat(id_ev):
@@ -67,10 +74,99 @@ def _avisar(tipo, texto):
     st.session_state["aviso_ciclo"] = (tipo, texto)
 
 
-def _datos():
+def leer_datos():
     with almacen.conexion() as con:
         return {"det": almacen.detecciones(con), "ide": almacen.identificados(con), "ev": almacen.eventos(con),
                 "planes": almacen.planes(con)}
+
+
+# ---------------------------------------------------------------- portada
+def _plural(n, uno, varios):
+    return uno if n == 1 else varios
+
+
+def _del_periodo(ev, hoy, meses):
+    """ERSP confirmados de los últimos meses, contados hasta hoy."""
+    return ev[pd.to_datetime(ev.fecha) > hoy - pd.DateOffset(months=meses)] if not ev.empty else ev
+
+
+def por_servicio(evp):
+    """Una fila por servicio, de más a menos ERSP: (servicio, n, evento o eventos más frecuentes en texto)."""
+    t = evp.assign(servicio=evp.servicio.str.upper())
+    filas = []
+    for s, n in t.servicio.value_counts().items():
+        ids = t[t.servicio == s].id_ev.astype(int).value_counts()
+        tope = int(ids.max())
+        primeros = sorted(ids[ids == tope].index)
+        if len(primeros) == 1:
+            texto = f"Evento más frecuente: {_etq(primeros[0])} ({tope} de {n})."
+        else:
+            texto = f"Eventos más frecuentes, con {tope} cada uno: " + "; ".join(_etq(i) for i in primeros[:2]) + (
+                "." if len(primeros) == 2 else f"; y {len(primeros) - 2} más.")
+        filas.append((s, int(n), texto))
+    return filas
+
+
+def tab_inicio(d, cargar_demo=None):
+    """Portada: qué hace el sistema, sus cinco etapas y los servicios. Los conteos salen de los mismos datos del tablero."""
+    det, ide, ev, planes = d["det"], d["ide"], d["ev"], d["planes"]
+    hoy = pd.Timestamp(date.today())
+    hay = not (det.empty and ev.empty)
+    evp = _del_periodo(ev, hoy, 12)
+    pend = int((ide.estado == "pendiente").sum())
+    with st.container(key="portada"):
+        izq, der = st.columns([1.1, 1], gap="large", vertical_alignment="center")
+        with izq:
+            st.html(diseno.portada_texto(
+                "Tesis de maestría · FIIS-UNI", "Eventos adversos en la historia clínica electrónica",
+                "El sistema lee la historia clínica e identifica los posibles eventos adversos. Una persona confirma o no cada "
+                "uno. Los confirmados se priorizan con la Matriz GEMSES, se gestionan con un plan de acción y se verifica si "
+                "reaparecen."))
+            if hay:
+                st.html(diseno.botones([("Ver el tablero", "Tablero"), ("Validar los eventos", "2 · Validar")]))
+                st.html(diseno.estado([
+                    (len(det), _plural(len(det), "historia clínica analizada", "historias clínicas analizadas")),
+                    (len(ide), _plural(len(ide), "evento identificado", "eventos identificados")),
+                    (len(evp), _plural(len(evp), "ERSP confirmado en 12 meses", "ERSP confirmados en 12 meses"))]))
+            elif cargar_demo:
+                st.button("Cargar la demostración completa", key="inicio_demo", on_click=cargar_demo, type="primary",
+                          help="Las 10 historias de ejemplo, 100 al azar y un historial inventado de 24 meses con planes de acción.")
+                st.caption("Todo lo que se carga es inventado.")
+            else:
+                st.html(diseno.botones([("Identificar eventos", "1 · Identificar")]))
+        with der:
+            st.html(diseno.portada_foto())
+
+    activos = int((planes.estado != "gestionado").sum()) if not planes.empty else 0
+    pers, _ = ciclo.persistencia(ev, hoy)
+    persisten = int((pers.estado == "Persiste").sum()) if not pers.empty else 0
+    st.html(diseno.seccion("Las cinco etapas", "Las tres primeras corresponden a los pasos de la tesis. Cada tarjeta abre su "
+                                               "etapa. ERSP: evento relacionado con la seguridad del paciente."))
+    st.html(diseno.tarjetas_etapas([
+        ("etapa_identificar", "Identificar", "Lee la historia clínica y marca las que probablemente tienen un evento adverso.",
+         "1 · Identificar", len(ide) if hay else None, _plural(len(ide), "evento identificado", "eventos identificados")),
+        ("etapa_validar", "Validar", "Una persona confirma o no confirma cada evento, con el motivo.",
+         "2 · Validar", pend if hay else None, _plural(pend, "pendiente de validar", "pendientes de validar")),
+        ("etapa_priorizar", "Priorizar", "Los ERSP confirmados entran a la Matriz de Priorización GEMSES.",
+         "3 · Priorizar", len(evp) if hay else None, _plural(len(evp), "ERSP confirmado, 12 meses", "ERSP confirmados, 12 meses")),
+        ("etapa_gestionar", "Gestionar", "Para cada grupo se registra un plan de acción, con responsables y plazos.",
+         "4 · Gestionar", activos if hay else None, _plural(activos, "plan en ejecución", "planes en ejecución")),
+        ("etapa_verificar", "Verificar", "Se comprueba si el evento reaparece y se proyecta la tendencia.",
+         "5 · Verificar y proyectar", persisten if hay else None, _plural(persisten, "evento que persiste", "eventos que persisten"))]))
+
+    if evp.empty:
+        st.html(diseno.seccion("Servicios", "Con ERSP confirmados, cada tarjeta muestra cuántos tuvo el servicio y el evento más "
+                                            "frecuente." + diseno.nota_fotos()))
+        st.html(diseno.tarjetas_servicios([(s, None, "", "") for s in diseno.SERVICIOS_DEMO]))
+    else:
+        filas = por_servicio(evp)
+        resto = len(filas) - 8
+        st.html(diseno.seccion("Servicios", "ERSP confirmados en los últimos 12 meses, según el servicio registrado."
+                               + (" Incluye datos inventados de la demostración." if (evp.origen == "demo").any() else "")
+                               + (f" Se muestran los 8 con más ERSP; hay {resto} más en el tablero." if resto > 0 else "")
+                               + diseno.nota_fotos()))
+        st.html(diseno.tarjetas_servicios([(s, n, _plural(n, "ERSP confirmado", "ERSP confirmados"), texto)
+                                           for s, n, texto in filas[:8]]))
 
 
 # ---------------------------------------------------------------- tablero
@@ -108,15 +204,14 @@ def _matriz_en_tablero(ev, hoy):
     c = st.columns(3)
     for col, (nv, rot) in zip(c, (("III", "Nivel III · Rojo"), ("II", "Nivel II · Amarillo"), ("I", "Nivel I · Verde"))):
         n = int((tabla.nivel == nv).sum())
-        col.markdown(f"<div style='border-left:6px solid {COLOR_NIVEL[nv]};padding:.2rem .7rem'><b>{rot}</b><br>"
-                     f"<span style='font-size:1.6rem'>{n}</span> grupo(s)</div>", unsafe_allow_html=True)
+        col.html(diseno.nivel(rot, n, COLOR_NIVEL[nv]))
     g = tabla.assign(grupo=tabla.id_ev.astype(int).astype(str) + " · " + tabla.id_ev.map(nombres).fillna("").str.slice(0, 45)
                      + " (" + tabla.proceso.astype(str) + ")",
                      rotulo=tabla.nivel.map({"I": "Nivel I · Verde", "II": "Nivel II · Amarillo", "III": "Nivel III · Rojo"}))
     g = g[["grupo", "rotulo", "A", "G", "J", "responsable"]].sort_values("J", ascending=False)
     orden = g.grupo.tolist()
     barras = alt.Chart(g).mark_bar(cornerRadiusEnd=4).encode(
-        x=alt.X("J:Q", title="J. Nivel de gestión (I × 100)", stack=None),
+        x=alt.X("J:Q", title="J. Nivel de gestión (I × 100)", stack=None, axis=alt.Axis(labelFlush=True)),
         y=alt.Y("grupo:N", sort=orden, title=None, axis=alt.Axis(labelLimit=420)),
         color=alt.Color("rotulo:N", title="Nivel de gestión", legend=alt.Legend(orient="top"),
                         scale=alt.Scale(domain=["Nivel III · Rojo", "Nivel II · Amarillo", "Nivel I · Verde"],
@@ -131,8 +226,9 @@ def _matriz_en_tablero(ev, hoy):
             capas.append(alt.Chart(pd.DataFrame({"x": [m.percentiles[k]], "k": [k]})).mark_rule(
                 color="#5B6B66", strokeDash=[4, 3]).encode(x="x:Q", tooltip=[alt.Tooltip("k:N", title="Percentil"),
                                                                             alt.Tooltip("x:Q", title="J", format=".2f")]))
-    st.altair_chart(alt.layer(*capas).properties(height=max(160, 42 * len(g))).configure_axisY(labelOverlap=False,
-                    labelFontSize=12), width="stretch")
+    st.container(border=True, key="panel_matriz").altair_chart(
+        _legible(alt.layer(*capas).properties(height=max(160, 42 * len(g)))).configure_axisY(labelOverlap=False, labelFontSize=12),
+        width="stretch")
     vista = gemses.anexo03(tabla, nombres)
     e = gemses.ENCABEZADOS_ANEXO03
     cols = [c for c in (e["id_ev"], e["evento"], e["proceso"], e["A"], e["G"], e["J"], e["nivel"], e["color"],
@@ -149,29 +245,28 @@ def _matriz_en_tablero(ev, hoy):
         st.caption(a)
 
 
-def tab_tablero():
-    st.markdown("#### Tablero de eventos adversos identificados")
-    st.caption("Resume el ciclo completo: identificar en la historia clínica, validar, priorizar con la Matriz, gestionar con "
-               "el plan de acción y verificar si el evento sigue apareciendo. Los ERSP confirmados incluyen los que se "
-               "validaron aquí y, en la demostración, el historial inventado.")
-    d = _datos()
+def tab_tablero(d):
+    st.html(diseno.encabezado(
+        "El ciclo en una sola vista", "Tablero de eventos adversos identificados",
+        "Resume el ciclo completo: identificar en la historia clínica, validar, priorizar con la Matriz, gestionar con "
+        "el plan de acción y verificar si el evento sigue apareciendo. Los ERSP confirmados incluyen los que se "
+        "validaron aquí y, en la demostración, el historial inventado."))
     det, ide, ev, planes = d["det"], d["ide"], d["ev"], d["planes"]
     if det.empty and ev.empty:
-        st.info("Aún no hay datos. En la barra lateral, “Cargar la demostración completa” carga historias clínicas inventadas "
-                "y un historial inventado de 24 meses.")
+        st.info("Aún no hay datos. Con el modelo de demostración, “Cargar la demostración completa”, en la barra lateral o en "
+                "“Inicio”, carga historias clínicas inventadas y un historial inventado de 24 meses.")
         return
     hoy = pd.Timestamp(date.today())
     meses = st.radio("Periodo de los ERSP confirmados", [3, 6, 12, 24], index=2, horizontal=True,
                      format_func=lambda m: f"Últimos {m} meses", key="tb_meses")
-    desde = hoy - pd.DateOffset(months=meses)
-    evp = ev[pd.to_datetime(ev.fecha) > desde] if not ev.empty else ev
+    evp = _del_periodo(ev, hoy, meses)
     conf = ide[ide.estado == "confirmado"]
     noconf = ide[ide.estado == "no_confirmado"]
     pend = ide[ide.estado == "pendiente"]
     decididos = len(conf) + len(noconf)
 
     st.markdown("##### 1 · Identificar y validar")
-    c = st.columns(6)
+    c = st.container(key="cifras_identificar").columns(6)
     c[0].metric("Historias clínicas analizadas", len(det))
     c[1].metric("Marcadas por el modelo", int(det.marca.sum()) if not det.empty else 0)
     c[2].metric("Eventos identificados", len(ide))
@@ -184,12 +279,12 @@ def tab_tablero():
     verif = ciclo.verificar_planes(planes, ev, hoy) if not planes.empty else pd.DataFrame()
     pers, _ = ciclo.persistencia(ev, hoy)
     st.markdown("##### 2 · Priorizar, gestionar y verificar")
-    c = st.columns(6)
+    c = st.container(key="cifras_gestionar").columns(6)
     c[0].metric(f"ERSP confirmados ({meses} meses)", len(evp))
     c[1].metric("Eventos distintos", evp.id_ev.nunique() if not evp.empty else 0)
     activos = planes[planes.estado != "gestionado"] if not planes.empty else planes
     vencidos = sum(ciclo.semaforo(p, hoy) == "Vencido" for p in activos.to_dict("records")) if not activos.empty else 0
-    c[2].metric("Planes de acción en ejecución", len(activos), delta=f"{vencidos} vencidos" if vencidos else None,
+    c[2].metric("Planes de acción en ejecución", len(activos), delta=f"{vencidos} {_plural(vencidos, 'vencido', 'vencidos')}" if vencidos else None,
                 delta_color="inverse")
     c[3].metric("Grupos gestionados (num. 21.8)", int((planes.estado == "gestionado").sum()) if not planes.empty else 0)
     efect = int(verif.resultado.str.startswith("Efectivo").sum()) if not verif.empty else 0
@@ -202,19 +297,19 @@ def tab_tablero():
     _matriz_en_tablero(ev, hoy)
 
     col1, col2 = st.columns([1, 1])
-    with col1:
+    with col1.container(border=True, height="stretch", key="panel_embudo"):
         st.markdown("**Embudo del ciclo**")
         embudo = pd.DataFrame({"etapa": ["1. Identificados", "2. Validados", "3. Confirmados", "4. Con plan de acción",
                                          "5. Gestionados", "6. Efectivos (no reaparecen)"],
                                "n": [len(ide), decididos, len(conf), len(planes), int((planes.estado == "gestionado").sum())
                                      if not planes.empty else 0, efect]})
-        st.altair_chart(alt.Chart(embudo).mark_bar(color=ESMERALDA, cornerRadiusEnd=4, height=18).encode(
-            x=alt.X("n:Q", title="Cantidad"), y=alt.Y("etapa:N", sort=None, title=None),
+        st.altair_chart(_legible(alt.Chart(embudo).mark_bar(color=ESMERALDA, cornerRadiusEnd=4, height=18).encode(
+            x=alt.X("n:Q", title="Cantidad"), y=alt.Y("etapa:N", sort=None, title=None, axis=alt.Axis(labelLimit=260)),
             tooltip=["etapa", "n"]).properties(height=230) + alt.Chart(embudo).mark_text(align="left", dx=3).encode(
-            x="n:Q", y=alt.Y("etapa:N", sort=None), text="n:Q"), width="stretch")
+            x="n:Q", y=alt.Y("etapa:N", sort=None), text="n:Q")), width="stretch")
         st.caption("Las etapas 1 a 3 cuentan los eventos identificados en las historias clínicas cargadas; las etapas 4 a 6, "
                    "los planes de acción registrados.")
-    with col2:
+    with col2.container(border=True, height="stretch", key="panel_meses"):
         st.markdown("**ERSP confirmados por mes**")
         if ev.empty:
             st.info("Aún no hay ERSP confirmados.")
@@ -224,15 +319,15 @@ def tab_tablero():
             e2 = e2[e2.mes > (hoy - pd.DateOffset(months=24))]
             presentes = [n for n in NATURALEZAS if n in set(e2.naturaleza)] + (["Otras"] if "Otras" in set(e2.naturaleza) else [])
             colores = [SERIES[NATURALEZAS.index(n)] if n in NATURALEZAS else GRIS for n in presentes]
-            st.altair_chart(alt.Chart(e2).mark_bar(stroke="white", strokeWidth=1).encode(
+            st.altair_chart(_legible(alt.Chart(e2).mark_bar(stroke="white", strokeWidth=1).encode(
                 x=alt.X("yearmonth(mes):T", title=None, axis=alt.Axis(format="%m/%Y", grid=False)),
                 y=alt.Y("count():Q", title="ERSP", axis=alt.Axis(gridColor="#ececec")),
                 color=alt.Color("naturaleza:N", title="Naturaleza", scale=alt.Scale(domain=presentes, range=colores),
-                                legend=alt.Legend(orient="bottom", columns=3)),
+                                legend=alt.Legend(orient="bottom", columns=2)),
                 order=alt.Order("naturaleza:N"), tooltip=[alt.Tooltip("yearmonth(mes):T", title="Mes", format="%m/%Y"),
                                                           alt.Tooltip("naturaleza:N", title="Naturaleza"),
                                                           alt.Tooltip("count():Q", title="ERSP")]
-            ).properties(height=260), width="stretch")
+            ).properties(height=260)), width="stretch")
 
     st.markdown("**Por Id. de Evento del Anexo N.° 02**")
     tabla = _tabla_por_evento(ide, evp, pers, planes, verif)
@@ -242,22 +337,24 @@ def tab_tablero():
         st.dataframe(tabla, hide_index=True, width="stretch", column_config={
             "Confirmación": st.column_config.ProgressColumn("Confirmación", format="percent", min_value=0, max_value=1)})
     col1, col2 = st.columns(2)
-    with col1:
+    with col1.container(border=True, height="stretch", key="panel_motivos"):
         st.markdown("**Motivos de no confirmación**")
         if noconf.empty:
             st.caption("Aún no hay eventos no confirmados.")
         else:
             m = noconf.motivo.value_counts().rename_axis("Motivo").reset_index(name="Eventos")
             st.dataframe(m, hide_index=True, width="stretch")
-    with col2:
+    with col2.container(border=True, height="stretch", key="panel_servicios"):
         st.markdown(f"**ERSP confirmados por servicio ({meses} meses)**")
         if evp.empty:
             st.caption("Sin ERSP en el periodo.")
         else:
             s = evp.servicio.str.upper().value_counts().rename_axis("servicio").reset_index(name="n")
-            st.altair_chart(alt.Chart(s).mark_bar(color=ESMERALDA, cornerRadiusEnd=4, height=16).encode(
-                x=alt.X("n:Q", title="ERSP"), y=alt.Y("servicio:N", sort="-x", title=None), tooltip=["servicio", "n"]
-            ).properties(height=max(120, 26 * len(s))), width="stretch")
+            st.altair_chart(_legible(alt.Chart(s).mark_bar(color=ESMERALDA, cornerRadiusEnd=4, height=16).encode(
+                x=alt.X("n:Q", title="ERSP"),
+                y=alt.Y("servicio:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260, labelOverlap=False)),
+                tooltip=["servicio", "n"]
+            ).properties(height=max(160, 60 + 26 * len(s)))), width="stretch")
     if not ev.empty:
         b = interoperabilidad.bundle_eventos(ev, _nombres())
         st.download_button("Exportar los ERSP confirmados en HL7 FHIR R4 (AdverseEvent)",
@@ -299,11 +396,12 @@ def _tabla_por_evento(ide, evp, pers, planes, verif):
 
 # ---------------------------------------------------------------- validar
 def tab_validar(det_modelo, texto_de, detallado):
-    st.markdown("#### Validar: confirmar o no confirmar cada evento identificado")
-    st.caption("Cada evento que el sistema identificó en una historia clínica espera la decisión de una persona. Al "
-               "confirmarlo, se indican el Id. de Evento del Anexo N.° 02 (num. 19.5), el proceso (num. 19.6), el servicio "
-               "(num. 19.7) y la fecha, y el evento entra a la Matriz como ERSP confirmado. Al no confirmarlo, se indica el "
-               "motivo. Ningún evento entra a la Matriz sin esta decisión.")
+    st.html(diseno.encabezado(
+        "Etapa 2 de 5", "Validar: confirmar o no confirmar cada evento identificado",
+        "Cada evento que el sistema identificó en una historia clínica espera la decisión de una persona. Al "
+        "confirmarlo, se indican el Id. de Evento del Anexo N.° 02 (num. 19.5), el proceso (num. 19.6), el servicio "
+        "(num. 19.7) y la fecha, y el evento entra a la Matriz como ERSP confirmado. Al no confirmarlo, se indica el "
+        "motivo. Ningún evento entra a la Matriz sin esta decisión.", "etapa_validar"))
     _aviso()
     with almacen.conexion() as con:
         ide = almacen.identificados(con)
@@ -340,8 +438,7 @@ def _panel_validacion(f, id_ide, texto_de):
     with col1:
         st.markdown(f"**Historia clínica {html.escape(f.id_epicrisis)}**")
         if ep:
-            st.markdown(f'<div class="epicrisis" style="max-height:460px; overflow-y:auto; border:1px solid #ddd; '
-                        f'padding:0.6rem; border-radius:6px">{html.escape(ep["texto"])}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="epicrisis hoja">{html.escape(ep["texto"])}</div>', unsafe_allow_html=True)
             v = ep.get("variables") or {}
             if ep.get("codigos_cie"):
                 st.caption("Códigos CIE del alta: " + "; ".join(ep["codigos_cie"]))
@@ -402,13 +499,14 @@ def _panel_validacion(f, id_ide, texto_de):
 
 # ---------------------------------------------------------------- gestionar
 def tab_gestionar(matriz_actual):
-    st.markdown("#### Gestionar: plan de acción de cada grupo priorizado (Anexo N.° 04)")
-    st.caption("El comité del nivel de gestión elabora el plan dentro de los 10 días hábiles desde el periodo de corte "
-               "(num. 21.3) y lo registra con actividades, responsables y plazos (num. 21.5). Plazo de ejecución: Nivel I, "
-               "Servicio, hasta 2 meses; Nivel II, Departamento, hasta 3 meses; Nivel III, Dirección, hasta 4 meses "
-               "(num. 21.6). Concluido el plazo, se verifica la ejecución, se adjunta el sustento y el grupo figura como "
-               "“Gestionado” (num. 21.8). El plazo de ejecución se cuenta desde la fecha de registro del plan, porque el "
-               "num. 21.6 no dice desde cuándo; los días hábiles no descuentan feriados.")
+    st.html(diseno.encabezado(
+        "Etapa 4 de 5", "Gestionar: plan de acción de cada grupo priorizado (Anexo N.° 04)",
+        "El comité del nivel de gestión elabora el plan dentro de los 10 días hábiles desde el periodo de corte "
+        "(num. 21.3) y lo registra con actividades, responsables y plazos (num. 21.5). Plazo de ejecución: Nivel I, "
+        "Servicio, hasta 2 meses; Nivel II, Departamento, hasta 3 meses; Nivel III, Dirección, hasta 4 meses "
+        "(num. 21.6). Concluido el plazo, se verifica la ejecución, se adjunta el sustento y el grupo figura como "
+        "“Gestionado” (num. 21.8). El plazo de ejecución se cuenta desde la fecha de registro del plan, porque el "
+        "num. 21.6 no dice desde cuándo; los días hábiles no descuentan feriados.", "etapa_gestionar"))
     _aviso()
     hoy = date.today()
     with almacen.conexion() as con:
@@ -591,10 +689,11 @@ def _nuevo_plan(m, hoy):
 
 # ---------------------------------------------------------------- verificar y proyectar
 def tab_verificar():
-    st.markdown("#### Verificar y proyectar: ¿el evento sigue apareciendo?")
-    st.caption("Regla de verificación del sistema: si un evento con el mismo Id. de Evento vuelve a aparecer en el mismo "
-               "servicio en el trimestre siguiente, la gestión no fue efectiva. La Directiva pide verificar la ejecución "
-               "de las acciones (num. 21.8); esta regla verifica además el resultado.")
+    st.html(diseno.encabezado(
+        "Etapa 5 de 5", "Verificar y proyectar: ¿el evento sigue apareciendo?",
+        "Regla de verificación del sistema: si un evento con el mismo Id. de Evento vuelve a aparecer en el mismo "
+        "servicio en el trimestre siguiente, la gestión no fue efectiva. La Directiva pide verificar la ejecución "
+        "de las acciones (num. 21.8); esta regla verifica además el resultado.", "etapa_verificar"))
     hoy = date.today()
     with almacen.conexion() as con:
         ev = almacen.eventos(con)
@@ -608,8 +707,8 @@ def tab_verificar():
               "Id. de Evento": ("id_ev",)}[agrupar]
     ev2 = ev.assign(servicio=ev.servicio.str.upper())
     t, trimestres = ciclo.persistencia(ev2, hoy, claves)
-    st.markdown(f"**1 · ERSP confirmados por trimestre** (último trimestre completo: {trimestres[-1]}; el trimestre en curso "
-                "se muestra aparte y no decide el estado)")
+    st.markdown(f"**1 · ERSP confirmados por trimestre** (último trimestre completo: {trimestres[-1].year} T{trimestres[-1].quarter}; "
+                "el trimestre en curso se muestra aparte y no decide el estado)")
     if not t.empty:
         t.insert(1, "evento", t.id_ev.map(catalogo.nombre))
         cols = {str(q): f"{q.year} T{q.quarter}" for q in trimestres}
@@ -644,7 +743,7 @@ def tab_verificar():
         st.warning(f"{r['motivo']} La serie tiene {r['meses']} meses y {r['eventos']} ERSP.")
     else:
         _grafico_proyeccion(r)
-        c = st.columns(4)
+        c = st.container(key="cifras_tendencia").columns(4)
         c[0].metric("Tendencia", r["tendencia"],
                     help="En aumento o en descenso si el intervalo de confianza del 95 % del cambio anual no incluye el cero.")
         c[1].metric("Cambio anual estimado", f"{r['cambio_anual']:+.0%}",
@@ -688,7 +787,7 @@ def tab_verificar():
 def _grafico_proyeccion(r):
     obs = r["ajuste"].assign(fecha=lambda d: pd.PeriodIndex(d.mes, freq="M").to_timestamp())
     fut = r["mensual"].assign(fecha=lambda d: pd.PeriodIndex(d.mes, freq="M").to_timestamp())
-    base = alt.Chart(obs).encode(x=alt.X("fecha:T", title=None))
+    base = alt.Chart(obs).encode(x=alt.X("fecha:T", title=None, axis=alt.Axis(format="%m/%Y")))
     barras = base.mark_bar(color=ESMERALDA_CLARO, cornerRadiusEnd=3).encode(y=alt.Y("observado:Q", title="ERSP por mes"),
                                                                 tooltip=[alt.Tooltip("fecha:T", format="%m/%Y"), "observado"])
     ajuste = base.mark_line(color=MARINO, strokeWidth=2).encode(y="ajustado:Q")
@@ -696,6 +795,7 @@ def _grafico_proyeccion(r):
     linea = alt.Chart(fut).mark_line(color=ORO, strokeWidth=2, strokeDash=[6, 4]).encode(
         x="fecha:T", y="esperado:Q", tooltip=[alt.Tooltip("fecha:T", format="%m/%Y"), alt.Tooltip("esperado:Q", format=".1f"),
                                                alt.Tooltip("li:Q", format=".0f"), alt.Tooltip("ls:Q", format=".0f")])
-    st.altair_chart((barras + ajuste + banda + linea).properties(height=300), width="stretch")
+    st.container(border=True, key="panel_proyeccion").altair_chart(
+        _legible((barras + ajuste + banda + linea).properties(height=300)), width="stretch")
     st.caption("Barras verde claro: ERSP confirmados por mes. Línea azul marino: tendencia ajustada. Línea dorada discontinua y banda: "
                "proyección sin intervención con su intervalo del 95 % por mes.")

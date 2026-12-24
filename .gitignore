@@ -32,6 +32,9 @@ data/interim/*
 *.ficha.json
 *.sqlite-journal
 
+# Fotos de la interfaz: su licencia no permite distribuirlas sueltas (prototipo/static/LICENCIAS.md)
+prototipo/static/img/*.webp
+
 # Mediciones de latencia (semana 15): modelos y bases de prueba locales
 latencia/_modelos/
 !latencia/resultados/*.log

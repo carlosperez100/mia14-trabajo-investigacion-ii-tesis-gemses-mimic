@@ -3,7 +3,8 @@
 INTERFAZ del prototipo (Streamlit): el ciclo completo de los eventos adversos de la historia clínica, según la Directiva
 N.° 7-OGCyH-ESSALUD-2020 V.01: tablero, 1) identificar (texto, CSV, HL7 FHIR R4 o base de datos), 2) validar (confirmar o
 no confirmar con motivo), 3) priorizar con la Matriz de Priorización GEMSES, 4) gestionar con el plan de acción y
-5) verificar si el evento reaparece y proyectar la tendencia a 3, 6 y 12 meses.
+5) verificar si el evento reaparece y proyectar la tendencia a 3, 6 y 12 meses. El aspecto (estilos, imágenes y piezas
+de la portada) está en diseno.py y diseno.css.
 
 Ejecutar desde la raíz del repositorio:   streamlit run prototipo/app.py
 Atiende solo en 127.0.0.1 (prototipo/.streamlit/config.toml, que Streamlit lee desde la carpeta del script) y se
@@ -27,11 +28,12 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from prototipo import (almacen, catalogo, contrato, detector, extraccion, gemses, interoperabilidad, modelo_demo,  # noqa: E402
-                       revision, vistas_ciclo)
+from prototipo import (almacen, catalogo, contrato, detector, diseno, extraccion, gemses, interoperabilidad,  # noqa: E402
+                       modelo_demo, revision, vistas_ciclo)
 from prototipo.rutas import DEMO, dir_datos, modo_servidor  # noqa: E402
 
-st.set_page_config(page_title="Eventos adversos en la historia clínica · ciclo de gestión", page_icon="🩺", layout="wide")
+st.set_page_config(page_title="Eventos adversos en la historia clínica · ciclo de gestión", page_icon=str(diseno.EMBLEMA),
+                   layout="wide")
 
 # Privacidad: fuera del contenedor, la aplicación solo atiende en esta máquina. En el contenedor escucha en 0.0.0.0: en
 # local el puerto se publica solo en 127.0.0.1 (compose.yaml) y en el servidor no se publica (compose.vps.yml, Traefik
@@ -48,17 +50,10 @@ try { const d = window.parent.document; d.documentElement.setAttribute('translat
       d.documentElement.classList.add('notranslate');
       if (!d.querySelector('meta[name="google"]')) { const m = d.createElement('meta'); m.name = 'google';
         m.content = 'notranslate'; d.head.appendChild(m); } } catch (e) {}
-</script>""", height=0)
+""" + diseno.GUION_PESTANAS + "</script>", height=0)
 
-st.markdown("""<style>
-.epicrisis {white-space: pre-wrap; font-family: Consolas, 'Courier New', monospace; font-size: 0.86rem; line-height: 1.45;}
-.banda-demo {background: #FBF3DC; color: #0C2624; border-left: 5px solid #C9A227; padding: 0.45rem 0.8rem;
-              border-radius: 4px; font-weight: 600;}
-h1, h2, h3, h4, h5 {color: #0A2A4A;}
-[data-testid="stMetricValue"] {color: #0E6E5C;}
-[data-testid="stSidebar"] {border-right: 3px solid #C9A227;}
-.stTabs [data-baseweb="tab"] p {font-weight: 600;}
-</style>""", unsafe_allow_html=True)
+st.html(diseno.estilos())
+st.logo(str(diseno.EMBLEMA), size="large")
 
 COLOR_NIVEL = vistas_ciclo.TINTE_NIVEL      # Verde, Amarillo y Rojo del num. 19.12, en tintes claros
 # La cola guardada no cambia (contrato.COLAS); en pantalla se dice de qué código se trata: el CIE del alta, no el Id. de
@@ -281,50 +276,48 @@ def _guardar_impactos(tabla):
 # ---------------------------------------------------------------- barra lateral
 def barra_lateral(det, error):
     with st.sidebar:
-        st.markdown("### Prototipo del sistema")
-        st.caption("Identificar → validar → priorizar → gestionar → verificar")
+        st.html(diseno.marca())
         if det is None:
             st.error(error)
             st.button("Entrenar el modelo de demostración", on_click=_entrenar_demo, type="primary", width="stretch")
         else:
-            if det.es_demo:
-                st.markdown('<div class="banda-demo">DEMOSTRACIÓN · modelo entrenado con historias clínicas inventadas, sin valor clínico</div>',
-                            unsafe_allow_html=True)
-            else:
-                st.success("Modelo local: configuración actual (D2, A+B+C, corte 0.5)")
-            st.caption(f"Huella SHA-256 del modelo: `{det.sha256[:16]}…`")
+            st.html(diseno.ficha_modelo("Modelo de demostración", "Entrenado con historias clínicas inventadas, sin valor clínico.",
+                                        det.sha256[:16]) if det.es_demo else
+                    diseno.ficha_modelo("Modelo local", "Configuración actual (D2, A+B+C, corte 0.5).", det.sha256[:16]))
             for a in det.avisos:
                 st.warning(a)
         st.text_input("Revisor", key="revisor", help="Nombre o código de quien revisa; queda en la bitácora.")
-        st.divider()
-        st.markdown("**Datos de demostración**")
         st.button("Cargar la demostración completa", on_click=_cargar_todo_demo, type="primary", width="stretch",
                   disabled=det is None or not det.es_demo,
                   help="Las 10 historias de ejemplo, 100 al azar y un historial inventado de 24 meses con planes de acción.")
-        st.button("Cargar o reiniciar las 10 historias clínicas inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
-                  width="stretch")
-        st.button(f"Cargar {modelo_demo.N_AZAR} historias clínicas inventadas al azar", on_click=_cargar_epicrisis_al_azar,
-                  disabled=det is None or not det.es_demo, width="stretch",
-                  help="Solo con el modelo de demostración. Cada clic genera una tanda nueva con la plantilla de ese "
-                       "modelo y reemplaza la anterior, con los eventos y cierres que se hayan registrado en ella. No "
-                       "llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven para medir el "
-                       "desempeño del modelo.")
-        st.button("Cargar o reiniciar el historial inventado de 24 meses (ERSP y planes)", on_click=_cargar_historial_demo,
-                  width="stretch")
-        st.button("Borrar los datos de demostración", on_click=_borrar_demo, width="stretch")
+        with st.expander("Más opciones de demostración"):
+            st.button("Cargar o reiniciar las 10 historias clínicas inventadas", on_click=_cargar_epicrisis_demo, disabled=det is None,
+                      width="stretch")
+            st.button(f"Cargar {modelo_demo.N_AZAR} historias clínicas inventadas al azar", on_click=_cargar_epicrisis_al_azar,
+                      disabled=det is None or not det.es_demo, width="stretch",
+                      help="Solo con el modelo de demostración. Cada clic genera una tanda nueva con la plantilla de ese "
+                           "modelo y reemplaza la anterior, con los eventos y cierres que se hayan registrado en ella. No "
+                           "llevan códigos CIE. Como salen de la misma plantilla del entrenamiento, no sirven para medir el "
+                           "desempeño del modelo.")
+            st.button("Cargar o reiniciar el historial inventado de 24 meses (ERSP y planes)", on_click=_cargar_historial_demo,
+                      width="stretch")
+            st.button("Borrar los datos de demostración", on_click=_borrar_demo, width="stretch")
         if modo_servidor():
             st.button("Borrar todo lo cargado (también lo que pegaron o subieron otros usuarios)", on_click=_borrar_todo,
                       width="stretch")
         mostrar_aviso("aviso_lateral")
+        if modo_servidor() and st.get_option("server.baseUrlPath"):     # módulo de GEM·VigIA en el mismo dominio
+            st.html(diseno.enlace_vigia())
 
 
 # ---------------------------------------------------------------- 1. detección
 def tab_deteccion(det):
-    st.markdown("#### 1 · Identificar eventos adversos en la historia clínica")
-    st.caption("El modelo calcula la probabilidad de evento adverso de la historia clínica y la marca con el corte de 0.5. "
-               + ("En las marcadas, propone el Id. de Evento del Anexo N.° 02 que describe el texto, y los códigos CIE de "
-                  "evento proponen el suyo. " if det is not None and det.anexo02 else "")
-               + "Cada evento identificado pasa a la pestaña “2 · Validar”, donde una persona lo confirma o no.")
+    st.html(diseno.encabezado(
+        "Etapa 1 de 5", "Identificar eventos adversos en la historia clínica",
+        "El modelo calcula la probabilidad de evento adverso de la historia clínica y la marca con el corte de 0.5. "
+        + ("En las marcadas, propone el Id. de Evento del Anexo N.° 02 que describe el texto. Un código CIE-10 con un solo "
+           "evento equivalente también propone el suyo. " if det is not None and det.anexo02 else "")
+        + "Cada evento identificado pasa a la pestaña “2 · Validar”, donde una persona lo confirma o no.", "etapa_identificar"))
     if det is None:
         st.info("Primero se necesita un modelo (ver la barra lateral).")
         return
@@ -362,7 +355,7 @@ def formulario_una(det):
         if res.get("info"):
             st.info(res["info"])
         d = res["deteccion"]
-        c1, c2, c3 = st.columns(3)
+        c1, c2, c3 = st.container(key="cifras_una").columns(3)
         c1.metric("Probabilidad", f"{d['probabilidad']:.3f}")
         c2.metric("Marca (corte 0.5)", "Sí" if d["marca"] else "No")
         c3.metric("Código CIE de evento en el alta", "—" if not d["marca"] else "No tiene" if d["sin_codigo"] else "Sí tiene",
@@ -695,10 +688,11 @@ def mostrar_dudosos():
 
 # ---------------------------------------------------------------- 3. priorización
 def tab_priorizacion():
-    st.markdown("#### 3 · Priorizar con la Matriz de Priorización GEMSES (Directiva N.° 7-OGCyH-ESSALUD-2020)")
-    st.caption("Agrupa los ERSP confirmados por proceso e Id. de Evento (num. 19.9 y 19.11 a), hace el corte de 15 días "
-               "(num. 19.10), calcula la Matriz según el num. 19.11 y el Anexo N.° 03, y asigna el nivel de gestión "
-               "(num. 19.12) y el comité (num. 19.13).")
+    st.html(diseno.encabezado(
+        "Etapa 3 de 5", "Priorizar con la Matriz de Priorización GEMSES (Directiva N.° 7-OGCyH-ESSALUD-2020)",
+        "Agrupa los ERSP confirmados por proceso e Id. de Evento (num. 19.9 y 19.11 a), hace el corte de 15 días "
+        "(num. 19.10), calcula la Matriz según el num. 19.11 y el Anexo N.° 03, y asigna el nivel de gestión "
+        "(num. 19.12) y el comité (num. 19.13).", "etapa_priorizar"))
     c1, c2, c3 = st.columns(3)
     fecha = c1.date_input("Fecha de corte", value=date.today(), key="m_fecha", format="DD/MM/YYYY")
     nivel = c2.selectbox("Nivel de la IPRESS", list(gemses.NIVELES_IPRESS), index=2, format_func=gemses.NIVELES_IPRESS.get, key="m_nivel")
@@ -732,7 +726,7 @@ def tab_priorizacion():
     if m.tabla.empty:
         return m
     if m.percentiles:
-        c = st.columns(4)
+        c = st.container(key="cifras_matriz").columns(4)
         c[0].metric("Grupos con impacto", int(m.tabla.J.notna().sum()))
         for i, k in enumerate(("P25", "P50", "P75"), start=1):
             c[i].metric(f"{k} de J", f"{m.percentiles[k]:.2f}")
@@ -817,7 +811,8 @@ PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contrase
                        "MIMIC-IV no se publica ni se abre aquí, y la bitácora no guarda texto.")
 
 def tab_acerca(det):
-    st.markdown("#### Acerca del prototipo")
+    st.html(diseno.encabezado("Alcance, modelos y gobernanza", "Acerca del prototipo",
+                              "Qué hace el sistema, con qué modelos trabaja y qué queda siempre a cargo de una persona."))
     st.markdown("""
 El sistema cierra el ciclo de los eventos adversos de la historia clínica:
 1) Identificar: lee la historia clínica (la epicrisis, 18 variables de la hospitalización y los códigos CIE del alta), marca
@@ -828,18 +823,31 @@ El sistema cierra el ciclo de los eventos adversos de la historia clínica:
 5) Verificar: si el evento reaparece en el trimestre siguiente, la gestión no fue efectiva; y la tendencia se proyecta a 3,
    6 y 12 meses en el escenario sin intervención.
 
+Relación con la tesis:
+1) Las etapas 1 a 3 corresponden a los tres pasos de la solución de la tesis: detección, revisión y priorización. La tesis
+   evaluó los dos primeros con sus hipótesis y aplicó el tercero en forma exploratoria. Las etapas 4 y 5 se agregaron en el
+   prototipo y la tesis no las evaluó.
+2) El informe final describe la versión del prototipo del 11 de noviembre de 2026, que tiene los tres primeros pasos. Esta
+   versión es posterior.
+3) Las 331\u00a0793 epicrisis de MIMIC-IV, que son la población de la tesis, no están en la demostración. Su acuerdo de uso no
+   permite compartir el acceso a esos datos (PhysioNet, cláusula 3). Por ello, la demostración usa solo historias clínicas
+   inventadas, y sus cifras no son resultados de la tesis.
+4) Se calcula la probabilidad de cada historia clínica que se carga y cumple el contrato de entrada. Pasan a la validación
+   las que alcanzan el corte de 0.5 y las que traen un código CIE-10 con un solo Id. de Evento equivalente del Anexo N.° 02.
+   En la solución de la tesis, a la cola de lectura pasan solo las marcadas que no tienen ningún código CIE de evento.
+
 Interoperabilidad: recibe historias clínicas en HL7 FHIR R4 (Bundle con Encounter, Patient, Condition, DocumentReference o
 Composition y MedicationRequest), en CSV o desde una base de datos por consulta de solo lectura, y entrega los ERSP
 confirmados como recursos FHIR AdverseEvent. Usa la CIE-10 o la CIE-9-MC para los diagnósticos y LOINC 18842-5 para el
 resumen de alta. El Id. de Evento del Anexo N.° 02 va como código de un sistema local, porque no tiene un URI oficial.
 
-Modelos: el de la tesis lee epicrisis en inglés (MIMIC-IV) y solo dice si hay evento adverso. El de demostración lee
-historias clínicas inventadas en español y lo acompaña un segundo modelo, también entrenado con historias inventadas, que
-propone el Id. de Evento; ninguno de los dos tiene validación clínica.
+Modelos: el de la tesis lee epicrisis en inglés (MIMIC-IV) y solo da el puntaje con que se marca la epicrisis. El de
+demostración lee historias clínicas inventadas en español y lo acompaña un segundo modelo, también entrenado con historias
+inventadas, que propone el Id. de Evento; ninguno de los dos tiene validación clínica.
 
 Gobernanza del modelo:
-1) Validación clínica: prevista en la revisión ciega de la tesis (HE2 y HE3), que evalúa el modelo adoptado; el modelo de
-   demostración no tiene validación clínica.
+1) Validación clínica: la revisión ciega de la tesis (HE2) evalúa el modelo adoptado; el modelo de demostración no tiene
+   validación clínica.
 2) Privacidad: {privacidad}
 3) Supervisión humana: ningún evento entra a la Matriz sin la decisión de una persona en “2 · Validar”, salvo el historial
    inventado de la demostración. El sistema propone; no notifica ni decide.
@@ -855,28 +863,29 @@ escribe en ellas) y no notifica a nadie.
     with st.expander("Bitácora (últimas 100 acciones)"):
         with almacen.conexion() as con:
             st.dataframe(almacen.bitacora(con, 100), hide_index=True, width="stretch")
+    with st.expander("Autoría de las imágenes y licencia de las tipografías"):
+        st.html(diseno.creditos())
 
 
 # ---------------------------------------------------------------- página
 det, error = obtener_detector()
 barra_lateral(det, error)
-st.markdown("### Eventos adversos en la historia clínica electrónica: identificar, validar, priorizar, gestionar y verificar")
-if modo_servidor():
-    st.warning("Demostración en el servidor: está pensada para usarse solo con las historias clínicas inventadas y el modelo "
-               "entrenado con ellas. No ingrese historias clínicas ni datos de pacientes reales, ni notas de MIMIC-IV. Lo que se "
-               "cargue lo ven todos los usuarios con acceso, y el botón «Borrar todo lo cargado» lo elimina.")
-if det is not None and det.es_demo:
-    st.markdown('<div class="banda-demo">DEMOSTRACIÓN: el modelo activo se entrenó con historias clínicas inventadas y no tiene valor clínico.</div>',
-                unsafe_allow_html=True)
+texto_aviso = diseno.texto_aviso(modo_servidor(), det is not None and det.es_demo)
+if texto_aviso:
+    st.html(diseno.aviso(texto_aviso))
+
+
 def _texto_de(id_epicrisis):
     with almacen.conexion() as con:
         return almacen.epicrisis(con, id_epicrisis)
 
 
-t0, t1, t2, t3, t4, t5, t6 = st.tabs(["Tablero", "1 · Identificar", "2 · Validar", "3 · Priorizar", "4 · Gestionar",
-                                      "5 · Verificar y proyectar", "Acerca del sistema"])
+datos = vistas_ciclo.leer_datos()
+ti, t0, t1, t2, t3, t4, t5, t6 = st.tabs(diseno.PESTANAS)
+with ti:
+    vistas_ciclo.tab_inicio(datos, _cargar_todo_demo if det is not None and det.es_demo else None)
 with t0:
-    vistas_ciclo.tab_tablero()
+    vistas_ciclo.tab_tablero(datos)
 with t1:
     tab_deteccion(det)
 with t2:
@@ -889,3 +898,4 @@ with t5:
     vistas_ciclo.tab_verificar()
 with t6:
     tab_acerca(det)
+st.html(diseno.pie())

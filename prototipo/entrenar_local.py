@@ -7,7 +7,7 @@ configuración actual registrada en he1_estratos.configuracion: bloques A+B+C, r
 class_weight balanced, A y B con 20 000 términos y min_df 3, sublinear_tf. Filas: las que conserva la variante D2.
 
   --filas todo   las epicrisis D2 de todo el corpus. Según el plan de tesis, el modelo que marcó las detecciones de la
-                 HE2 y la HE3 se reentrenó así (“las 61 319 epicrisis que la variante D2 conserva en todo el corpus”).
+                 HE2 se reentrenó así (“las 61 319 epicrisis que la variante D2 conserva en todo el corpus”).
   --filas train  solo las filas D2 de train: el modelo con las métricas de prueba conocidas.
 
 Lee tres archivos de la carpeta data/ del repositorio de trabajo (todos fuera de git): processed/dataset.parquet,

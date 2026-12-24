@@ -1,0 +1,142 @@
+/* Aspecto del prototipo. Lo carga prototipo/diseno.py, que cambia __ESTATICOS__ por la ruta de prototipo/static/ con la
+   ruta base del servidor. Solo cambia la presentación: no oculta avisos ni cifras. */
+@font-face {font-family: "EB Garamond"; font-weight: 400; font-display: swap; src: url("__ESTATICOS__/fuentes/EBGaramond-400.woff2") format("woff2");}
+@font-face {font-family: "EB Garamond"; font-weight: 700; font-display: swap; src: url("__ESTATICOS__/fuentes/EBGaramond-700.woff2") format("woff2");}
+@font-face {font-family: "Inter"; font-weight: 400; font-display: swap; src: url("__ESTATICOS__/fuentes/Inter-400.woff2") format("woff2");}
+@font-face {font-family: "Inter"; font-weight: 700; font-display: swap; src: url("__ESTATICOS__/fuentes/Inter-700.woff2") format("woff2");}
+:root {--marino: #0A2A4A; --esmeralda: #0E6E5C; --oro: #C9A227; --oro-texto: #7D6210; --tinta: #0C2624; --gris: #55635E;
+       --linea: #DCE5E1; --suave: #F5F8F6; --serif: "EB Garamond", Georgia, "Times New Roman", serif; --alto-barra: 2.75rem;}
+
+/* ---------- página, barra superior y pestañas ---------- */
+[data-testid="stHeader"] {background: #fff; height: var(--alto-barra); min-height: var(--alto-barra); border-bottom: 1px solid var(--linea);}
+[data-testid="stMainBlockContainer"] {padding: calc(var(--alto-barra) + 1rem) 3.25rem 3rem; max-width: 1360px; margin: 0 auto;}
+[data-testid="stElementContainer"]:has(> [data-testid="stIFrame"][height="0"]), [data-testid="stElementContainer"]:has(> iframe[height="0"]) {position: absolute; height: 0;}
+[data-testid="stTabs"] > div > div:first-child {position: sticky; top: var(--alto-barra); z-index: 90; background: #fff;}
+[data-testid="stTabs"] [role="tablist"] {gap: 1.7rem; border-bottom: 1px solid var(--linea); scrollbar-width: none;}
+[data-testid="stTab"] {padding: .2rem 0; height: 2.9rem;}
+[data-testid="stTab"] p {font-size: .92rem; font-weight: 400; color: var(--gris); white-space: nowrap;}
+[data-testid="stTab"]:hover p {color: var(--esmeralda);}
+[data-testid="stTab"][aria-selected="true"] p {font-weight: 700; color: var(--marino);}
+[data-testid="stMain"] h3, [data-testid="stMain"] h4, [data-testid="stMain"] h5 {color: var(--marino);}
+[data-testid="stMain"] hr {border-color: var(--linea);}
+
+/* ---------- barra lateral ---------- */
+[data-testid="stSidebar"] {background: #F7FAF8; border-right: 1px solid var(--linea);}
+[data-testid="stSidebar"] [data-testid="stLogo"], [data-testid="stHeader"] [data-testid="stLogo"] {height: 2.1rem;}
+.marca {margin-top: -.6rem;}
+.marca .rotulo {display: block; font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--oro-texto);}
+.marca .nombre {display: block; font-family: var(--serif); font-size: 1.5rem; line-height: 1.12; color: var(--marino); margin: .15rem 0 .4rem;}
+.marca .ciclo {display: block; font-size: .78rem; line-height: 1.45; color: var(--gris);}
+.modelo {border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); padding: .7rem 0; font-size: .8rem; line-height: 1.5; color: var(--tinta);}
+.modelo b {display: block; color: var(--marino);}
+.modelo code {font-size: .74rem; background: none; padding: 0; color: var(--gris); overflow-wrap: anywhere;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap: .8rem;}
+[data-testid="stSidebar"] button p, [data-testid="stSidebar"] summary p {font-size: .86rem; line-height: 1.35;}
+.volver {font-size: .82rem; color: var(--esmeralda) !important; text-decoration: none; border-bottom: 1px solid currentColor;}
+
+/* ---------- aviso permanente ---------- */
+.aviso {background: #FCF8EA; border: 1px solid #EADFB6; border-radius: 8px; padding: .5rem .85rem; font-size: .88rem; line-height: 1.5;
+        color: #463A0E; text-wrap: pretty;}
+
+/* ---------- portada ---------- */
+.st-key-portada {padding: 1.4rem 0 .6rem;}
+.portada .rotulo, .encabezado .rotulo {display: block; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--oro-texto);}
+.portada h1 {font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 3.9vw, 3.5rem); line-height: 1.04; letter-spacing: -.01em;
+             color: var(--marino); margin: .7rem 0 1rem; padding: 0; text-wrap: balance;}
+.portada p {font-size: 1.02rem; line-height: 1.65; color: #33433E; margin: 0 0 .4rem; max-width: 56ch;}
+.foto-portada {margin: 0; position: relative;}
+.foto-portada img {width: 100%; aspect-ratio: 1.24; object-fit: cover; border-radius: 12px; display: block;}
+.foto-portada figcaption, .nota-fotos {font-size: .76rem; line-height: 1.5; color: var(--gris); margin-top: .45rem;}
+.estado {display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; font-size: .86rem; color: var(--gris); border-top: 1px solid var(--linea); padding-top: .8rem; margin-top: .2rem;}
+.estado b {font-size: 1.25rem; color: var(--marino); margin-right: .35rem; font-variant-numeric: tabular-nums;}
+.botones {display: flex; flex-wrap: wrap; gap: .7rem; margin: .3rem 0 .6rem;}
+.boton {font: inherit; font-size: .92rem; font-weight: 700; border-radius: 8px; padding: .62rem 1.15rem; cursor: pointer; border: 1px solid var(--esmeralda);
+        background: #fff; color: var(--esmeralda); transition: background .15s, color .15s;}
+.boton.lleno {background: var(--esmeralda); color: #fff;}
+.boton:hover {background: #0A594B; border-color: #0A594B; color: #fff;}
+
+/* ---------- títulos de sección y encabezado de cada etapa ---------- */
+.seccion {display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.2rem; border-bottom: 1px solid var(--linea); padding-bottom: .55rem; margin-top: 1.3rem;}
+.seccion h2 {font-family: var(--serif); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--marino); margin: 0; padding: 0;}
+.seccion span {font-size: .85rem; line-height: 1.5; color: var(--gris);}
+.encabezado {display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.2rem; align-items: center; padding: 1.3rem 0 1.5rem;
+             border-bottom: 1px solid var(--linea); margin-bottom: .4rem;}
+.encabezado.sin-foto {grid-template-columns: minmax(0, 1fr);}
+.encabezado.sin-foto p {max-width: 112ch;}
+.encabezado h2 {font-family: var(--serif); font-weight: 400; font-size: 2.15rem; line-height: 1.12; color: var(--marino); margin: .3rem 0 .65rem; padding: 0; text-wrap: balance;}
+.encabezado p {font-size: .92rem; line-height: 1.62; color: #42524D; margin: 0; max-width: 78ch;}
+.encabezado img {width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; display: block;}
+
+/* ---------- panel que reemplaza a una foto que no está en la carpeta ---------- */
+.panel-emblema {display: block; width: 100%; aspect-ratio: 16 / 10; background: #EAF1EE url("__EMBLEMA__") center / auto 38% no-repeat;}
+.encabezado .panel-emblema {border-radius: 10px;}
+.foto-portada .panel-emblema {aspect-ratio: 1.24; border-radius: 12px;}
+
+/* ---------- tarjetas con foto ---------- */
+.rejilla {display: grid; gap: 1.05rem; margin-top: .3rem;}
+.rejilla.etapas {grid-template-columns: repeat(5, minmax(0, 1fr));}
+.rejilla.servicios {grid-template-columns: repeat(4, minmax(0, 1fr));}
+.tarjeta {display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--linea);
+          border-radius: 10px; overflow: hidden; padding: 0; margin: 0;}
+button.tarjeta {cursor: pointer; transition: border-color .18s, box-shadow .18s;}
+button.tarjeta:hover {border-color: #A9C4BA; box-shadow: 0 10px 28px rgba(10, 42, 74, .10);}
+button.tarjeta:focus-visible, .boton:focus-visible {outline: 3px solid var(--marino); outline-offset: 2px;}
+.tarjeta img {width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;}
+.tarjeta .cuerpo {display: flex; flex-direction: column; gap: .35rem; padding: .85rem .95rem .95rem; flex: 1; width: 100%;}
+.tarjeta .orden {font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--oro-texto);}
+.tarjeta .titulo {font-family: var(--serif); font-size: 1.42rem; line-height: 1.12; color: var(--marino);}
+.tarjeta .texto {font-size: .84rem; line-height: 1.5; color: var(--gris);}
+.tarjeta .dato {margin-top: auto; padding-top: .6rem; font-size: .84rem; line-height: 1.4; color: var(--tinta);}
+.tarjeta .dato b {font-size: 1.4rem; color: var(--esmeralda); margin-right: .3rem; font-variant-numeric: tabular-nums;}
+.servicios .titulo {font-size: 1.28rem;}
+.tarjeta.al-tablero {background: var(--marino); border-color: var(--marino);}
+.tarjeta.al-tablero .cuerpo {justify-content: flex-end; padding: 1.2rem 1.2rem 1.25rem; gap: .5rem;}
+.tarjeta.al-tablero .titulo {color: #fff; font-size: 1.6rem;}
+.tarjeta.al-tablero .texto {color: #D5E0E8;}
+
+/* ---------- cifras, gráficos, tablas y formularios ---------- */
+[data-testid="stMetric"] {background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: .8rem .95rem .75rem; height: 100%;}
+[data-testid="stMetricLabel"] > div, [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"] p
+  {white-space: normal; overflow: visible; text-overflow: clip;}
+[data-testid="stMetricLabel"] p {font-size: .82rem; line-height: 1.35; color: var(--gris);}
+[data-testid="stMetricValue"] {font-size: 1.9rem; line-height: 1.25; font-weight: 700; color: var(--marino);}
+[data-testid="stMetricValue"] > div {white-space: normal; overflow: visible;}
+[class*="st-key-cifras"] [data-testid="stMetricLabel"] {min-height: 2.3rem; align-items: flex-start;}
+[class*="st-key-cifras"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"], [class*="st-key-cifras"] [data-testid="stColumn"] [data-testid="stElementContainer"] {height: 100%;}
+[data-testid="stCaptionContainer"] {color: var(--gris); opacity: 1 !important;}
+[class*="st-key-panel"] {background: #fff; border-color: var(--linea); border-radius: 10px;}
+[class*="st-key-panel"] h5 {padding-top: 0;}
+.nivel {background: #fff; border: 1px solid var(--linea); border-top: 4px solid var(--color-nivel); border-radius: 10px; padding: .7rem .95rem .75rem;}
+.nivel span {display: block; font-size: .84rem; color: var(--gris);}
+.nivel b {font-size: 1.7rem; line-height: 1.2; color: var(--marino); margin-right: .35rem;}
+[data-testid="stForm"], [data-testid="stExpander"] details {border-color: var(--linea); border-radius: 10px;}
+.epicrisis {white-space: pre-wrap; font-family: Consolas, "Courier New", monospace; font-size: .86rem; line-height: 1.55; color: var(--tinta);}
+.epicrisis.hoja {max-height: 460px; overflow-y: auto; background: #FCFCFA; border: 1px solid var(--linea); border-radius: 10px; padding: 1rem 1.1rem;}
+.creditos {font-size: .84rem; line-height: 1.6; color: var(--tinta); border-collapse: collapse; width: 100%;}
+.creditos th, .creditos td {text-align: left; padding: .35rem .7rem .35rem 0; border-bottom: 1px solid var(--linea); vertical-align: top;}
+.pie {border-top: 1px solid var(--linea); margin-top: 1.6rem; padding-top: .9rem; font-size: .8rem; line-height: 1.6; color: var(--gris);}
+
+/* ---------- pantallas medianas y celular ---------- */
+@media (max-width: 1270px) {
+  [data-testid="stTabs"] [role="tablist"] {gap: .85rem;}
+  [data-testid="stTab"] p {font-size: .8rem;}
+}
+@media (max-width: 1100px) {
+  .rejilla.etapas {grid-template-columns: repeat(3, minmax(0, 1fr));}
+  .rejilla.servicios {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .encabezado {grid-template-columns: minmax(0, 1fr) 240px; gap: 1.4rem;}
+}
+@media (max-width: 760px) {
+  [data-testid="stMainBlockContainer"] {padding-left: 1.1rem; padding-right: 1.1rem;}
+  .st-key-portada {padding-top: .4rem;}
+  .foto-portada img, .foto-portada .panel-emblema {aspect-ratio: 16 / 10;}
+  .rejilla.etapas, .rejilla.servicios {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem;}
+  .rejilla.etapas .tarjeta:last-child:nth-child(odd) {grid-column: 1 / -1;}
+  .tarjeta .cuerpo {padding: .7rem .75rem .8rem;}
+  .tarjeta .titulo, .servicios .titulo {font-size: 1.2rem;}
+  .encabezado {grid-template-columns: minmax(0, 1fr); padding-top: .8rem;}
+  .encabezado h2 {font-size: 1.75rem;}
+  [class*="st-key-cifras"] [data-testid="stHorizontalBlock"] {flex-direction: row; flex-wrap: wrap; gap: .7rem;}
+  [class*="st-key-cifras"] [data-testid="stColumn"] {min-width: calc(50% - .35rem); flex: 1 1 calc(50% - .35rem); width: auto;}
+}
+@media (prefers-reduced-motion: reduce) {button.tarjeta, .boton {transition: none;}}

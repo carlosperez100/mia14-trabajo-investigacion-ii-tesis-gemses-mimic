@@ -1,4 +1,5 @@
-# Imagen local del prototipo. No se probó: en la máquina de desarrollo no hay Docker.
+# Imagen del prototipo. Corre en el servidor de demostración (compose.vps.yml). En una máquina local no se probó, porque la
+# de desarrollo no tiene Docker.
 # Construir desde la raíz del repositorio:  docker build -f prototipo/Dockerfile -t mia14-prototipo .
 # Ejecutar solo en esta máquina:            docker run -p 127.0.0.1:8501:8501 mia14-prototipo
 # O con Compose:                            docker compose -f prototipo/compose.yaml up --build

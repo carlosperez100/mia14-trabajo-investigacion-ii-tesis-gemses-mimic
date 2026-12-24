@@ -4,14 +4,14 @@ CÓDIGOS DE EVENTO: decide si la epicrisis ya tiene un código CIE de evento adv
 “posible evento sin código”.
 
 Premisas (citadas):
-  - Plan de tesis, población de la HE2 y la HE3: las epicrisis sin código no tienen “filas en las tablas de la etiqueta
+  - Plan de tesis, población de la HE2: las epicrisis sin código no tienen “filas en las tablas de la etiqueta
     ni códigos de las familias de causa explícita o de efecto adverso de medicamento”.
   - src/eda_variables.py: PREF_CAUSAL (T80 a T88, Y63, Y65, Y83, Y84, W00 a W19, L89), _efecto_adverso (T36 a T50 con un
     5 en el sexto carácter) y FAM_CIE9 (las cinco familias CIE-9).
   - data/catalogos/anexo02_equivalencia_cie10_oficial.csv: la equivalencia CIE-10 con el Anexo N.° 02, validada código
     por código el 29-10-2026.
 
-Derivación (regla del prototipo, que aproxima pero no reproduce la población de la HE2 y la HE3, porque las tablas de
+Derivación (regla del prototipo, que aproxima pero no reproduce la población de la HE2, porque las tablas de
 la etiqueta se arman por hospitalización con el pipeline de la tesis):
   En CIE-10, un código es de evento si empieza con un código de la equivalencia validado con evento, solo con
   naturaleza o sin equivalente, o si cae en PREF_CAUSAL o en _efecto_adverso. En CIE-9 cuentan las cinco familias.
