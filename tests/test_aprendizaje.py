@@ -5,16 +5,21 @@ import hashlib
 import json
 import re
 import shutil
+import threading
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
+import joblib
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.metrics import precision_score, recall_score
 from streamlit.testing.v1 import AppTest
 
-from prototipo import almacen, aprendizaje as ap, contrato, detector, diseno, lote, modelo_demo, practica, revision, rutas
-from prototipo.entrenar_local import entrenar
+from prototipo import (almacen, anexo02_texto, aprendizaje as ap, contrato, detector, diseno, lote, modelo_demo, practica, revision,
+                       rutas)
+from prototipo.entrenar_local import construir_pipeline, entrenar
 from prototipo.vistas_ciclo import MOTIVOS_NO
 
 APP = Path(diseno.__file__).with_name("app.py")
@@ -35,7 +40,7 @@ def etapas(tmp_path_factory):
             mp.delenv(nombre, raising=False)
         modelo_demo.main()
         shutil.copytree(trabajo, raiz / "inicial")
-        carga = ap.cargar_practica(ap.detector_en_uso())
+        carga = ap.cargar_practica()
         shutil.copytree(trabajo, raiz / "cargada")
         simuladas = ap.simular_decisiones()
         shutil.copytree(trabajo, raiz / "decidida")
@@ -49,10 +54,19 @@ def etapa(etapas, monkeypatch, tmp_path):
     """Pone la prueba en una etapa del recorrido, sobre su propia copia."""
     def ir(nombre):
         destino = tmp_path / f"etapa_{nombre}"
-        shutil.copytree(etapas[0] / nombre, destino)
+        shutil.copytree(etapas[0] / nombre.removesuffix("_otra"), destino)
         monkeypatch.setenv("PROTOTIPO_DATOS", str(destino))
         return destino
     return ir
+
+
+def _reescribir(ruta, contenido):
+    """Cambia un modelo y pone al día su ficha, como haría quien quiere que no se note. Devuelve la huella nueva."""
+    ruta.write_bytes(contenido)
+    huella = hashlib.sha256(contenido).hexdigest()
+    ficha = json.loads(ruta.with_suffix(".ficha.json").read_text(encoding="utf-8"))
+    ruta.with_suffix(".ficha.json").write_text(json.dumps({**ficha, "sha256": huella}), encoding="utf-8")
+    return huella
 
 
 def _historia(con, nombre, filas, origen=PRAC, texto=None):
@@ -121,9 +135,17 @@ def test_las_historias_de_practica_no_cuentan_ni_crean_un_ersp(etapa):
         assert set(ide.estado) == {"confirmado", "no_confirmado"} and ide.id_evento.isna().all()
 
 
+def test_borrar_los_datos_de_demostracion_borra_tambien_los_de_practica(etapa):
+    etapa("decidida")
+    with almacen.conexion() as con:
+        almacen.borrar_demo(con)
+        assert almacen.detecciones(con, practica=True).empty and ap.decisiones(con).empty
+
+
 def test_la_simulacion_acierta_y_no_toca_lo_que_decidio_una_persona(etapa):
     etapa("cargada")
     etiquetas = {k: ids for k, (_, ids, _) in practica.tanda(1).items()}
+    al_ingreso = {k: previa for k, (_, _, previa) in practica.tanda(1).items()}
     with almacen.conexion() as con:
         ide = almacen.identificados(con, practica=True)
         una = ide[[bool(etiquetas[i]) for i in ide.id_epicrisis]].groupby("id_epicrisis").filter(lambda g: len(g) == 1).iloc[0]
@@ -134,6 +156,10 @@ def test_la_simulacion_acierta_y_no_toca_lo_que_decidio_una_persona(etapa):
         d = ap.decisiones(con).set_index("id_epicrisis")
     assert n >= len(ide) - 1 and (despues.estado != "pendiente").all()
     assert despues.loc[una.id, "revisor"] == "Ana" and despues.loc[una.id, "motivo"] == SIN["C1"]
+    for f in despues[(despues.estado == "no_confirmado") & (despues.revisor == ap.SIMULACION)].itertuples():
+        previa = al_ingreso[f.id_epicrisis]
+        assert f.motivo == (SIN["C1"] if previa and (pd.isna(f.id_ev) or f.id_ev == previa) else
+                            revision.MOTIVO_OTRO_EVENTO if etiquetas[f.id_epicrisis] else revision.MOTIVO_NINGUN_EVENTO)
     otras = d.drop(index=una.id_epicrisis)
     assert all(f.id_ev == ";".join(str(i) for i in sorted(etiquetas[i_])) for i_, f in otras.iterrows()) and otras.simulada.all()
 
@@ -145,7 +171,8 @@ CASOS = {
     "sin daño": ([(202, "no", SIN["sin_dano"])], 0, "", ""),
     "presente al ingreso": ([(202, "no", SIN["C1"])], 0, "", ""),
     "daño buscado": ([(202, "no", SIN["D3"])], 0, "", ""),
-    "el sistema se equivocó": ([(None, "no", revision.MOTIVO_OTRO_EVENTO)], 0, "", ""),
+    "ningún evento": ([(202, "no", revision.MOTIVO_NINGUN_EVENTO)], 0, "", ""),
+    "otro evento, ya agregado": ([(202, "no", revision.MOTIVO_OTRO_EVENTO), (602, "sí", None)], 1, "602", ""),
     "uno sí y otro no": ([(202, "sí", None), (602, "no", SIN["C1"])], 1, "202", ""),
     "uno sí y otro ya notificado": ([(602, "sí", None), (202, "no", revision.MOTIVO_NOTIFICADO)], 1, "202;602", ""),
     "falta decidir uno": ([(202, "sí", None), (602, None, None)], None, None, "Le falta decidir"),
@@ -153,6 +180,8 @@ CASOS = {
     "vínculo posible y otro no": ([(202, "no", SIN["C2"]), (602, "no", SIN["C1"])], None, None, "Vínculo posible"),
     "ya notificado": ([(202, "no", revision.MOTIVO_NOTIFICADO)], None, None, "Ya estaba notificado"),
     "otro motivo": ([(202, "no", "Otro")], None, None, "Motivo “Otro”"),
+    "otro evento, sin agregarlo": ([(202, "no", revision.MOTIVO_OTRO_EVENTO)], None, None, "Falta agregar el evento"),
+    "motivo de una base anterior": ([(202, "no", revision.MOTIVO_OTRO_EVENTO_ANTES)], None, None, "Motivo de una versión anterior"),
 }
 
 
@@ -170,8 +199,16 @@ def test_que_ensena_cada_decision(caso):
 
 
 def test_los_motivos_de_la_pantalla_estan_clasificados():
-    no_ensenan = {SIN["C2"], revision.MOTIVO_NOTIFICADO, "Otro"}
-    assert set(MOTIVOS_NO) == ap.SIN_EVENTO | no_ensenan and not ap.SIN_EVENTO & no_ensenan
+    no_ensenan = set(ap.NO_ENSENAN) - {revision.MOTIVO_OTRO_EVENTO_ANTES}         # ese ya no se ofrece
+    assert set(MOTIVOS_NO) == ap.SIN_EVENTO | no_ensenan and not ap.SIN_EVENTO & set(ap.NO_ENSENAN)
+
+
+def test_un_evento_anulado_en_el_registro_detallado_deja_de_ensenar():
+    with almacen.conexion() as con:
+        _historia(con, "CARGADA", [(202, "sí", None)], origen="demo")
+        assert ap.ejemplos(con).id_epicrisis.tolist() == ["CARGADA"]
+        almacen.cambiar_estado(con, int(almacen.eventos(con).id.iloc[0]), "descartado", "Ana")
+        assert ap.ejemplos(con).empty and "se anuló después" in ap.decisiones(con).excluida.iloc[0]
 
 
 def test_lo_pendiente_no_aparece_y_un_texto_repetido_cuenta_una_vez():
@@ -190,12 +227,37 @@ def test_lo_pendiente_no_aparece_y_un_texto_repetido_cuenta_una_vez():
     assert e.id_epicrisis.tolist() == ["IGUAL-1"]
 
 
-def test_las_historias_de_un_usuario_solo_ensenan_si_se_confirma_que_son_inventadas():
+def test_las_historias_de_un_usuario_solo_ensenan_si_se_declaran_inventadas():
     with almacen.conexion() as con:
         _historia(con, "PROPIA", [(202, "sí", None)])
-        _historia(con, "CARGADA", [(202, "sí", None)], origen="csv")
+        _historia(con, "CARGADA-1", [(202, "sí", None)], origen="lote")
+        declaradas = ap.de_usuarios(ap.decisiones(con)).huella.tolist()
+        _historia(con, "CARGADA-2", [(202, "sí", None)], origen="lote")           # se cargó después de la declaración
         assert ap.ejemplos(con).id_epicrisis.tolist() == ["PROPIA"]
-        assert set(ap.ejemplos(con, incluir_usuarios=True).id_epicrisis) == {"PROPIA", "CARGADA"}
+        assert ap.ejemplos(con, declaradas).id_epicrisis.tolist() == ["PROPIA", "CARGADA-1"]
+
+
+def test_la_declaracion_de_las_historias_de_un_usuario_se_pide_en_cada_version():
+    with almacen.conexion() as con:
+        _historia(con, "PROPIA", [(202, "sí", None)])
+        _historia(con, "CARGADA", [(202, "sí", None)], origen="lote")
+        declaradas = ap.de_usuarios(ap.decisiones(con)).huella.tolist()
+        con.execute("INSERT INTO versiones_modelo VALUES (1, 'vigente', 'v', 's', 's', 0, 2, 2, 0, 1, '{}', 'Ana', '2026-12-23')")
+        con.executemany("INSERT INTO ejemplos_version VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        [(f.huella, f.id_epicrisis, f.texto, f.variables, f.y, f.id_ev, f.simulada, f.origen)
+                         for f in ap.ejemplos(con, declaradas).itertuples()])
+        assert ap.ejemplos(con).id_epicrisis.tolist() == ["PROPIA"]
+        assert set(ap.ejemplos(con, declaradas).id_epicrisis) == {"PROPIA", "CARGADA"}
+        con.execute("DELETE FROM epicrisis")                                      # de un usuario no se aprende de lo borrado
+        assert ap.ejemplos(con, declaradas).id_epicrisis.tolist() == ["PROPIA"]
+
+
+def test_si_un_usuario_carga_un_texto_del_prototipo_ensena_la_del_prototipo():
+    with almacen.conexion() as con:
+        _historia(con, "CARGADA", [(202, "sí", None)], origen="lote", texto="El mismo texto.")
+        _historia(con, "PROPIA", [(202, "sí", None)], texto="El mismo texto.")
+        d = ap.decisiones(con).set_index("id_epicrisis").excluida
+        assert d["CARGADA"] == ap.REPETIDA and d["PROPIA"] == "" and ap.ejemplos(con).id_epicrisis.tolist() == ["PROPIA"]
 
 
 def test_reabrir_cambiar_o_borrar_despues_de_aprender(etapa):
@@ -243,8 +305,92 @@ def test_la_comparacion_de_la_candidata_se_puede_recalcular(etapa):
         assert c["medidas"]["vpp"][v] == pytest.approx(precision_score(r.y, m), abs=1e-4)
         assert c["medidas"]["previas"][v] == pytest.approx(m[(r.y == 0) & (r.id_previo > 0)].mean(), abs=1e-4)
         assert c["medidas"]["otras"][v] == pytest.approx(m[r.dificultad.str.contains("otras palabras")].mean(), abs=1e-4)
+    for v, det in (("actual", detector.cargar()), ("nueva", detector.cargar(*ap.como_abrir(f)))):
+        primero = [p[0]["id_ev"] if p else None for p in det.anexo02.proponer(r.text.tolist())]
+        bien = sum(str(i) in ids.split(";") for i, ids in zip(primero, r.id_ev) if ids)
+        assert c["evento"][f"cumplen_{v}"] == bien and c["evento"][v] == pytest.approx(bien / r.y.sum(), abs=1e-4)
     assert f["n_decisiones"] == f["n_nuevas"] == f["n_simuladas"] == len(ejemplos) == c["acuerdo"]["n"] and f["n_usuarios"] == 0
     assert c["n"] == 400 and c["con_evento"] == r.y.sum() and 0 <= c["acuerdo"]["nueva"] <= len(ejemplos)
+
+
+def test_la_candidata_se_entrena_desde_cero_con_las_decisiones_y_su_peso(etapa, tmp_path):
+    """Se entrena aparte, con las 600 iniciales y los ejemplos que guardó la versión, y los dos modelos dan lo mismo."""
+    etapa("candidata")
+    with almacen.conexion() as con:
+        nueva = detector.cargar(*ap.como_abrir(ap.candidata(con)))
+        d = pd.read_sql_query("SELECT * FROM ejemplos_version WHERE version = 1 ORDER BY rowid", con)
+    (Xi, yi, ids), T = ap._iniciales(), ap._tabla_reservadas(ap._reservadas())
+    X = pd.concat([Xi, ap._tabla(d)], ignore_index=True)
+    pipe, _, _ = construir_pipeline()
+    pipe.fit(X, np.r_[yi, d.y], clf__sample_weight=np.r_[np.ones(600), np.full(len(d), 5.0)])
+    np.testing.assert_allclose(nueva.probabilidades(T), pipe.predict_proba(T)[:, 1], atol=1e-9)
+    anexo02_texto.entrenar(X.text, ids + d.id_ev.tolist(), tmp_path / "otro.joblib", "")
+    otro = joblib.load(tmp_path / "otro.joblib")
+    np.testing.assert_allclose(nueva.anexo02.pipe.predict_proba(T.text), otro["pipe"].predict_proba(T.text), atol=1e-9)
+
+
+def test_la_validacion_cruzada_no_lee_lo_que_predice(etapa, monkeypatch):
+    class Memoria:
+        """Modelo falso: marca solo las historias que leyó al entrenar."""
+        def fit(self, X, y, **kw):
+            self.leidas = set(X.text)
+
+        def predict_proba(self, X):
+            p = X.text.isin(self.leidas).to_numpy(dtype=float)
+            return np.c_[1 - p, p]
+
+    etapa("decidida")
+    monkeypatch.setattr(ap, "construir_pipeline", lambda: (Memoria(), None, None))
+    with almacen.conexion() as con:
+        e = ap.ejemplos(con)
+    con_evento = e[e.y == 1]
+    a = ap._acuerdo(detector.cargar(), con_evento, e[e.y == 0], ap._iniciales())
+    assert a["n"] == len(con_evento) and a["nueva"] == 0
+
+
+def test_los_cambios_de_marca_dicen_si_la_candidata_aprendio_de_la_historia():
+    def modelo(p):
+        return SimpleNamespace(probabilidades=lambda X: np.full(len(X), p))
+
+    with almacen.conexion() as con:
+        for nombre, origen in (("LEIDA", "demo"), ("NUEVA", "demo"), ("PRACTICA", PRAC)):
+            _historia(con, nombre, [], origen=origen, texto=f"Texto de {nombre}.")
+        c = ap._cambios(con, modelo(0.2), modelo(0.8), {ap.huella_texto("Texto de LEIDA.")})
+        assert c["n"] == 2 and {f["id_epicrisis"]: f["usada"] for f in c["filas"]} == {"LEIDA": True, "NUEVA": False}
+        assert ap._cambios(con, modelo(0.6), modelo(0.8), set())["filas"] == []
+
+
+def test_las_cifras_del_readme_sobre_la_muestra_y_el_peso(etapa):
+    """README, sección 14: qué aporta la muestra de no marcadas y qué pesos se probaron, con la tanda 1."""
+    etapa("decidida")
+    with almacen.conexion() as con:
+        e, marca = ap.ejemplos(con), almacen.detecciones(con, practica=True).set_index("id_epicrisis").marca
+    (Xi, yi, _), r = ap._iniciales(), ap._reservadas()
+    T, y = ap._tabla_reservadas(r), r.y.to_numpy() == 1
+
+    def marcadas(d, peso):
+        pipe, _, _ = construir_pipeline()
+        pipe.fit(ap._juntar(Xi, ap._tabla(d)), np.r_[yi, d.y], clf__sample_weight=np.r_[np.ones(len(yi)), np.full(len(d), float(peso))])
+        return pipe.predict_proba(T)[:, 1] >= 0.5
+
+    solo = e[e.id_epicrisis.map(marca) == 1]
+    inicial, sin_muestra, con_muestra = detector.cargar().probabilidades(T) >= 0.5, marcadas(solo, 5), marcadas(e, 5)
+    assert (len(solo), len(e)) == (41, 55)
+    assert [m[y].mean() for m in (inicial, sin_muestra, con_muestra)] == pytest.approx([0.876, 0.855, 0.891], abs=0.001)
+    m = ap._comparar((sin_muestra & y, y), (con_muestra & y, y))
+    assert m["lectura"] == "mejora" and (m["li"], m["ls"]) == pytest.approx((0.005, 0.070), abs=0.001)
+    assert {ap._comparar((inicial & y, y), (x & y, y))["lectura"] for x in (sin_muestra, con_muestra)} == {"sin diferencia clara"}
+    for peso, sensibilidad, vpp in ((1, 0.907, 0.788), (3, 0.886, 0.799), (10, 0.891, 0.811)):
+        x = marcadas(e, peso)
+        assert (x[y].mean(), y[x].mean()) == pytest.approx((sensibilidad, vpp), abs=0.001)
+
+
+def test_el_intervalo_es_pareado_y_del_95_por_ciento():
+    """De 100 historias con evento, una versión detecta 60 y la otra, esas y 30 más. El error estándar pareado de la diferencia es
+    √((0.30 − 0.30²) / 100) = 0.0458, y el intervalo se aparta 1.96 veces ese valor: 0.0898 a cada lado."""
+    y, a, b = np.ones(100, dtype=bool), np.arange(100) < 60, np.arange(100) < 90
+    m = ap._comparar((a, y), (b, y))
+    assert (m["ls"] - m["li"]) / 2 == pytest.approx(0.0898, abs=0.006)
 
 
 def test_medir_con_un_ejemplo_hecho_a_mano():
@@ -263,11 +409,25 @@ def test_medir_con_un_ejemplo_hecho_a_mano():
     assert ap.empeora({"medidas": al_reves}) == [ap.MEDIDAS[k][0] for k in ("sensibilidad", "vpp", "previas")]
 
 
+def test_medir_el_id_de_evento_con_un_ejemplo_hecho_a_mano():
+    def modelo(*propuestas):
+        return SimpleNamespace(anexo02=SimpleNamespace(proponer=lambda _: [[{"id_ev": i}] if i else [] for i in propuestas]))
+
+    ids = ["202"] * 50 + ["202;602"] * 50 + [""] * 100                            # las 100 últimas no tienen evento y no cuentan
+    actual = modelo(*[202] * 50, *[206] * 25, *[None] * 25, *[202] * 100)
+    nueva = modelo(*[202] * 50, *[602] * 50, *[206] * 100)
+    m = ap.medir_id(ids, [""] * 200, actual, nueva)
+    assert (m["cumplen_actual"], m["cumplen_nueva"], m["n_actual"], m["n_nueva"], m["lectura"]) == (50, 100, 100, 100, "mejora")
+    al_reves = ap.medir_id(ids, [""] * 200, nueva, actual)
+    assert ap.empeora({"medidas": {}, "evento": al_reves}) == ["Primer Id. de Evento propuesto correcto"]
+    assert ap.medir_id(ids, [""] * 200, actual, SimpleNamespace(anexo02=None)) is None and ap.empeora({"medidas": {}}) == []
+
+
 def test_hace_falta_un_minimo_de_decisiones_y_decidir_la_candidata_anterior(etapa):
     with almacen.conexion() as con:
         for i in range(ap.MIN_NUEVAS - 1):
             _historia(con, f"H-{i}", [(202, "sí", None)])
-    with pytest.raises(ap.ErrorAprendizaje, match="Hay 9 decisiones nuevas y se necesitan 10"):
+    with pytest.raises(ap.ErrorAprendizaje, match="Hay 9 historias decididas nuevas y se necesitan 10"):
         ap.entrenar_candidata("Ana")
     etapa("candidata")
     with pytest.raises(ap.ErrorAprendizaje, match="sin decidir"):
@@ -282,7 +442,9 @@ def test_una_segunda_persona_no_entrena_a_la_vez(etapa):
 
 
 # ---------------------------------------------------------------- decisión de una persona
-@pytest.mark.parametrize("responsable, nota, dice", [("", "Razón", "nombre"), ("Ana", " ", "razón"), (ap.SIMULACION, "Razón", "persona")])
+@pytest.mark.parametrize("responsable, nota, dice", [
+    ("", "Razón", "nombre"), ("Sin nombre", "Razón", "nombre"), (" revisor  1 ", "Razón", "nombre"), (ap.SIMULACION, "Razón", "persona"),
+    ("Ana", " ", "razón")])
 def test_la_decision_lleva_nombre_y_razon(etapa, responsable, nota, dice):
     etapa("candidata")
     with almacen.conexion() as con:
@@ -314,7 +476,7 @@ def test_aprobar_volver_y_empezar_de_nuevo(etapa):
     fila, _ = ap.modelo_en_uso()
     en_uso = ap.detector_en_uso()
     assert fila["version"] == 1 and en_uso.sha256 == fila["sha256"] != inicial and en_uso.anexo02 is not None
-    r = ap.cargar_practica(en_uso)                                                # la tanda siguiente la procesa la versión 1
+    r = ap.cargar_practica()                                                      # la tanda siguiente la procesa la versión 1
     ap.simular_decisiones()
     with almacen.conexion() as con:
         dets = almacen.detecciones(con, practica=True)
@@ -331,7 +493,7 @@ def test_aprobar_volver_y_empezar_de_nuevo(etapa):
         ap.volver(con, 1, "Ana", "Se restituye")
         assert ap.en_uso(con)["version"] == 1
         assert ap.decisiones_de_versiones(con).accion.tolist() == ["restituida", "restituida", "aprobada", "entrenada"]
-    assert ap.reiniciar() == (1, 120)
+    assert ap.reiniciar() == (1, 120, 0)
     with almacen.conexion() as con:
         assert ap.versiones(con).empty and almacen.detecciones(con, practica=True).empty and ap.siguiente_tanda(con) == 1
         assert {"version_aprobada", "aprendizaje_reiniciado"} <= set(almacen.bitacora(con).accion)      # la bitácora se conserva
@@ -347,6 +509,87 @@ def test_una_version_rechazada_no_entra_en_uso_y_sus_decisiones_siguen_disponibl
             ap.volver(con, 1, "Ana", "Razón")
 
 
+def test_si_dos_personas_deciden_a_la_vez_vale_la_primera(etapa):
+    """La segunda espera su turno y encuentra la versión ya decidida: no la cambia ni queda anotada."""
+    etapa("candidata")
+    dicho = []
+
+    def rechazar():
+        try:
+            with almacen.conexion() as otra:
+                ap.rechazar(otra, 1, "Luis", "Razón")
+        except ap.ErrorAprendizaje as e:
+            dicho.append(str(e))
+
+    segunda = threading.Thread(target=rechazar)
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón")
+        segunda.start()
+        segunda.join(1)
+        assert segunda.is_alive()                                   # espera a que Ana termine
+    segunda.join(20)
+    with almacen.conexion() as con:
+        assert dicho == ["Esa versión ya no espera una decisión."] and ap.en_uso(con)["version"] == 1
+        assert ap.decisiones_de_versiones(con).accion.tolist() == ["aprobada", "entrenada"]
+
+
+def test_dos_acciones_a_la_vez_no_se_contradicen(etapa):
+    """Dos personas simulan a la vez y dos cargan una tanda a la vez: el resultado es el de una sola simulación y el de dos
+    tandas distintas."""
+    def a_la_vez(accion):
+        salida, juntos = [], threading.Barrier(2)
+
+        def corre():
+            juntos.wait()
+            salida.append(accion())
+        hilos = [threading.Thread(target=corre) for _ in range(2)]
+        for h in hilos:
+            h.start()
+        for h in hilos:
+            h.join(60)
+        return salida
+
+    def ensenan():
+        with almacen.conexion() as con:
+            return ap.decisiones(con)[["id_epicrisis", "y", "id_ev", "excluida"]].values.tolist()
+
+    etapa("cargada")
+    ap.simular_decisiones()
+    una = ensenan()
+    etapa("cargada_otra")
+    assert sorted(a_la_vez(ap.simular_decisiones)) == [0, 60] and ensenan() == una
+    assert sorted(r["tanda"] for r in a_la_vez(ap.cargar_practica)) == [2, 3]
+
+
+def test_borrar_todo_espera_al_entrenamiento_en_curso(etapa):
+    """Quien borra todo mientras otra persona entrena espera a que termine: no queda después una copia de lo borrado."""
+    etapa("decidida")
+    entrena = threading.Thread(target=ap.entrenar_candidata, args=("Ana",))
+    entrena.start()
+    limite = time.monotonic() + 20
+    while not ap._CANDADO.locked() and time.monotonic() < limite:
+        time.sleep(0.005)
+    versiones, historias, _ = ap.reiniciar(todo=True)
+    entrena.join(60)
+    with almacen.conexion() as con:
+        assert versiones == 1 and historias == 60 and ap.versiones(con).empty
+        assert con.execute("SELECT COUNT(*) FROM ejemplos_version").fetchone()[0] == 0
+    assert not list(rutas.dir_versiones().iterdir())
+
+
+def test_borrar_todo_no_deja_el_texto_en_el_archivo_de_la_base(etapa):
+    etapa("decidida")
+    frase = "Frase inventada que no debe quedar en el archivo."
+    with almacen.conexion() as con:
+        _historia(con, "CARGADA", [(202, "sí", None)], origen="usuario", texto=frase)
+    with almacen.conexion() as con:
+        con.execute("PRAGMA secure_delete = OFF")                                 # así se borraba antes: el texto queda en el espacio libre
+        con.execute("DELETE FROM epicrisis")
+    assert frase.encode() in almacen.ruta_base().read_bytes()
+    ap.reiniciar(todo=True)
+    assert frase.encode() not in almacen.ruta_base().read_bytes()
+
+
 def test_no_se_aprueba_si_la_version_en_uso_cambio_despues_de_entrenar(etapa):
     etapa("candidata")
     with almacen.conexion() as con:
@@ -359,10 +602,7 @@ def test_no_se_aprueba_si_la_version_en_uso_cambio_despues_de_entrenar(etapa):
 def test_un_archivo_cambiado_no_se_abre_aunque_su_ficha_diga_lo_mismo(etapa):
     etapa("candidata")
     ruta = rutas.dir_versiones() / "version_001.joblib"
-    ruta.write_bytes(ruta.read_bytes() + b"x")
-    ficha = json.loads(ruta.with_suffix(".ficha.json").read_text(encoding="utf-8"))
-    ficha["sha256"] = hashlib.sha256(ruta.read_bytes()).hexdigest()
-    ruta.with_suffix(".ficha.json").write_text(json.dumps(ficha), encoding="utf-8")       # quien cambia el modelo cambia la ficha
+    _reescribir(ruta, ruta.read_bytes() + b"x")
     with almacen.conexion() as con:
         with pytest.raises(detector.ErrorModelo, match="no coincide"):
             ap.aprobar(con, 1, "Ana", "Razón")
@@ -370,6 +610,49 @@ def test_un_archivo_cambiado_no_se_abre_aunque_su_ficha_diga_lo_mismo(etapa):
         con.execute("UPDATE versiones_modelo SET estado = 'vigente'")
     with pytest.raises(detector.ErrorModelo, match="no coincide"):                        # no cambia de modelo en silencio
         ap.detector_en_uso()
+
+
+@pytest.mark.parametrize("queda", ["falta", "cambió", "cambió con su ficha"])
+def test_no_entra_en_uso_una_version_sin_su_modelo_del_id_de_evento(etapa, queda):
+    etapa("candidata")
+    ruta = anexo02_texto.ruta_companero(rutas.dir_versiones() / "version_001.joblib")
+    if queda == "falta":
+        ruta.unlink()
+    elif queda == "cambió":
+        ruta.write_bytes(ruta.read_bytes() + b"x")
+    else:                                     # se pone el del modelo inicial: abre bien, y solo lo descubre la huella que guarda la base
+        _reescribir(ruta, anexo02_texto.ruta_companero(rutas.ruta_modelo_demo()).read_bytes())
+    with almacen.conexion() as con:
+        with pytest.raises(ap.ErrorAprendizaje, match="Id. de Evento de esa versión falta o cambió"):
+            ap.aprobar(con, 1, "Ana", "Razón")
+        con.execute("UPDATE versiones_modelo SET estado = 'anterior'")
+        with pytest.raises(ap.ErrorAprendizaje, match="Id. de Evento de esa versión falta o cambió"):
+            ap.volver(con, 1, "Ana", "Razón")
+        assert ap.en_uso(con) is None
+
+
+def test_un_modelo_que_no_se_puede_abrir_se_avisa_y_no_detiene_el_sistema(etapa):
+    """Es lo que pasa si el archivo se guardó incompleto o con otra versión de las bibliotecas: su huella coincide y no abre."""
+    etapa("candidata")
+    ruta = rutas.dir_versiones() / "version_001.joblib"
+    companero = anexo02_texto.ruta_companero(ruta)
+    with almacen.conexion() as con:
+        f = ap.candidata(con)
+        det = detector.cargar(ruta, f["sha256"], _reescribir(companero, companero.read_bytes()[:2000]))
+        assert det.anexo02 is None and any("no se puede abrir" in a for a in det.avisos)     # sin él, el detector sigue
+        with pytest.raises(detector.ErrorModelo, match="no se puede abrir"):
+            detector.cargar(ruta, _reescribir(ruta, ruta.read_bytes()[:2000]), f["sha256_anexo02"])
+        ruta.with_suffix(".ficha.json").write_text("{", encoding="utf-8")
+        with pytest.raises(detector.ErrorModelo, match="ficha del modelo no se puede leer"):
+            ap.aprobar(con, 1, "Ana", "Razón")
+        assert ap.en_uso(con) is None
+
+
+def test_solo_se_abren_archivos_de_la_carpeta_de_versiones(etapa):
+    etapa("candidata")
+    with almacen.conexion() as con:
+        con.execute("UPDATE versiones_modelo SET archivo = '../../otra/' || archivo")
+        assert ap.como_abrir(ap.candidata(con))[0] == rutas.dir_versiones() / "version_001.joblib"
 
 
 def test_el_servidor_abre_la_version_aprendida_y_ninguna_otra(etapa, monkeypatch, tmp_path):
@@ -406,6 +689,15 @@ def test_el_lote_usa_la_version_en_uso(etapa, tmp_path, capsys):
         huellas.append(pd.read_csv(tmp_path / "salida.csv").modelo_sha256.iloc[0])
         assert huellas[-1] == esperada
     assert huellas[0] != huellas[1]
+    assert lote.main([str(entrada), str(tmp_path / "salida.csv"), "--sha256", huellas[1]]) == 0          # la huella de la que está en uso
+    assert lote.main([str(entrada), str(tmp_path / "salida.csv"), "--sha256", huellas[0]]) == 2          # la del modelo inicial, ya no
+    assert "no es la de la versión en uso" in capsys.readouterr().err
+
+
+def test_consultar_el_modelo_en_uso_no_crea_la_base(etapa):
+    etapa("inicial")
+    almacen.ruta_base().unlink(missing_ok=True)
+    assert ap.modelo_en_uso()[0] is None and not almacen.ruta_base().exists()
 
 
 def test_con_el_modelo_de_la_tesis_el_aprendizaje_queda_apagado(etapa, monkeypatch, tmp_path):
@@ -443,6 +735,14 @@ def pagina(etapa, monkeypatch):
     return abrir
 
 
+def _campo(at, clave):
+    return next(x for x in _pestana(at).text_input if x.key == clave)
+
+
+def _cifra(at, nombre):
+    return next(m.value for m in _pestana(at).metric if m.label == nombre)
+
+
 def test_recorrido_completo_en_la_pagina(pagina):
     at = pagina("inicial")
     assert not at.exception and _boton(at, "Entrenar la versión").disabled
@@ -452,19 +752,104 @@ def test_recorrido_completo_en_la_pagina(pagina):
     assert "No las tomó una persona" in _avisos(at)
     at = _boton(at, "Entrenar la versión").click().run()
     assert not at.exception and "Versión 1 entrenada" in _avisos(at)
+    _campo(at, "ap_nota_1").input("Marca menos por error.")
+    at = _boton(at, "Aprobar y poner en uso").click().run()                       # “Revisor 1” no es un nombre
+    assert "se escribe en “Revisor”" in _avisos(at)
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_1").input(" ")
     at = _boton(at, "Aprobar y poner en uso").click().run()
-    assert "una nota con la razón" in _avisos(at)
-    next(x for x in _pestana(at).text_input if x.key == "ap_nota").input("Marca menos por error.")
+    assert "Falta escribir la razón" in _avisos(at)
+    _campo(at, "ap_nota_1").input("Marca menos por error.")
     at = _boton(at, "Aprobar y poner en uso").click().run()
     assert not at.exception and "Versión 1 en uso" in _avisos(at)
     lateral = " ".join(e.proto.body for e in at.sidebar.get("html"))
     assert "versión\u00a01" in lateral and "Sin valor clínico" in lateral
-    cifras = {m.label: m.value for m in _pestana(at).metric}
-    assert int(cifras["Historias que enseñan"]) > 0 and cifras["De ellas, nuevas"] == "0"
+    assert _cifra(at, "Historias que enseñan") == "55" and _cifra(at, "De ellas, nuevas") == "0"
+
+
+def test_nadie_aprueba_en_la_pagina_una_version_que_no_vio(pagina):
+    """Ana mira la versión 1. Mientras tanto, Luis la rechaza y entrena la 2. El botón de Ana no aprueba la 2."""
+    at = pagina("candidata")
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_1").input("Marca menos por error.")
+    with almacen.conexion() as con:
+        ap.rechazar(con, 1, "Luis", "No convence")
+    assert ap.entrenar_candidata("Luis") == 2
+    at = _boton(at, "Aprobar y poner en uso").click().run()
+    with almacen.conexion() as con:
+        assert ap.en_uso(con) is None and ap.candidata(con)["version"] == 2
+    assert not at.exception and "Versión 1 ya se decidió o se borró desde otra página" in _avisos(at)
+    with almacen.conexion() as con:
+        ap.aprobar(con, 2, "Luis", "Convence")
+        ap.volver(con, 0, "Luis", "Se revisa")
+    assert "ya se decidió" in _avisos(at.run())
+
+
+def test_la_pagina_exige_declarar_que_una_medida_empeora(pagina):
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        c = json.loads(ap.candidata(con)["comparacion"])
+        c["medidas"]["sensibilidad"]["lectura"] = "empeora"
+        con.execute("UPDATE versiones_modelo SET comparacion = ?", (json.dumps(c),))
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_1").input("Se acepta.")
+    at = _boton(at, "Aprobar y poner en uso").click().run()
+    with almacen.conexion() as con:
+        assert "Empeora: Sensibilidad. Para aprobarla" in _avisos(at) and ap.en_uso(con) is None
+    next(c for c in _pestana(at).checkbox if c.label.startswith("Se conoce este resultado")).check()
+    at = _boton(at, "Aprobar y poner en uso").click().run()
+    with almacen.conexion() as con:
+        assert not at.exception and ap.en_uso(con)["version"] == 1
+
+
+def test_la_pagina_avisa_si_las_decisiones_cambiaron_despues_de_entrenar(pagina):
+    at = pagina("candidata")
+    assert "Después de entrenarla" not in _avisos(at)
+    with almacen.conexion() as con:
+        ide = almacen.identificados(con, practica=True)
+        reabierta, borrada = ide[ide.estado == "confirmado"].drop_duplicates("id_epicrisis").iloc[:2].itertuples()
+        almacen.volver_a_pendiente(con, reabierta.id, "Ana")
+        con.execute("DELETE FROM epicrisis WHERE id_epicrisis = ?", (borrada.id_epicrisis,))
+        assert ap.desactualizadas(con, 1) == 2
+    assert "Después de entrenarla, 2 historias de las que aprendió cambiaron de decisión" in _avisos(at.run())
+
+
+def test_la_pagina_no_deja_aprobar_con_una_comparacion_que_ya_no_sirve(pagina):
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        con.execute("UPDATE versiones_modelo SET origen = 7")
+    at = at.run()
+    assert not at.exception and _boton(at, "Aprobar y poner en uso").disabled and not _boton(at, "Rechazar").disabled
+    assert "Se comparó con la versión 7, pero ahora está en uso el modelo inicial" in _avisos(at)
+
+
+def test_la_declaracion_en_la_pagina_vale_para_las_historias_que_se_miraban(pagina):
+    def casilla(at, texto):
+        return next(c for c in _pestana(at).checkbox if c.label.startswith(texto))
+
+    at = pagina("decidida")
+    with almacen.conexion() as con:
+        _historia(con, "CARGADA-1", [(202, "sí", None)], origen="usuario")
+    at = at.run()
+    assert _cifra(at, "Historias que enseñan") == "55"                            # sin la declaración no cuenta
+    at = casilla(at, "Incluir 1 historia cargada").check().run()
+    assert _cifra(at, "Historias que enseñan") == "56"
+    with almacen.conexion() as con:
+        _historia(con, "CARGADA-2", [(202, "sí", None)], origen="usuario")        # otra persona carga una más
+    at = _boton(at, "Entrenar la versión").click().run()
+    assert not at.exception and "se vuelve a marcar la casilla" in _avisos(at) and not casilla(at, "Incluir 2 historias").value
+    with almacen.conexion() as con:
+        assert ap.candidata(con) is None
+    at = _boton(casilla(at, "Incluir 2 historias").check().run(), "Entrenar la versión").click().run()
+    with almacen.conexion() as con:
+        assert ap.candidata(con)["n_usuarios"] == 2
+        assert "cargadas por usuarios y declaradas inventadas: 2" in ap.decisiones_de_versiones(con).nota.iloc[0]
+    assert not at.exception and not casilla(at, "Incluir 2 historias").value       # para la versión siguiente se declara otra vez
 
 
 def test_si_la_version_en_uso_no_se_abre_la_pagina_avisa_y_deja_volver(pagina, etapa):
     at = pagina("candidata")
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
     with almacen.conexion() as con:
         ap.aprobar(con, 1, "Ana", "Razón")
     ruta = rutas.dir_versiones() / "version_001.joblib"
@@ -472,7 +857,7 @@ def test_si_la_version_en_uso_no_se_abre_la_pagina_avisa_y_deja_volver(pagina, e
     at = at.run()
     assert not at.exception and "no se puede abrir" in _avisos(at)
     assert "no se puede abrir" in " ".join(e.value for e in at.sidebar.error)
-    next(x for x in _pestana(at).text_input if x.key == "ap_nota_volver").input("El archivo cambió.")
+    _campo(at, "ap_nota_volver").input("El archivo cambió.")
     at = _boton(at, "Ponerla en uso").click().run()
     assert not at.exception and "Modelo inicial en uso otra vez" in _avisos(at)
 

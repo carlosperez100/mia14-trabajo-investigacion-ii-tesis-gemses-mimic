@@ -95,6 +95,14 @@ def _misma_ruta(a, b):
         return False
 
 
+def _leer_ficha(ruta_ficha):
+    try:
+        ficha = json.loads(ruta_ficha.read_text(encoding="utf-8")) if ruta_ficha.exists() else {}
+    except ValueError as e:
+        raise ErrorModelo("La ficha del modelo no se puede leer: no se abre.") from e
+    return ficha if isinstance(ficha, dict) else {}
+
+
 def cargar(ruta=None, huella_esperada=None, huella_anexo02=None):
     """Abre el modelo solo si su huella SHA-256 coincide con todas las que exige su origen (ver el docstring del módulo).
     Una versión aprendida se abre con las dos huellas que guarda la base: la del modelo y la del que propone el Id. de Evento."""
@@ -106,8 +114,7 @@ def cargar(ruta=None, huella_esperada=None, huella_anexo02=None):
         raise ErrorModelo(f"No se encontró el modelo {ruta.name}. Para la demostración, ejecutar: python -m prototipo.modelo_demo")
     datos = ruta.read_bytes()                          # una sola lectura: lo que se verifica es lo que se abre
     huella = hashlib.sha256(datos).hexdigest()
-    ruta_ficha = ruta.with_suffix(".ficha.json")
-    ficha = json.loads(ruta_ficha.read_text(encoding="utf-8")) if ruta_ficha.exists() else {}
+    ficha = _leer_ficha(ruta.with_suffix(".ficha.json"))
     if not ficha.get("sha256"):
         raise ErrorModelo("El modelo no tiene ficha con su huella registrada: no se abre.")
     if (modo_servidor() or es_version) and ficha.get("tipo") != "demostracion":
@@ -129,7 +136,10 @@ def cargar(ruta=None, huella_esperada=None, huella_anexo02=None):
     version = ficha.get("entorno", {}).get("scikit_learn")
     if version and version != sklearn.__version__:
         avisos.append(f"El modelo se entrenó con scikit-learn {version} y el entorno tiene {sklearn.__version__}.")
-    pipe = joblib.load(io.BytesIO(datos))              # joblib usa pickle: solo llega aquí con las huellas verificadas
+    try:
+        pipe = joblib.load(io.BytesIO(datos))          # joblib usa pickle: solo llega aquí con las huellas verificadas
+    except Exception as e:                             # archivo incompleto, o de otra versión de las bibliotecas
+        raise ErrorModelo(f"El archivo del modelo no se puede abrir ({type(e).__name__}).") from e
     det = Detector(pipe, huella, ficha, ruta, avisos)
     # El modelo del Id. de Evento solo acompaña al modelo de demostración de su carpeta, que ya se abre con la misma
     # confianza (su ficha), y a una versión aprendida, si se indica la huella que guarda la base. Junto a un modelo local u

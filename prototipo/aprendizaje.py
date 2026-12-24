@@ -4,24 +4,27 @@ APRENDIZAJE POR TANDAS: el modelo de demostración aprende de lo que las persona
 
 El modelo no cambia solo. El recorrido tiene cuatro pasos y el tercero lo da una persona:
   1. reunir: cada historia clínica con todos sus eventos decididos es un ejemplo (decisiones());
-  2. entrenar una candidata: con MIN_NUEVAS decisiones nuevas o más, se entrena otra versión desde cero, con las 600
-     historias iniciales y todas las decisiones acumuladas, y se compara con la versión en uso (entrenar_candidata());
+  2. entrenar una candidata: con MIN_NUEVAS historias decididas nuevas o más, se entrena otra versión desde cero, con las
+     600 historias iniciales y todas las decididas, y se compara con la versión en uso (entrenar_candidata());
   3. decidir: una persona la aprueba o la rechaza, con su nombre y una nota (aprobar(), rechazar());
   4. poder volver: se conserva cada versión con los ejemplos de los que aprendió, y se puede volver a una anterior o al
      modelo inicial (volver()).
 
-La comparación usa 400 historias reservadas, con frases que no están en el entrenamiento ni en las tandas de práctica
-(prototipo/practica.py). Esas historias son las mismas en todas las tandas: comparar muchas versiones con ellas termina por
-favorecer a la que mejor les calza. En un uso real harían falta casos nuevos en cada comparación.
+La comparación usa 400 historias reservadas, que no entran al entrenamiento ni a las tandas de práctica
+(prototipo/practica.py). Salen de la misma plantilla: solo sus dos dificultades tienen frases propias, y los demás eventos
+usan las frases de las 600 iniciales. Por ello, la comparación no prueba que el modelo acierte con textos distintos. Además,
+son las mismas en todas las tandas: comparar muchas versiones con ellas termina por favorecer a la que mejor les calza. En un
+uso real harían falta casos nuevos en cada comparación.
 
 Solo funciona con el modelo de demostración y con historias inventadas. El modelo de la tesis no aprende por esta vía: la
-tesis no evaluó el aprendizaje continuo. Las historias que cargó un usuario solo se usan si una persona confirma que son
-inventadas.
+tesis no evaluó el aprendizaje continuo. Las historias que cargó un usuario solo se usan si una persona declara, en cada
+versión, que son inventadas; el sistema no puede comprobarlo.
 """
 import hashlib
 import json
 import threading
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -31,11 +34,11 @@ from . import almacen, anexo02_texto, contrato, detector, modelo_demo, practica,
 from .entrenar_local import construir_pipeline, entrenar
 from .rutas import dir_versiones, ruta_modelo_local
 
-PESO = 5.0                      # peso de cada decisión frente a 1 de cada historia inicial. Se probaron 1, 3, 5 y 10, y se
-                                # tomó uno intermedio, sin buscar el mejor
-MIN_NUEVAS = 10                 # decisiones nuevas para entrenar una candidata
+PESO = 5.0                      # peso de cada historia decidida frente a 1 de cada inicial. Se probaron 1, 3, 5 y 10, y se
+                                # tomó uno intermedio, sin buscar el mejor. El modelo del Id. de Evento se entrena sin pesos
+MIN_NUEVAS = 10                 # historias decididas nuevas para entrenar una candidata
 PARTE_MUESTRA = 0.25            # parte de cada tanda de práctica que se toma, al azar, de las historias no marcadas
-PARTES = 5                      # validación cruzada de las decisiones nuevas
+PARTES = 5                      # validación cruzada de las historias decididas nuevas
 REPETICIONES = 2000             # remuestreos del intervalo de la diferencia
 MAX_HISTORIAS = 1000            # historias cargadas en las que se busca si cambia la marca
 SIMULACION = "Simulación"       # revisor de las decisiones simuladas; se cuentan aparte
@@ -43,10 +46,20 @@ INICIAL = 0                     # número del modelo inicial (modelo_demo.joblib
 ESTADOS = {"candidata": "Candidata", "vigente": "En uso", "anterior": "Anterior", "rechazada": "Rechazada"}
 ACCIONES = {"entrenada": "Entrenada", "aprobada": "Aprobada", "rechazada": "Rechazada", "restituida": "Se volvió a ella"}
 # Motivos de “2 · Validar” que dicen que la historia no tiene un evento adverso de esa hospitalización
-SIN_EVENTO = {revision.MOTIVOS_SIN_EVENTO[k] for k in ("sin_dano", "C1", "D3")} | {revision.MOTIVO_OTRO_EVENTO}
+SIN_EVENTO = {revision.MOTIVOS_SIN_EVENTO[k] for k in ("sin_dano", "C1", "D3")} | {revision.MOTIVO_NINGUN_EVENTO}
+# Motivos que no lo dicen. Si ningún evento de la historia se confirmó, no enseña
+NO_ENSENAN = {
+    revision.MOTIVOS_SIN_EVENTO["C2"]: "Vínculo posible: falta que lo resuelva otra persona",
+    revision.MOTIVO_OTRO_EVENTO: "Falta agregar el evento que sí describe el texto",
+    revision.MOTIVO_OTRO_EVENTO_ANTES: "Motivo de una versión anterior del sistema: no dice si hubo un evento",
+    revision.MOTIVO_NOTIFICADO: "Ya estaba notificado por otra vía",
+    "Otro": "Motivo “Otro”",
+}
 REPETIDA = "Texto repetido: ya cuenta en otra historia"
 # Origen de las historias inventadas por el propio prototipo; las demás las cargó un usuario
 PROPIAS = ("demo", almacen.PRACTICA)
+# Lo que tiene “Revisor”, en la barra lateral, cuando nadie escribió su nombre
+SIN_NOMBRE = ("", "sin nombre", "revisor", "revisor 1")
 MEDIDAS = {      # clave: (nombre, si es mejor que suba)
     "sensibilidad": ("Sensibilidad", True),
     "vpp": ("Valor predictivo positivo", True),
@@ -83,7 +96,7 @@ def como_abrir(fila):
     """Argumentos de detector.cargar(): la ruta y las dos huellas que guarda la base; con None, el modelo activo."""
     if fila is None:
         return detector.ruta_activa(), None, None
-    return dir_versiones() / fila["archivo"], fila["sha256"], fila["sha256_anexo02"]
+    return dir_versiones() / Path(fila["archivo"]).name, fila["sha256"], fila["sha256_anexo02"]   # solo de esa carpeta
 
 
 def modelo_en_uso():
@@ -91,7 +104,7 @@ def modelo_en_uso():
     aprendida que está en uso o, si no hay, el modelo activo. Si esa versión no se puede abrir, detector.cargar() se detiene:
     cambiar de modelo lo decide una persona."""
     fila = None
-    if disponible():
+    if disponible() and almacen.ruta_base().exists():       # sin base no hay versiones, y consultar no la crea
         with almacen.conexion() as con:
             fila = en_uso(con)
     return fila, como_abrir(fila)
@@ -103,16 +116,16 @@ def detector_en_uso():
 
 # ---------------------------------------------------------------- 1. decisiones que sirven de ejemplo
 def _motivo_de_exclusion(filas):
-    """Por qué una historia no enseña: le falta una decisión o ninguna de sus decisiones dice si hubo evento."""
-    if (filas.estado == "pendiente").any():
+    """Por qué una historia no enseña: le falta una decisión, se anuló después o ninguna dice si hubo evento."""
+    estados, motivos = {f["estado"] for f in filas}, {f["motivo"] for f in filas}
+    if "pendiente" in estados:
         return "Le falta decidir un evento"
-    if (filas.estado == "confirmado").any():
+    if any(f["ersp"] not in (None, "confirmado") for f in filas):
+        return "Un evento confirmado se anuló después en el registro detallado"
+    if "confirmado" in estados:
         return ""
-    for motivo, texto in ((revision.MOTIVOS_SIN_EVENTO["C2"], "Vínculo posible (C2): requiere adjudicación"),
-                          (revision.MOTIVO_NOTIFICADO, "Ya estaba notificado por otra vía"), ("Otro", "Motivo “Otro”")):
-        if (filas.motivo == motivo).any():
-            return texto
-    return "" if set(filas.motivo) <= SIN_EVENTO else "Motivo no reconocido"
+    return next((texto for motivo, texto in NO_ENSENAN.items() if motivo in motivos),
+                "" if motivos <= SIN_EVENTO else "Motivo no reconocido")
 
 
 def decisiones(con):
@@ -121,41 +134,49 @@ def decisiones(con):
 
     La historia que tiene un evento confirmado y otro ya notificado enseña los dos. No sirven las que tienen un evento
     pendiente, las que solo tienen motivos que no dicen si hubo evento, y las de texto igual con decisiones distintas. Un
-    mismo texto cuenta una vez. No se usan los eventos del registro detallado (manual de anotación v2)."""
-    t = pd.read_sql_query("""SELECT i.id_epicrisis, i.id_ev, i.estado, i.id_ev_final, i.motivo, i.revisor, i.fecha_decision,
-                                    e.texto, e.variables, e.origen
-                             FROM identificados i JOIN epicrisis e USING (id_epicrisis) ORDER BY i.id""", con)
-    decididas = set(t[t.estado != "pendiente"].id_epicrisis)
-    filas = []
-    for id_epicrisis, g in t[t.id_epicrisis.isin(decididas)].groupby("id_epicrisis", sort=False):
-        excluida = _motivo_de_exclusion(g)
-        ids = set(g[g.estado == "confirmado"].id_ev_final.dropna().astype(int))
+    mismo texto cuenta una vez, y la historia del prototipo va antes que la que cargó un usuario. No se usan los eventos del
+    registro detallado (manual de anotación v2)."""
+    historias = {}
+    for f in con.execute("""SELECT i.id_epicrisis, i.id_ev, i.estado, i.id_ev_final, i.motivo, i.revisor, v.estado AS ersp, e.texto,
+                                   e.variables, e.origen
+                            FROM identificados i JOIN epicrisis e USING (id_epicrisis) LEFT JOIN eventos v ON v.id = i.id_evento
+                            ORDER BY i.id"""):
+        historias.setdefault(f["id_epicrisis"], []).append(f)
+    filas, por_texto = [], {}
+    for id_epicrisis, g in historias.items():
+        if all(f["estado"] == "pendiente" for f in g):
+            continue
+        ids = {int(f["id_ev_final"]) for f in g if f["estado"] == "confirmado" and f["id_ev_final"] is not None}
         if ids:
-            ids |= set(g[g.motivo == revision.MOTIVO_NOTIFICADO].id_ev.dropna().astype(int))
-        filas.append({"huella": huella_texto(g.texto.iloc[0]), "id_epicrisis": id_epicrisis, "texto": g.texto.iloc[0],
-                      "variables": g.variables.iloc[0], "y": int(bool(ids)), "id_ev": ";".join(str(i) for i in sorted(ids)),
-                      "simulada": int((g.revisor == SIMULACION).any()), "origen": g.origen.iloc[0],
-                      "excluida": excluida})
-    d = pd.DataFrame(filas, columns=["huella", "id_epicrisis", "texto", "variables", "y", "id_ev", "simulada", "origen", "excluida"])
-    if d.empty:
-        return d
-    d.loc[(d.excluida == "") & d.huella.isin(_huellas_reservadas()), "excluida"] = "Su texto está en el conjunto reservado"
-    validas = d[d.excluida == ""]
-    for _, g in validas.groupby("huella"):
-        if len(g) > 1:
-            if g[["y", "id_ev"]].drop_duplicates().shape[0] > 1:
-                d.loc[g.index, "excluida"] = "El mismo texto tiene decisiones distintas"
-            else:
-                d.loc[g.index[1:], "excluida"] = REPETIDA
-    return d
+            ids |= {int(f["id_ev"]) for f in g if f["motivo"] == revision.MOTIVO_NOTIFICADO and f["id_ev"] is not None}
+        fila = {"huella": huella_texto(g[0]["texto"]), "id_epicrisis": id_epicrisis, "texto": g[0]["texto"],
+                "variables": g[0]["variables"], "y": int(bool(ids)), "id_ev": ";".join(str(i) for i in sorted(ids)),
+                "simulada": int(any(f["revisor"] == SIMULACION for f in g)), "origen": g[0]["origen"],
+                "excluida": _motivo_de_exclusion(g)}
+        if not fila["excluida"] and fila["huella"] in _huellas_reservadas():
+            fila["excluida"] = "Su texto está en el conjunto reservado"
+        if not fila["excluida"]:
+            por_texto.setdefault(fila["huella"], []).append(fila)
+        filas.append(fila)
+    for g in por_texto.values():
+        distintas = len({(f["y"], f["id_ev"]) for f in g}) > 1
+        for f in g if distintas else sorted(g, key=lambda f: f["origen"] not in PROPIAS)[1:]:
+            f["excluida"] = "El mismo texto tiene decisiones distintas" if distintas else REPETIDA
+    return pd.DataFrame(filas, columns=["huella", "id_epicrisis", "texto", "variables", "y", "id_ev", "simulada", "origen", "excluida"])
 
 
-def ejemplos(con, incluir_usuarios=False, d=None):
+def de_usuarios(d):
+    """Historias decididas que cargó un usuario y que enseñarían si una persona declara que son inventadas."""
+    return d[(d.excluida == "") & ~d.origen.isin(PROPIAS)]
+
+
+def ejemplos(con, declaradas=(), d=None):
     """Ejemplos de la próxima versión: los de la versión en uso, puestos al día con las decisiones de ahora. La columna
     “nueva” señala los que la versión en uso no conoce o conoce con otra decisión. Si una decisión se reabrió, cambió o dejó
-    de servir, el ejemplo anterior se retira; si la historia se borró, se conserva el que guarda la versión."""
+    de servir, el ejemplo anterior se retira; si la historia se borró, se conserva el que guarda la versión. De las que cargó
+    un usuario solo cuentan las “declaradas”: las huellas de las que una persona declaró inventadas para esta versión."""
     d = decisiones(con) if d is None else d
-    actuales = d[(d.excluida == "") & (incluir_usuarios | d.origen.isin(PROPIAS))]
+    actuales = d[(d.excluida == "") & (d.origen.isin(PROPIAS) | d.huella.isin(set(declaradas)))]
     fila = en_uso(con)
     previos = pd.read_sql_query("SELECT huella, id_epicrisis, texto, variables, y, id_ev, simulada, origen FROM ejemplos_version "
                                 "WHERE version = ?", con, params=(int(fila["version"]) if fila else -1,))
@@ -166,10 +187,19 @@ def ejemplos(con, incluir_usuarios=False, d=None):
         retirados |= {huella_texto(r[0]) for r in con.execute(
             """SELECT e.texto FROM epicrisis e JOIN identificados i USING (id_epicrisis) GROUP BY e.id_epicrisis
                HAVING SUM(i.estado != 'pendiente') = 0""")}
-    conserva = previos[~previos.huella.isin(set(actuales.huella) | retirados)]
+    conserva = previos[previos.origen.isin(PROPIAS) & ~previos.huella.isin(set(actuales.huella) | retirados)]
     todo = _juntar(conserva, actuales.drop(columns="excluida"))
     todo["nueva"] = [(f.huella, int(f.y), f.id_ev) not in conocidos for f in todo.itertuples()]
     return todo
+
+
+def desactualizadas(con, version, d=None):
+    """De las historias de las que aprendió una versión, cuántas se decidieron después de otra manera, se reabrieron o se
+    borraron."""
+    d = decisiones(con) if d is None else d
+    ahora = {(f.huella, int(f.y), f.id_ev) for f in ejemplos(con, de_usuarios(d).huella, d).itertuples()}
+    return sum((f["huella"], f["y"], f["id_ev"]) not in ahora for f in con.execute(
+        "SELECT huella, y, id_ev FROM ejemplos_version WHERE version = ?", (int(version),)))
 
 
 def _juntar(*tablas):
@@ -214,25 +244,39 @@ def _lectura(li, ls, sube_es_mejor):
     return "sin diferencia clara"
 
 
-def medir(y, previa, otras, marca_actual, marca_nueva):
-    """Las cuatro medidas de cada versión en las mismas historias, con la diferencia y su intervalo de confianza del 95 %
-    (percentiles de un remuestreo de historias, el mismo para las dos versiones)."""
-    y, previa, otras, a, b = (np.asarray(v, dtype=bool) for v in (y, previa, otras, marca_actual, marca_nueva))
-    n = len(y)
+def _comparar(actual, nueva, sube_es_mejor=True):
+    """Dos proporciones en las mismas historias, cada una como (cumplen, sobre cuáles), con la diferencia y su intervalo de
+    confianza del 95 % (percentiles de un remuestreo de historias, el mismo para las dos)."""
+    (na, da), (nb, db) = actual, nueva
+    n = len(da)
     pesos = np.random.default_rng(modelo_demo.SEMILLA).multinomial(n, np.full(n, 1 / n), size=REPETICIONES).astype(float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        va, vb = na.sum() / da.sum(), nb.sum() / db.sum()
+        dif = (pesos @ nb) / (pesos @ db) - (pesos @ na) / (pesos @ da)
+    li, ls = (float(x) for x in np.nanpercentile(dif, [2.5, 97.5]))
+    return {"actual": round(float(va), 4), "nueva": round(float(vb), 4), "cumplen_actual": int(na.sum()), "cumplen_nueva": int(nb.sum()),
+            "n_actual": int(da.sum()), "n_nueva": int(db.sum()), "li": round(li, 4), "ls": round(ls, 4),
+            "lectura": _lectura(li, ls, sube_es_mejor)}
+
+
+def medir(y, previa, otras, marca_actual, marca_nueva):
+    """Las cuatro medidas de cada versión en las mismas historias (ver _comparar)."""
+    y, previa, otras, a, b = (np.asarray(v, dtype=bool) for v in (y, previa, otras, marca_actual, marca_nueva))
     casos = {"sensibilidad": lambda m: (m & y, y), "vpp": lambda m: (m & y, m),
              "previas": lambda m: (m & previa & ~y, previa & ~y), "otras": lambda m: (m & otras, otras)}
-    salida = {}
-    for clave, caso in casos.items():
-        (na, da), (nb, db) = caso(a), caso(b)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            va, vb = na.sum() / da.sum(), nb.sum() / db.sum()
-            dif = (pesos @ nb) / (pesos @ db) - (pesos @ na) / (pesos @ da)
-        li, ls = (float(x) for x in np.nanpercentile(dif, [2.5, 97.5]))
-        salida[clave] = {"actual": round(float(va), 4), "nueva": round(float(vb), 4), "n_actual": int(da.sum()),
-                         "n_nueva": int(db.sum()), "li": round(li, 4), "ls": round(ls, 4),
-                         "lectura": _lectura(li, ls, MEDIDAS[clave][1])}
-    return salida
+    return {clave: _comparar(caso(a), caso(b), MEDIDAS[clave][1]) for clave, caso in casos.items()}
+
+
+def medir_id(ids, textos, actual, nueva):
+    """El segundo modelo, el que propone el Id. de Evento, también cambia con cada versión. De las historias con evento, en
+    cuántas el primer Id. que propone es uno de los suyos. None si una de las versiones no tiene ese modelo."""
+    if actual.anexo02 is None or nueva.anexo02 is None:
+        return None
+    propios = [{int(x) for x in str(v).split(";") if x} for v in ids]
+    y = np.array([bool(p) for p in propios])
+    aciertos = [np.array([bool(p) and p[0]["id_ev"] in suyos for p, suyos in zip(det.anexo02.proponer(list(textos)), propios)])
+                for det in (actual, nueva)]
+    return _comparar((aciertos[0] & y, y), (aciertos[1] & y, y))
 
 
 def _acuerdo(actual, nuevas, resto, inicial):
@@ -266,9 +310,9 @@ def _cambios(con, actual, nueva, usadas):
     return {"n": int(len(t)), "filas": sorted(filas, key=lambda f: f["id_epicrisis"])}
 
 
-def entrenar_candidata(responsable, incluir_usuarios=False):
-    """Entrena una versión candidata con las decisiones acumuladas, la compara con la versión en uso y la deja a la espera de
-    una persona. Devuelve su número."""
+def entrenar_candidata(responsable, declaradas=()):
+    """Entrena una versión candidata con las historias decididas, la compara con la versión en uso y la deja a la espera de
+    una persona. “declaradas” son las huellas de las historias de usuarios que se declararon inventadas. Devuelve su número."""
     responsable = str(responsable or "").strip() or "Sin nombre"
     if not disponible():
         raise ErrorAprendizaje("El aprendizaje solo funciona con el modelo de demostración.")
@@ -278,14 +322,15 @@ def entrenar_candidata(responsable, incluir_usuarios=False):
         with almacen.conexion() as con:
             if candidata(con) is not None:
                 raise ErrorAprendizaje("Hay una versión candidata sin decidir. Primero se aprueba o se rechaza.")
-            d = ejemplos(con, incluir_usuarios)
+            d = ejemplos(con, declaradas)
             fila = en_uso(con)
             version = int(con.execute("SELECT COALESCE(MAX(version), 0) FROM versiones_modelo").fetchone()[0]) + 1
         nuevas = d[d.nueva]
         if len(nuevas) < MIN_NUEVAS:
-            raise ErrorAprendizaje(f"Hay {len(nuevas)} decisiones nuevas y se necesitan {MIN_NUEVAS} o más.")
+            raise ErrorAprendizaje(f"Hay {len(nuevas)} historias decididas nuevas y se necesitan {MIN_NUEVAS} o más.")
         actual = detector.cargar(*como_abrir(fila))
         origen = int(fila["version"]) if fila is not None else INICIAL
+        n_usuarios = int((~d.origen.isin(PROPIAS)).sum())
 
         inicial = Xi, yi, ids_i = _iniciales()
         X = _juntar(Xi, _tabla(d))
@@ -295,8 +340,9 @@ def entrenar_candidata(responsable, incluir_usuarios=False):
         ficha = entrenar(X, y, ruta, "demostracion",
                          {"datos": "historias clínicas inventadas y decisiones de “2 · Validar” (prototipo/aprendizaje.py)",
                           "version": version, "parte_de": origen, "modelo_de_partida_sha256": actual.sha256,
-                          "historias_iniciales": len(yi), "decisiones": len(d), "decisiones_nuevas": len(nuevas),
-                          "decisiones_simuladas": int(d.simulada.sum()), "peso_por_decision": PESO, "ejemplos_sha256": firma},
+                          "historias_iniciales": len(yi), "historias_decididas": len(d), "historias_decididas_nuevas": len(nuevas),
+                          "con_decision_simulada": int(d.simulada.sum()), "cargadas_por_usuarios": n_usuarios,
+                          "peso_por_historia_decidida": PESO, "ejemplos_sha256": firma},
                          idioma=modelo_demo.IDIOMA, pesos=np.r_[np.ones(len(yi)), np.full(len(d), PESO)])
         ficha2 = anexo02_texto.entrenar(X.text, ids_i + d.id_ev.tolist(), anexo02_texto.ruta_companero(ruta), ficha["sha256"],
                                         idioma=modelo_demo.IDIOMA)
@@ -308,18 +354,18 @@ def entrenar_candidata(responsable, incluir_usuarios=False):
         comparacion = {"n": len(r), "con_evento": int(r.y.sum()),
                        "medidas": medir(r.y, previa, otras, actual.probabilidades(Xr) >= contrato.CORTE,
                                         nueva.probabilidades(Xr) >= contrato.CORTE),
+                       "evento": medir_id(r.id_ev, r.text, actual, nueva),
                        "acuerdo": _acuerdo(actual, nuevas, d[~d.nueva], inicial)}
         with almacen.conexion() as con:
             comparacion["cambios"] = _cambios(con, actual, nueva, set(d.huella))
             con.execute("INSERT INTO versiones_modelo VALUES (?, 'candidata', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (version, ruta.name, ficha["sha256"], ficha2["sha256"], origen, len(d), len(nuevas), int(d.simulada.sum()),
-                         int((~d.origen.isin(PROPIAS)).sum()), json.dumps(comparacion, ensure_ascii=False), responsable,
-                         almacen._ahora()))
+                         n_usuarios, json.dumps(comparacion, ensure_ascii=False), responsable, almacen._ahora()))
             con.executemany("INSERT INTO ejemplos_version VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                             [(version, f.huella, f.id_epicrisis, f.texto, f.variables, int(f.y), f.id_ev, int(f.simulada), f.origen)
                              for f in d.itertuples()])
-            _anotar(con, version, "entrenada", responsable, f"{len(d)} decisiones, {len(nuevas)} nuevas"
-                    + ("; incluye historias cargadas por usuarios, con la confirmación de que son inventadas" if incluir_usuarios else ""))
+            _anotar(con, version, "entrenada", responsable, f"Historias decididas: {len(d)}; nuevas: {len(nuevas)}"
+                    + (f"; cargadas por usuarios y declaradas inventadas: {n_usuarios}" if n_usuarios else ""))
         return version
     finally:
         _CANDADO.release()
@@ -332,23 +378,39 @@ def _anotar(con, version, accion, responsable, nota):
     almacen.registrar(con, f"version_{accion}", None, f"version={version}; responsable={responsable}")
 
 
+def falta_nombre(responsable):
+    """Si nadie escribió su nombre en “Revisor”: está vacío o tiene el valor con que empieza."""
+    return " ".join(str(responsable or "").split()).casefold() in SIN_NOMBRE
+
+
 def _exigir(responsable, nota):
     responsable, nota = str(responsable or "").strip(), str(nota or "").strip()
-    if not responsable or not nota:
-        raise ErrorAprendizaje("Se escriben el nombre de quien decide y una nota con la razón.")
-    if responsable == SIMULACION:
-        raise ErrorAprendizaje("Una versión la decide una persona: se escribe su nombre.")
+    if falta_nombre(responsable) or responsable == SIMULACION:
+        raise ErrorAprendizaje("Una versión la decide una persona con su nombre: se escribe en “Revisor”, en la barra lateral.")
+    if not nota:
+        raise ErrorAprendizaje("Falta escribir la razón de la decisión.")
     return responsable, nota
+
+
+def _abrir(fila):
+    """Abre los dos modelos de una versión antes de ponerla en uso. Si uno falta o cambió, no entra en uso."""
+    det = detector.cargar(*como_abrir(fila))
+    if det.anexo02 is None:
+        raise ErrorAprendizaje("El modelo que propone el Id. de Evento de esa versión falta o cambió: no entra en uso.")
+    return det
 
 
 def empeora(comparacion):
     """Nombres de las medidas que empeoran con claridad (el intervalo de la diferencia no incluye el cero)."""
-    return [MEDIDAS[k][0] for k, m in comparacion["medidas"].items() if m["lectura"] == "empeora"]
+    e = comparacion.get("evento")
+    return [MEDIDAS[k][0] for k, m in comparacion["medidas"].items() if m["lectura"] == "empeora"] + (
+        ["Primer Id. de Evento propuesto correcto"] if e and e["lectura"] == "empeora" else [])
 
 
 def aprobar(con, version, responsable, nota, enterado=False):
     """La candidata pasa a ser la versión en uso. Si alguna medida empeora, se exige que la persona declare que lo sabe."""
     responsable, nota = _exigir(responsable, nota)
+    almacen.turno(con)
     f = candidata(con)
     if f is None or int(f["version"]) != int(version):
         raise ErrorAprendizaje("Esa versión ya no espera una decisión.")
@@ -359,7 +421,7 @@ def aprobar(con, version, responsable, nota, enterado=False):
     peores = empeora(json.loads(f["comparacion"]))
     if peores and not enterado:
         raise ErrorAprendizaje("Empeora: " + "; ".join(peores) + ". Para aprobarla se marca que se conoce este resultado.")
-    detector.cargar(*como_abrir(f))        # si el archivo cambió o falta, no entra en uso
+    _abrir(f)
     con.execute("UPDATE versiones_modelo SET estado = 'anterior' WHERE estado = 'vigente'")
     con.execute("UPDATE versiones_modelo SET estado = 'vigente' WHERE version = ?", (int(version),))
     _anotar(con, version, "aprobada", responsable, nota + (f" (se aprobó aunque empeora: {'; '.join(peores)})" if peores else ""))
@@ -367,6 +429,7 @@ def aprobar(con, version, responsable, nota, enterado=False):
 
 def rechazar(con, version, responsable, nota):
     responsable, nota = _exigir(responsable, nota)
+    almacen.turno(con)
     f = candidata(con)
     if f is None or int(f["version"]) != int(version):
         raise ErrorAprendizaje("Esa versión ya no espera una decisión.")
@@ -377,12 +440,13 @@ def rechazar(con, version, responsable, nota):
 def volver(con, version, responsable, nota):
     """Vuelve a poner en uso una versión anterior o el modelo inicial (0)."""
     responsable, nota = _exigir(responsable, nota)
+    almacen.turno(con)
     version = int(version)
     if version != INICIAL:
         f = con.execute("SELECT * FROM versiones_modelo WHERE version = ? AND estado = 'anterior'", (version,)).fetchone()
         if f is None:
             raise ErrorAprendizaje("Solo se vuelve a una versión que ya estuvo en uso.")
-        detector.cargar(*como_abrir(f))
+        _abrir(f)
     elif en_uso(con) is None:
         raise ErrorAprendizaje("El modelo inicial ya está en uso.")
     con.execute("UPDATE versiones_modelo SET estado = 'anterior' WHERE estado = 'vigente'")
@@ -390,18 +454,26 @@ def volver(con, version, responsable, nota):
     _anotar(con, version, "restituida", responsable, nota)
 
 
-def reiniciar():
-    """Borra las versiones con sus archivos y las historias de práctica, y vuelve al modelo inicial. La bitácora se conserva."""
+def reiniciar(todo=False):
+    """Borra las versiones con sus archivos y las historias de práctica, y vuelve al modelo inicial. Con todo, borra además
+    lo que se cargó (almacen.borrar_todo). Espera a que termine el entrenamiento en curso, para que no guarde después una
+    copia de lo borrado. La bitácora se conserva. Devuelve cuántas versiones, historias y eventos se borraron."""
+    n_e = n_v = 0
     with _CANDADO:
         with almacen.conexion() as con:
+            almacen.turno(con)
             n = con.execute("SELECT COUNT(*) FROM versiones_modelo").fetchone()[0]
             for tabla in ("ejemplos_version", "versiones_modelo", "decisiones_version"):
                 con.execute(f"DELETE FROM {tabla}")
             h = con.execute("DELETE FROM epicrisis WHERE origen = ?", (almacen.PRACTICA,)).rowcount
             almacen.registrar(con, "aprendizaje_reiniciado", None, f"versiones={n}; historias_de_practica={h}")
+            if todo:
+                n_e, n_v = almacen.borrar_todo(con)
         for archivo in dir_versiones().glob("version_*"):
             archivo.unlink()
-    return n, h
+        if todo:
+            almacen.compactar()
+    return n, h + n_e, n_v
 
 
 # ---------------------------------------------------------------- historial y seguimiento
@@ -442,12 +514,14 @@ def siguiente_tanda(con):
     return max([practica.numero_de(i) or 0 for i in ids], default=0) + 1
 
 
-def cargar_practica(det):
+def cargar_practica():
     """Carga la tanda de práctica que sigue, la procesa con el modelo en uso y pasa a “2 · Validar” las marcadas y una muestra
     al azar de las no marcadas. Sin esa muestra, el modelo solo aprendería de lo que él mismo marcó."""
-    if not disponible() or not det.es_demo:
+    if not disponible():
         raise ErrorAprendizaje("Las historias de práctica solo se cargan con el modelo de demostración.")
     with almacen.conexion() as con:
+        almacen.turno(con)
+        det = detector.cargar(*como_abrir(en_uso(con)))      # el que está en uso ahora, aunque la página se abriera con otro
         numero = siguiente_tanda(con)
         t = practica.tanda(numero)
         dets, _ = detector.detectar(det, [ep for ep, _, _ in t.values()])
@@ -470,6 +544,7 @@ def simular_decisiones():
     semilla. Sirve para mostrar el recorrido completo; queda a nombre de “Simulación” y no reemplaza a quien valida."""
     n = 0
     with almacen.conexion() as con:
+        almacen.turno(con)
         filas = con.execute("""SELECT i.id, i.id_epicrisis, i.id_ev FROM identificados i JOIN epicrisis e USING (id_epicrisis)
                                WHERE e.origen = ? AND i.estado = 'pendiente' ORDER BY i.id""", (almacen.PRACTICA,)).fetchall()
         tandas = {k: practica.tanda(k) for k in {practica.numero_de(f["id_epicrisis"]) for f in filas} if k}
@@ -488,7 +563,8 @@ def simular_decisiones():
                     almacen.confirmar(con, f["id"], final, "Hospitalización", servicio, hoy, SIMULACION)
                 else:
                     previa = id_previo and f["id_ev"] in (None, id_previo)
-                    motivo = revision.MOTIVOS_SIN_EVENTO["C1"] if previa else revision.MOTIVO_OTRO_EVENTO
+                    motivo = (revision.MOTIVOS_SIN_EVENTO["C1"] if previa
+                              else revision.MOTIVO_OTRO_EVENTO if ids else revision.MOTIVO_NINGUN_EVENTO)
                     almacen.no_confirmar(con, f["id"], motivo, SIMULACION)
                 n += 1
             for id_ev in faltan:                                             # eventos que el sistema no propuso

@@ -13,9 +13,10 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from . import almacen, catalogo, ciclo, diseno, gemses, interoperabilidad, revision
+from . import almacen, aprendizaje, catalogo, ciclo, diseno, gemses, interoperabilidad, revision
 
-MOTIVOS_NO = [*revision.MOTIVOS_SIN_EVENTO.values(), revision.MOTIVO_OTRO_EVENTO, revision.MOTIVO_NOTIFICADO, "Otro"]
+MOTIVOS_NO = [*revision.MOTIVOS_SIN_EVENTO.values(), revision.MOTIVO_NINGUN_EVENTO, revision.MOTIVO_OTRO_EVENTO,
+              revision.MOTIVO_NOTIFICADO, "Otro"]
 # Paleta GEMSES: esmeralda, oro, azul marino y aqua, los colores de marca. Las series van en orden fijo y pasaron el
 # validador de la guía de visualización (separación mínima entre vecinos: ΔE 16.1 con daltonismo y 17.4 en visión
 # normal). La naturaleza conserva su color aunque cambie el filtro; las que no están en la lista van como “Otras”.
@@ -152,8 +153,10 @@ def tab_inicio(d, cargar_demo=None):
          "4 · Gestionar", activos if hay else None, _plural(activos, "plan en ejecución", "planes en ejecución")),
         ("etapa_verificar", "Verificar", "Se comprueba si el evento reaparece y se proyecta la tendencia.",
          "5 · Verificar y proyectar", persisten if hay else None, _plural(persisten, "evento que persiste", "eventos que persisten"))]))
-    st.html(diseno.franja("El modelo aprende de cada decisión", "Las historias validadas sirven de ejemplo para una versión nueva. Se "
-                          "compara con la que está en uso, y una persona decide si la reemplaza.", "Ver el aprendizaje", "Aprendizaje"))
+    if aprendizaje.disponible():
+        st.html(diseno.franja("El modelo de demostración aprende por tandas", "Con lo que se valida se entrena una versión candidata, se "
+                              "compara con la que está en uso y una persona decide si la reemplaza. La tesis no evaluó este aprendizaje.",
+                              "Ver el aprendizaje", "Aprendizaje"))
 
     if evp.empty:
         st.html(diseno.seccion("Servicios", "Con ERSP confirmados, cada tarjeta muestra cuántos tuvo el servicio y el evento más "
@@ -273,7 +276,7 @@ def tab_tablero(d):
     c[2].metric("Eventos identificados", len(ide))
     c[3].metric("Pendientes de validar", len(pend))
     c[4].metric("Confirmados", len(conf))
-    c[5].metric("Confirmación", f"{len(conf) / decididos:.0%}" if decididos else "—",
+    c[5].metric("Confirmación", f"{100 * len(conf) / decididos:.0f}\u00a0%" if decididos else "—",
                 help="Confirmados entre los validados. En la demostración no mide el desempeño del modelo, porque las "
                      "historias salen de la misma plantilla de su entrenamiento.")
 
@@ -402,8 +405,9 @@ def tab_validar(det_modelo, texto_de, detallado):
         "Cada evento que el sistema identificó en una historia clínica espera la decisión de una persona. Al "
         "confirmarlo, se indican el Id. de Evento del Anexo N.° 02 (num. 19.5), el proceso (num. 19.6), el servicio "
         "(num. 19.7) y la fecha, y el evento entra a la Matriz como ERSP confirmado. Al no confirmarlo, se indica el "
-        "motivo. Ningún evento entra a la Matriz sin esta decisión. Cada historia validada sirve además de ejemplo para la "
-        "próxima versión del modelo (pestaña “Aprendizaje”).", "etapa_validar"))
+        "motivo. Ningún evento entra a la Matriz sin esta decisión."
+        + (" Lo que se decide aquí puede servir además de ejemplo para una versión nueva del modelo (pestaña “Aprendizaje”)."
+           if aprendizaje.disponible() else ""), "etapa_validar"))
     _aviso("validar")
     with almacen.conexion() as con:
         ide = almacen.identificados(con, practica=True)
@@ -449,20 +453,20 @@ def _panel_validacion(f, id_ide, texto_de):
             st.markdown(f'<div class="epicrisis hoja">{html.escape(ep["texto"])}</div>', unsafe_allow_html=True)
             v = ep.get("variables") or {}
             if ep.get("codigos_cie"):
-                st.caption("Códigos CIE del alta: " + "; ".join(ep["codigos_cie"]))
+                st.caption("Códigos CIE del alta: " + diseno.plano("; ".join(ep["codigos_cie"])))
     with col2:
         prob = f" · probabilidad {f.probabilidad:.2f}" if pd.notna(f.probabilidad) else ""
         if f.fuente == "muestra":
-            st.markdown(f"**El modelo no marcó esta historia** (probabilidad de detección {f.prob_deteccion:.2f}). Se revisa al azar para "
-                        "encontrar los eventos que se le escapan.")
+            st.markdown(f"**El modelo no marcó esta historia** (probabilidad de detección {f.prob_deteccion:.2f}). Se eligió al azar para "
+                        "buscar eventos que se le escapan.")
         else:
             st.markdown(f"**Evento identificado:** {_etq(f.id_ev)}{prob}  \nFuente: {almacen.FUENTES.get(f.fuente, f.fuente)}")
         if es_practica:
-            st.caption("Historia inventada de práctica: la decisión enseña al modelo y no entra a la Matriz.")
+            st.caption("Historia inventada de práctica: la decisión puede servir de ejemplo para el modelo y no entra a la Matriz.")
         if f.estado != "pendiente":
-            txt = (f"Confirmado como {_etq(f.id_ev_final)} · {f.proceso} · {f.servicio} · {f.fecha_evento}"
+            txt = (f"Confirmado como {_etq(f.id_ev_final)} · {f.proceso} · {diseno.plano(f.servicio)} · {f.fecha_evento}"
                    if f.estado == "confirmado" else f"No confirmado: {f.motivo}")
-            st.info(f"{txt}. Validó: {f.revisor} ({f.fecha_decision}).")
+            st.info(f"{txt}. Validó: {diseno.plano(f.revisor)} ({f.fecha_decision}).")
             if st.button("Volver a pendiente", key=f"va_reab_{id_ide}"):
                 with almacen.conexion() as con:
                     almacen.volver_a_pendiente(con, id_ide, _revisor())
@@ -471,7 +475,7 @@ def _panel_validacion(f, id_ide, texto_de):
         ids = catalogo.eventos().index.tolist()
         defecto = int(f.id_ev_final) if pd.notna(f.id_ev_final) else (int(f.id_ev) if pd.notna(f.id_ev) else None)
         serv = str(((ep or {}).get("variables") or {}).get("servicio") or "")
-        with st.form(f"va_conf_{id_ide}"):
+        with st.form(f"va_conf_{id_ide}", enter_to_submit=False):       # la tecla Intro no confirma
             st.markdown("**Confirmar el evento**")
             id_ev = st.selectbox("Id. de Evento (Anexo N.° 02)", ids, index=ids.index(defecto) if defecto in ids else None,
                                  format_func=catalogo.etiqueta, placeholder="Elegir el evento")
@@ -486,11 +490,11 @@ def _panel_validacion(f, id_ide, texto_de):
                     with almacen.conexion() as con:
                         almacen.confirmar(con, id_ide, id_ev, proceso, servicio, fecha.isoformat(), _revisor(), nota)
                     _avisar("validar", "success", f"Evento N.° {id_ide} confirmado: {_etq(id_ev)}. "
-                            + ("Sirve de ejemplo para el aprendizaje." if es_practica else "Ya cuenta en la Matriz."))
+                            + ("Puede servir de ejemplo para el aprendizaje." if es_practica else "Ya cuenta en la Matriz."))
                     st.rerun()
                 except ValueError as e:
                     st.error(str(e))
-        with st.form(f"va_no_{id_ide}"):
+        with st.form(f"va_no_{id_ide}", enter_to_submit=False):
             st.markdown("**No confirmar el evento**")
             motivo = st.selectbox("Motivo (obligatorio)", MOTIVOS_NO, index=None, placeholder="Elegir el motivo")
             nota_no = st.text_input("Nota (obligatoria con “Otro”)")
@@ -498,7 +502,9 @@ def _panel_validacion(f, id_ide, texto_de):
                 try:
                     with almacen.conexion() as con:
                         almacen.no_confirmar(con, id_ide, motivo, _revisor(), nota_no)
-                    _avisar("validar", "warning", f"Evento N.° {id_ide} no confirmado. Motivo: {motivo}")
+                    _avisar("validar", "warning", f"Evento N.° {id_ide} no confirmado. Motivo: {motivo}."
+                            + (" Si falta el evento correcto, se busca esta historia en “No confirmados” y se agrega ahí."
+                               if motivo == revision.MOTIVO_OTRO_EVENTO else ""))
                     st.rerun()
                 except ValueError as e:
                     st.error(str(e))
@@ -560,10 +566,11 @@ def _color_resultado(txt):
 def _detalle_plan(p, id_plan, hoy):
     with almacen.conexion() as con:
         act = almacen.actividades(con, id_plan)
-    st.markdown(f"**Plan N.° {id_plan} · {_etq(p.id_ev)}**  \nObjetivo: {p.objetivo or '—'} · Indicador: {p.indicador or '—'} · "
-                f"Basal: {p.basal or '—'} · Meta: {p.meta or '—'}  \nComité: {p.comite or '—'} · Responsable: "
-                f"{p.responsable or '—'} · Estado: {'Gestionado' if p.estado == 'gestionado' else 'En ejecución'}"
-                + (f" · Cierre: {p.fecha_cierre}. Sustento: {p.sustento}" if p.estado == "gestionado" else ""))
+    dato = {k: diseno.plano(p[k] or "—") for k in ("objetivo", "indicador", "basal", "meta", "comite", "responsable", "sustento")}
+    st.markdown(f"**Plan N.° {id_plan} · {_etq(p.id_ev)}**  \nObjetivo: {dato['objetivo']} · Indicador: {dato['indicador']} · "
+                f"Basal: {dato['basal']} · Meta: {dato['meta']}  \nComité: {dato['comite']} · Responsable: "
+                f"{dato['responsable']} · Estado: {'Gestionado' if p.estado == 'gestionado' else 'En ejecución'}"
+                + (f" · Cierre: {p.fecha_cierre}. Sustento: {dato['sustento']}" if p.estado == "gestionado" else ""))
     if act.empty:
         st.caption("El plan no tiene actividades.")
     else:
@@ -761,8 +768,9 @@ def tab_verificar():
         c = st.container(key="cifras_tendencia").columns(4)
         c[0].metric("Tendencia", r["tendencia"],
                     help="En aumento o en descenso si el intervalo de confianza del 95 % del cambio anual no incluye el cero.")
-        c[1].metric("Cambio anual estimado", f"{r['cambio_anual']:+.0%}",
-                    help=f"IC 95 %: {r['cambio_anual_li']:+.0%} a {r['cambio_anual_ls']:+.0%} · p = {r['p']:.3f}")
+        c[1].metric("Cambio anual estimado", f"{100 * r['cambio_anual']:+.0f}\u00a0%",
+                    help=f"Intervalo de confianza del 95 %: de {100 * r['cambio_anual_li']:+.0f} % a {100 * r['cambio_anual_ls']:+.0f} %. "
+                         f"p = {r['p']:.3f}")
         c[2].metric("Promedio mensual observado", f"{r['promedio_mensual']:.1f}")
         c[3].metric("Últimos 12 meses", r["ultimos12"] if r["ultimos12"] is not None else "—")
         pr = pd.DataFrame(r["proyecciones"])

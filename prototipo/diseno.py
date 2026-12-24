@@ -93,8 +93,17 @@ def hay_foto(nombre):
     return (ESTATICOS / "img" / f"{nombre}.webp").is_file()
 
 
+def hay_fotos():
+    return any(hay_foto(nombre) for nombre in CREDITOS)
+
+
 def nota_fotos():
-    return " Imágenes referenciales." if hay_foto("portada") else ""
+    return " Imágenes referenciales." if hay_fotos() else ""
+
+
+def plano(texto):
+    """Texto que escribió una persona, para mostrarlo tal cual dentro de Markdown: sin enlaces, imágenes ni formato."""
+    return re.sub(r"([\\`*_\[\]!<>$~|#])", r"\\\1", str(texto))
 
 
 def _img(nombre, alt="", ansiosa=False):
@@ -245,7 +254,7 @@ def pie():
     return ('<footer class="pie">Prototipo de la tesis “' + html.escape(TITULO_TESIS) + "”. Autor: Carlos Pérez Pérez. Maestría en "
             "Inteligencia Artificial, FIIS-UNI." + (" Las imágenes son referenciales: no muestran a pacientes, personal ni "
             "establecimientos relacionados con los datos. La autoría de cada una está en “Acerca del sistema”."
-            if hay_foto("portada") else "") + "</footer>")
+            if hay_fotos() else "") + "</footer>")
 
 
 def creditos():
@@ -253,7 +262,7 @@ def creditos():
                     for uso, autor, tipo, numero in CREDITOS.values())
     return ('<table class="creditos"><thead><tr><th>Imagen</th><th>Autoría</th><th>Origen</th></tr></thead><tbody>' + filas
             + "</tbody></table><p class=\"nota-fotos\">Las imágenes se usan con la licencia de contenido de Pixabay, que no permite "
-              "distribuirlas sueltas; por eso no están en el repositorio" + ("" if hay_foto("portada") else " y esta copia no las muestra")
+              "distribuirlas sueltas; por eso no están en el repositorio" + ("" if hay_fotos() else " y esta copia no las muestra")
             + ". Se recortaron, se igualó su color y en tres de ellas se borraron o difuminaron los nombres y las etiquetas de los "
               "equipos. Las tipografías EB Garamond e Inter se usan con la licencia SIL Open Font License 1.1, cuyo texto está en "
               "prototipo/static/fuentes/.</p>")

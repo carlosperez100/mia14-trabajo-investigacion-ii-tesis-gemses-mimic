@@ -174,15 +174,16 @@ def _cargar_todo_demo():
 def _borrar_demo():
     with almacen.conexion() as con:
         n_e, n_v = almacen.borrar_demo(con)
-    avisar("aviso_lateral", "info", f"Datos de demostración borrados: {n_e} historias clínicas y {n_v} ERSP.")
+        versiones = len(aprendizaje.versiones(con))
+    avisar("aviso_lateral", "info", f"Datos de demostración borrados: {n_e} historias clínicas y {n_v} ERSP."
+           + (" Las versiones aprendidas conservan sus ejemplos: se borran en “Aprendizaje”." if versiones else ""))
 
 
 def _borrar_todo():
-    versiones, practica = aprendizaje.reiniciar()   # las versiones aprendidas también guardan historias: se borran con sus archivos
-    with almacen.conexion() as con:
-        n_e, n_v = almacen.borrar_todo(con)
+    versiones, n_e, n_v = aprendizaje.reiniciar(todo=True)   # las versiones aprendidas también guardan historias
+    st.session_state.pop("ap_vista", None)
     aprendidas = f"; también {versiones} {'versión aprendida' if versiones == 1 else 'versiones aprendidas'}" if versiones else ""
-    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e + practica} historias clínicas y {n_v} eventos{aprendidas}.")
+    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} historias clínicas y {n_v} eventos{aprendidas}.")
 
 
 def _prefill_ejemplo():
@@ -291,7 +292,9 @@ def barra_lateral(det, error):
         else:
             if version:
                 ficha = (f"Modelo de demostración · versión\u00a0{version['version']}",
-                         f"Aprendió de las 600 historias iniciales y de {version['n_decisiones']} validadas, todas inventadas. Sin valor clínico.")
+                         f"Aprendió de las 600 historias iniciales y de {version['n_decisiones']} validadas, "
+                         + (f"de las cuales {version['n_usuarios']} cargó un usuario y se declararon inventadas" if version["n_usuarios"]
+                            else "todas inventadas") + ". Sin valor clínico.")
             elif det.es_demo:
                 ficha = "Modelo de demostración", "Entrenado con historias clínicas inventadas, sin valor clínico."
             else:
@@ -385,7 +388,7 @@ def formulario_una(det):
                     "“2 · Validar” como evento por tipificar.")
         codigos_evento = [c for c in d["codigos_evento"] if c["es_evento"]]
         if codigos_evento:
-            st.write("Códigos de evento encontrados: " + "; ".join(f"{c['codigo']} ({c['motivo']})" for c in codigos_evento))
+            st.write("Códigos de evento encontrados: " + "; ".join(f"{diseno.plano(c['codigo'])} ({c['motivo']})" for c in codigos_evento))
         else:
             st.write("El alta no trae ningún código CIE de evento adverso.")
         for a in res.get("avisos", []):
@@ -594,9 +597,9 @@ def tab_revision():
         with st.expander("Datos de la hospitalización y códigos (solo lectura)"):
             v = {contrato.ETIQUETAS[k]: x for k, x in ep["variables"].items() if not contrato.vacio(x)}
             st.write(v or "Sin variables registradas.")
-            st.write("Códigos CIE: " + ("; ".join(ep["codigos_cie"]) or "ninguno"))
+            st.write("Códigos CIE: " + (diseno.plano("; ".join(ep["codigos_cie"])) or "ninguno"))
             for c in fila.codigos_evento:
-                st.caption(f"{c['codigo']}: {c['motivo']}" + (f" · sugiere {catalogo.etiqueta(c['id_ev_sugerido'])}" if c.get("id_ev_sugerido") else ""))
+                st.caption(f"{diseno.plano(c['codigo'])}: {c['motivo']}" + (f" · sugiere {catalogo.etiqueta(c['id_ev_sugerido'])}" if c.get("id_ev_sugerido") else ""))
     cerrado = isinstance(fila.cierre, str)
     with der:
         if cerrado:
@@ -663,7 +666,7 @@ def eventos_del_caso(evs, cerrado=False):
     for f in evs.itertuples():
         c1, c2 = st.columns([5, 1])
         c1.write(f"{f.id}. {catalogo.etiqueta(f.id_ev)} · gravedad {f.gravedad} · {f.nexo} · {f.ersp} · {f.proceso} · "
-                 f"{f.servicio} · confianza {f.confianza} · {f.estado}")
+                 f"{diseno.plano(f.servicio)} · confianza {f.confianza} · {f.estado}")
         c2.button("Anular", key=f"anular_{f.id}", on_click=_estado_evento, args=(f.id, "descartado"), disabled=cerrado)
 
 
@@ -820,18 +823,20 @@ CRITERIOS = """
 PRIVACIDAD_LOCAL = ("la aplicación corre solo en esta máquina, el modelo entrenado con MIMIC-IV no se publica y la "
                     "bitácora no guarda texto.")
 PRIVACIDAD_SERVIDOR = ("esta copia corre en un servidor, detrás de una contraseña de acceso. Solo abre el modelo de "
-                       "demostración y está pensada para usarse con historias clínicas inventadas. El modelo entrenado con "
-                       "MIMIC-IV no se publica ni se abre aquí, y la bitácora no guarda texto.")
+                       "demostración y sus versiones aprendidas, y está pensada para usarse con historias clínicas inventadas. El "
+                       "modelo entrenado con MIMIC-IV no se publica ni se abre aquí, y la bitácora no guarda texto.")
 
 def tab_acerca(det):
     st.html(diseno.encabezado("Alcance, modelos y gobernanza", "Acerca del prototipo",
                               "Qué hace el sistema, con qué modelos trabaja y qué queda siempre a cargo de una persona."))
     st.markdown("""
 El sistema cierra el ciclo de los eventos adversos de la historia clínica:
-1) Identificar: lee la historia clínica (la epicrisis, 18 variables de la hospitalización y los códigos CIE del alta), marca
-   las que probablemente tienen un evento adverso y propone el Id. de Evento del Anexo N.° 02.
+1) Identificar: lee la historia clínica (la epicrisis, 18 variables de la hospitalización y los códigos del alta de la
+   Clasificación Internacional de Enfermedades, CIE-9 o CIE-10), marca las que probablemente tienen un evento adverso y propone
+   el Id. de Evento del Anexo N.° 02 de la Directiva N.° 7-OGCyH-ESSALUD-2020.
 2) Validar: una persona confirma o no confirma cada evento, con el motivo.
-3) Priorizar: los ERSP confirmados entran a la Matriz de Priorización GEMSES (num. 19.9 a 19.13).
+3) Priorizar: los eventos relacionados con la seguridad del paciente (ERSP) que se confirmaron entran a la Matriz de
+   Priorización del modelo de Gestión Moderna de los Servicios de Salud (GEMSES) (num. 19.9 a 19.13).
 4) Gestionar: el plan de acción de cada grupo (Anexo N.° 04), con los plazos de los num. 21.3 y 21.6.
 5) Verificar: si el evento reaparece en el trimestre siguiente, la gestión no fue efectiva; y la tendencia se proyecta a 3,
    6 y 12 meses en el escenario sin intervención.
@@ -842,42 +847,46 @@ Relación con la tesis:
    tandas se agregaron en el prototipo y la tesis no los evaluó.
 2) El informe final describe la versión del prototipo del 11 de noviembre de 2026, que tiene los tres primeros pasos. Esta
    versión es posterior.
-3) Las 331\u00a0793 epicrisis de MIMIC-IV, que son la población de la tesis, no están en la demostración. Su acuerdo de uso no
-   permite compartir el acceso a esos datos (PhysioNet, cláusula 3). Por ello, la demostración usa solo historias clínicas
-   inventadas, y sus cifras no son resultados de la tesis.
+3) Las 331\u00a0793 epicrisis de MIMIC-IV (versión IV de Medical Information Mart for Intensive Care), que son la población de la
+   tesis, no están en la demostración. Su acuerdo de uso no permite compartir el acceso a esos datos (PhysioNet, cláusula 3).
+   Por ello, la demostración usa solo historias clínicas inventadas, y sus cifras no son resultados de la tesis.
 4) Se calcula la probabilidad de cada historia clínica que se carga y cumple el contrato de entrada. Pasan a la validación
    las que alcanzan el corte de 0.5 y las que traen un código CIE-10 con un solo Id. de Evento equivalente del Anexo N.° 02.
-   En la solución de la tesis, a la cola de lectura pasan solo las marcadas que no tienen ningún código CIE de evento.
+   De las historias de práctica pasa también una muestra al azar de las no marcadas. En la solución de la tesis, a la cola de
+   lectura pasan solo las marcadas que no tienen ningún código CIE de evento.
 
-Interoperabilidad: recibe historias clínicas en HL7 FHIR R4 (Bundle con Encounter, Patient, Condition, DocumentReference o
-Composition y MedicationRequest), en CSV o desde una base de datos por consulta de solo lectura, y entrega los ERSP
-confirmados como recursos FHIR AdverseEvent. Usa la CIE-10 o la CIE-9-MC para los diagnósticos y LOINC 18842-5 para el
-resumen de alta. El Id. de Evento del Anexo N.° 02 va como código de un sistema local, porque no tiene un URI oficial.
+Interoperabilidad: recibe historias clínicas en HL7 FHIR R4, un estándar de intercambio de datos clínicos (Bundle con Encounter,
+Patient, Condition, DocumentReference o Composition y MedicationRequest). También las recibe en CSV, un archivo de texto con las
+columnas separadas por comas, o desde una base de datos por consulta de solo lectura. Entrega los ERSP confirmados como recursos
+FHIR AdverseEvent. Usa la CIE-10 o la CIE-9 para los diagnósticos y, para el resumen de alta, el código 18842-5 de LOINC, un
+catálogo internacional de exámenes y documentos clínicos. El Id. de Evento del Anexo N.° 02 va como código de un sistema local,
+porque no tiene un identificador oficial en la web.
 
 Modelos: el de la tesis lee epicrisis en inglés (MIMIC-IV) y solo da el puntaje con que se marca la epicrisis. El de
 demostración lee historias clínicas inventadas en español y lo acompaña un segundo modelo, también entrenado con historias
 inventadas, que propone el Id. de Evento; ninguno de los dos tiene validación clínica.
 
-Aprendizaje por tandas: el modelo de demostración puede aprender de lo que se decide en “2 · Validar”. No cambia solo. Se
-entrena una versión candidata, se compara con la que está en uso en 400 historias inventadas que ninguna usó para aprender, y
+Aprendizaje por tandas: los dos modelos de demostración pueden aprender de lo que se decide en “2 · Validar”. No cambian solos.
+Se entrena una versión candidata, se compara con la que está en uso en 400 historias inventadas que ninguna usó para aprender, y
 una persona la aprueba o la rechaza. El modelo de la tesis no cambia por esta vía.
 
 Gobernanza del modelo:
-1) Validación clínica: la revisión ciega de la tesis (HE2) evalúa el modelo adoptado; el modelo de demostración no tiene
-   validación clínica.
+1) Validación clínica: ningún modelo la tiene. La tesis evaluó el modelo adoptado con una revisión ciega de un solo
+   evaluador, que no es una validación clínica independiente.
 2) Privacidad: {privacidad}
 3) Supervisión humana: ningún evento entra a la Matriz sin la decisión de una persona en “2 · Validar”, salvo el historial
    inventado de la demostración. El sistema propone; no notifica ni decide.
-4) Auditoría: la bitácora registra cada acción con su fecha, las decisiones de revisión con el revisor, cada detección con la
-   huella del modelo y cada reemplazo de una historia clínica con el número de eventos y de cierres que se borraron.
-5) Cambios del modelo: cada versión conserva sus ejemplos, su comparación y el nombre de quien la aprobó, y se puede volver a
-   una anterior. Las agencias reguladoras de los Estados Unidos, Canadá y el Reino Unido proponen, en el principio 10 de sus
-   buenas prácticas de aprendizaje automático para dispositivos médicos (GOV.UK, 5 de octubre de 2026), seguir el desempeño
-   del modelo y controlar los riesgos de volver a entrenarlo. El prototipo no es un dispositivo médico y no se afirma que
-   cumpla esos principios.
+4) Auditoría: la bitácora registra, con su fecha, las cargas, las detecciones con la huella del modelo, las decisiones con el
+   revisor, los planes, los cambios de versión del modelo y los borrados. Cada reemplazo de una historia clínica queda con el
+   número de eventos y de cierres que se borraron.
+5) Cambios del modelo: cada versión conserva sus ejemplos, su comparación y el nombre de quien la decidió, y se puede volver a
+   una que ya estuvo en uso. Las agencias reguladoras de los Estados Unidos, Canadá y el Reino Unido proponen, en el principio
+   10 de sus buenas prácticas de aprendizaje automático para dispositivos médicos (GOV.UK, 2021), seguir el desempeño del modelo
+   y controlar los riesgos de volver a entrenarlo. El prototipo es una demostración académica, y no se afirma que cumpla esos
+   principios.
 
-El sistema no muestra términos, coeficientes ni resaltados del modelo, solo lee de las fuentes de historias clínicas (no
-escribe en ellas) y no notifica a nadie.
+El sistema no muestra términos, coeficientes ni resaltados del modelo, solo envía consultas de lectura a las bases de historias
+clínicas y no notifica a nadie.
 """.replace("{privacidad}", PRIVACIDAD_SERVIDOR if modo_servidor() else PRIVACIDAD_LOCAL))
     if det is not None:
         with st.expander("Ficha del modelo"):

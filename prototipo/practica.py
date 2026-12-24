@@ -8,10 +8,11 @@ INVENTADAS, con la misma plantilla de prototipo/modelo_demo.py y dos dificultade
     inicial la confunde con uno;
   - eventos escritos con otras palabras, que el modelo inicial puede dejar sin marcar.
 
-Hay dos juegos de frases sin ninguna en común: “tanda”, para las historias que se validan, y “comparacion”, para el conjunto
-reservado con el que se comparan las versiones. Así, la comparación mide si el modelo aprendió la idea y no solo las
-frases que leyó. La etiqueta inventada no se guarda en la base: se vuelve a calcular con la semilla que lleva el
-identificador (PRAC-<semilla>-001).
+Cada dificultad tiene dos juegos de frases sin ninguna en común: “tanda”, para las historias que se validan, y “comparacion”,
+para el conjunto reservado con el que se comparan las versiones. Las frases son distintas, pero comparten palabras y la misma
+plantilla. Los demás eventos usan, en los dos juegos, las frases del modelo inicial. Por ello, la comparación no prueba que el
+modelo acierte con textos distintos. La etiqueta inventada no se guarda en la base: se vuelve a calcular con la semilla que
+lleva el identificador (PRAC-<semilla>-001).
 """
 import re
 

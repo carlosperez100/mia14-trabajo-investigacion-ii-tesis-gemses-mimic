@@ -177,6 +177,7 @@ CREATE TABLE IF NOT EXISTS bitacora (
 # Origen de las historias inventadas de práctica (prototipo/practica.py). Enseñan al modelo y no cuentan en Inicio, en el
 # tablero ni en la Matriz: las consultas las dejan fuera, salvo que se pidan.
 PRACTICA = "practica"
+ESPERA = 30                     # segundos que una acción espera a que termine la de otra persona
 
 
 def _ahora():
@@ -185,9 +186,10 @@ def _ahora():
 
 @contextmanager
 def conexion(ruta=None):
-    con = sqlite3.connect(ruta or ruta_base())
+    con = sqlite3.connect(ruta or ruta_base(), timeout=ESPERA)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
+    con.execute("PRAGMA secure_delete = ON")        # lo borrado se sobrescribe con ceros en el archivo de la base
     habia_identificados = con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'identificados'").fetchone()
     con.executescript(ESQUEMA)
     if "motivo" not in {f["name"] for f in con.execute("PRAGMA table_info(cierres)")}:   # bases creadas antes del motivo
@@ -201,6 +203,22 @@ def conexion(ruta=None):
         con.commit()
     finally:
         con.close()
+
+
+def compactar():
+    """Reescribe el archivo de la base sin el espacio libre, donde podía quedar texto borrado por versiones anteriores."""
+    con = sqlite3.connect(ruta_base(), timeout=ESPERA)
+    try:
+        con.execute("VACUUM")
+    finally:
+        con.close()
+
+
+def turno(con):
+    """Reserva la escritura antes de leer. Si dos personas actúan a la vez, la segunda espera y decide con lo que dejó la
+    primera, no con lo que había antes."""
+    if not con.in_transaction:
+        con.execute("BEGIN IMMEDIATE")
 
 
 def registrar(con, accion, id_epicrisis=None, detalle=None):
@@ -292,6 +310,7 @@ def guardar_lote(con, epicrisis, detecciones, origen, reemplazar=False, accion="
     """Guarda cada epicrisis válida con su detección. Devuelve los identificadores omitidos porque ya existían. Con
     solo_origen, solo se reemplazan las que ya existían con ese origen; las de otro origen se omiten, para que una carga de
     demostración no borre lo que cargó un usuario con el mismo identificador."""
+    turno(con)
     por_id = {e.id_epicrisis: e for e in epicrisis}
     omitidas = []
     for d in detecciones:
@@ -402,6 +421,7 @@ def _quitar_evento_de(con, id_identificado):
 def confirmar(con, id_identificado, id_ev, proceso, servicio, fecha_evento, revisor, nota=None):
     """Confirma el evento: queda como ERSP confirmado (tabla eventos, origen “validacion”) y entra a la Matriz. En una
     historia de práctica solo se guarda la decisión: no crea un ERSP. Devuelve el ERSP creado, o None."""
+    turno(con)
     f = con.execute("SELECT * FROM identificados WHERE id = ?", (int(id_identificado),)).fetchone()
     if f is None:
         raise ValueError("No existe ese evento identificado.")
@@ -429,6 +449,7 @@ def no_confirmar(con, id_identificado, motivo, revisor, nota=None):
         raise ValueError("Para no confirmar el evento se indica el motivo.")
     if motivo == "Otro" and not str(nota or "").strip():
         raise ValueError("Con el motivo “Otro” se escribe la razón en la nota.")
+    turno(con)
     f = con.execute("SELECT id_epicrisis, id_ev FROM identificados WHERE id = ?", (int(id_identificado),)).fetchone()
     if f is None:
         raise ValueError("No existe ese evento identificado.")
@@ -441,6 +462,7 @@ def no_confirmar(con, id_identificado, motivo, revisor, nota=None):
 
 
 def volver_a_pendiente(con, id_identificado, revisor):
+    turno(con)
     f = con.execute("SELECT id_epicrisis FROM identificados WHERE id = ?", (int(id_identificado),)).fetchone()
     _quitar_evento_de(con, id_identificado)
     con.execute("""UPDATE identificados SET estado = 'pendiente', id_ev_final = NULL, motivo = NULL, nota = NULL,

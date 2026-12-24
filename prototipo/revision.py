@@ -66,7 +66,10 @@ MOTIVOS_SIN_EVENTO = {
 }
 
 # Otros motivos de “2 · Validar”, que no son del manual de anotación.
-MOTIVO_OTRO_EVENTO = "El texto no describe ese evento (el sistema se equivocó de evento o no hay evento)"
+MOTIVO_NINGUN_EVENTO = "El texto no describe ningún evento adverso de esta hospitalización"
+MOTIVO_OTRO_EVENTO = "El texto describe otro evento, no este (se agrega el correcto)"
+# Hasta el 23-12-2026 los dos eran uno solo. Las bases con ese motivo se siguen leyendo, pero no dice si hubo un evento
+MOTIVO_OTRO_EVENTO_ANTES = "El texto no describe ese evento (el sistema se equivocó de evento o no hay evento)"
 MOTIVO_NOTIFICADO = "Ya estaba notificado como ERSP por otra vía"
 
 _COMILLAS = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'", " ": " "})

@@ -57,6 +57,12 @@ def test_sin_las_fotos_cada_una_deja_un_panel(monkeypatch, hay):
     assert ".panel-emblema" in diseno.estilos()
 
 
+def test_si_falta_una_foto_se_sigue_diciendo_de_donde_son_las_demas(monkeypatch):
+    monkeypatch.setattr(diseno, "hay_foto", lambda nombre: nombre != "portada")
+    assert "referencial" in diseno.nota_fotos() and "referenciales" in diseno.pie()
+    assert "esta copia no las muestra" not in diseno.creditos()
+
+
 def test_la_pagina_no_pide_archivos_a_otros_sitios():
     css = diseno.estilos()
     assert "__" not in css and "@import" not in css and css.count("{") == css.count("}")
@@ -134,6 +140,21 @@ def test_los_textos_se_escapan():
                diseno.portada_texto(malo, malo, malo), diseno.botones([(malo, "Tablero")]),
                diseno.tarjetas_etapas([("etapa_validar", malo, malo, "Tablero", malo, malo)]), diseno.nivel(malo, 1, "#fff")]
     assert not any(re.search(r"<img src=x|<IMG SRC=X", p, re.I) for p in paginas)
+
+
+def test_lo_que_escribe_una_persona_se_muestra_tal_cual(pagina):
+    """El servicio y el nombre de quien valida son texto libre: ni enlaces ni imágenes de otro sitio."""
+    imagen, enlace = "![x](http://otro.example/x.png)", "[Ana](http://otro.example)"
+    assert diseno.plano(enlace) == r"\[Ana\](http://otro.example)" and diseno.plano("Cirugía 2.º piso") == "Cirugía 2.º piso"
+    at = pagina.button(key="inicio_demo").click().run()
+    with almacen.conexion() as con:
+        ide = almacen.identificados(con, ["pendiente"])
+        for f in ide.itertuples():
+            almacen.confirmar(con, int(f.id), 202, "Hospitalización", imagen, "2026-12-01", enlace)
+    at = at.radio(key="va_vista").set_value("Confirmados").run()
+    aviso = next(e.value for e in at.info if "Validó" in e.value)
+    assert not at.exception and diseno.plano(imagen) in aviso and diseno.plano(enlace) in aviso
+    assert "![" not in aviso and not re.search(r"(?<!\\)\[", aviso)
 
 
 def test_cada_pieza_abre_su_pestana():

@@ -131,7 +131,10 @@ def cargar(ruta, sha_principal, huella_esperada=None):
     ruta_ficha = ruta.with_suffix(".ficha.json")
     if not ruta.exists() or not ruta_ficha.exists():
         raise ErrorAnexo02("No está el modelo que propone el Id. de Evento del Anexo N.° 02.")
-    ficha = json.loads(ruta_ficha.read_text(encoding="utf-8"))
+    try:
+        ficha = json.loads(ruta_ficha.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise ErrorAnexo02("La ficha del modelo del Id. de Evento no se puede leer: no se abre.") from e
     datos = ruta.read_bytes()
     huella = hashlib.sha256(datos).hexdigest()
     if ficha.get("tipo") != TIPO or ficha.get("sha256") != huella:
@@ -140,5 +143,8 @@ def cargar(ruta, sha_principal, huella_esperada=None):
         raise ErrorAnexo02("La huella del modelo del Id. de Evento no coincide con la registrada: no se abre.")
     if ficha.get("modelo_principal_sha256") != sha_principal:
         raise ErrorAnexo02("El modelo del Id. de Evento no se entrenó junto con el modelo de detección cargado: no se abre.")
-    obj = joblib.load(io.BytesIO(datos))              # solo llega aquí con las dos huellas verificadas
+    try:
+        obj = joblib.load(io.BytesIO(datos))          # solo llega aquí con las dos huellas verificadas
+    except Exception as e:                            # archivo incompleto, o de otra versión de las bibliotecas
+        raise ErrorAnexo02(f"El modelo del Id. de Evento no se puede abrir ({type(e).__name__}).") from e
     return ModeloAnexo02(obj["pipe"], obj["clases"], huella, ficha)
