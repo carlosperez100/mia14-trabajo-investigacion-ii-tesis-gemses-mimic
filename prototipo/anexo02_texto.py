@@ -6,7 +6,7 @@ texto de la historia clínica.
 Solo acompaña al modelo de demostración. El modelo de la tesis es binario (con o sin evento adverso) y no identifica el
 evento; este modelo se entrena con las historias clínicas inventadas de prototipo/modelo_demo.py, cuyas frases de evento
 llevan el Id. del Anexo N.° 02 que nombra el evento descrito. No tiene validación clínica: la propuesta la confirma o la
-descarta una persona en la pestaña «Validar».
+descarta una persona en la pestaña “2 · Validar”.
 
 Diseño: los mismos bloques de texto A (palabras) y B (bigramas) de src/features.py, con los parámetros de
 config/config.yaml, y una regresión logística por evento (uno contra el resto), con la misma C y class_weight

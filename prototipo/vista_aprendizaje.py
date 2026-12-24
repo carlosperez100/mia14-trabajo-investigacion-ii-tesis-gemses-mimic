@@ -18,6 +18,7 @@ from .rutas import ruta_modelo_demo
 from .vistas_ciclo import SERIES, TINTE, _legible, _plural, _revisor
 
 NB = "\u00a0"                    # espacio que no se parte, entre la cifra y su unidad
+FALLAS = (ap.ErrorAprendizaje, ErrorModelo, almacen.BaseOcupada)      # se muestran con su mensaje
 FLOTANTE = 104                   # un aviso flotante más largo se corta y muestra un botón en inglés
 CORTO = {"sensibilidad": "Sensibilidad", "vpp": "Valor predictivo positivo", "previas": "Marcadas por error", "otras": "Otras palabras"}
 COLOR_LECTURA = {"mejora": TINTE["bien"], "empeora": TINTE["grave"], "sin diferencia clara": TINTE["neutro"]}
@@ -62,28 +63,34 @@ def nombre_version(v, frase=False):
 
 
 def _hacer(accion, *args, exito=None, **kw):
-    """Ejecuta una acción sobre las versiones. Un error de las reglas o del modelo se muestra; no cambia nada."""
+    """Ejecuta una acción sobre las versiones. Si no se puede hacer, se muestra por qué."""
     st.session_state.pop("ap_vista", None)
     try:
         with almacen.conexion() as con:
             accion(con, *args, **kw)
         _avisar("success", exito)
         return True
-    except (ap.ErrorAprendizaje, ErrorModelo) as e:
+    except FALLAS as e:
         _avisar("error", str(e))
         return False
 
 
+def _identidad(fila):
+    """Número y huella de una versión. El número solo no basta: al empezar de nuevo, vuelve a contar desde la 1."""
+    return (int(fila["version"]), fila["sha256"]) if fila else (ap.INICIAL, None)
+
+
 def _cambio_en_otra_pagina(vigente, candidata):
     """Dice si otra página decidió la candidata que se miraba o cambió la versión en uso. Lo que se pulsó aquí no tiene efecto,
-    porque los botones llevan el número de su versión: nadie aprueba una que no vio."""
-    ahora = int(vigente["version"]) if vigente else ap.INICIAL, int(candidata["version"]) if candidata else None
+    porque los botones llevan el número y la huella de su versión: nadie aprueba una que no vio."""
+    ahora = _identidad(vigente), _identidad(candidata)
     antes = st.session_state.get("ap_vista") or ahora
     st.session_state["ap_vista"] = ahora
-    if antes[1] is not None and antes[1] != ahora[1]:
-        st.info(f"{nombre_version(antes[1])} ya se decidió o se borró desde otra página. Lo que se haya pulsado aquí sobre ella no tuvo efecto.")
+    if antes[1][0] != ap.INICIAL and antes[1] != ahora[1]:
+        st.info(f"{nombre_version(antes[1][0])} ya se decidió o se borró desde otra página. Lo que se haya pulsado aquí sobre ella no tuvo "
+                "efecto.")
     elif antes[0] != ahora[0]:
-        st.info(f"La versión en uso cambió desde otra página. Ahora está en uso {nombre_version(ahora[0], frase=True)}.")
+        st.info(f"La versión en uso cambió desde otra página. Ahora está en uso {nombre_version(ahora[0][0], frase=True)}.")
 
 
 def _declaradas(cargadas, proxima):
@@ -142,9 +149,12 @@ def tab_aprendizaje(det, error=None):
 
 
 def _huella_inicial():
-    """Huella del modelo inicial, según su ficha: sirve para saber qué versión procesó cada historia."""
-    ficha = ruta_modelo_demo().with_suffix(".ficha.json")
-    return json.loads(ficha.read_text(encoding="utf-8")).get("sha256") if ficha.exists() else None
+    """Huella del modelo inicial, según su ficha: sirve para saber qué versión procesó cada historia. Si la ficha falta o está
+    dañada, el seguimiento no cuenta las del modelo inicial y lo demás sigue."""
+    try:
+        return str(json.loads(ruta_modelo_demo().with_suffix(".ficha.json").read_text(encoding="utf-8"))["sha256"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def _fila(versiones, version):
@@ -158,7 +168,7 @@ def _recorrido(nuevas, candidata, comparacion, sirve):
                 ("Comparar", "La versión en uso cambió: la comparación ya no sirve.", "falta"),
                 ("Decidir", "Se rechaza y se entrena otra.", "ahora")]
     if candidata:
-        lecturas = [m["lectura"] for m in comparacion["medidas"].values()]
+        lecturas = [m["lectura"] for m in (*comparacion["medidas"].values(), comparacion.get("evento")) if m]
         n = {k: lecturas.count(k) for k in COLOR_LECTURA}
         resumen = [f"{n['mejora']} {_plural(n['mejora'], 'medida mejora', 'medidas mejoran')}"] if n["mejora"] else []
         resumen += [f"{n['empeora']} {_plural(n['empeora'], 'empeora', 'empeoran')}"] if n["empeora"] else []
@@ -181,7 +191,7 @@ def _recorrido(nuevas, candidata, comparacion, sirve):
 def _cargar_practica():
     try:
         r = ap.cargar_practica()
-    except (ap.ErrorAprendizaje, ErrorModelo) as err:
+    except FALLAS as err:
         _avisar("error", str(err))
         return
     _avisar("success", f"Tanda {r['tanda']} de práctica: {r['historias']} historias inventadas. El modelo en uso marcó {r['marcadas']}. A "
@@ -189,7 +199,11 @@ def _cargar_practica():
 
 
 def _simular():
-    n = ap.simular_decisiones()
+    try:
+        n = ap.simular_decisiones()
+    except FALLAS as err:
+        _avisar("error", str(err))
+        return
     _avisar("info", f"Se simularon {n} decisiones con la respuesta que ya traen las historias inventadas. No las tomó una persona.")
 
 
@@ -251,7 +265,7 @@ def _comparar(nuevas, vigente, candidata, comparacion, sirve, desfase, declarada
                 try:
                     v = ap.entrenar_candidata(_revisor(), declaradas)
                     _avisar("success", f"{nombre_version(v)} entrenada. Espera la decisión de una persona.")
-                except (ap.ErrorAprendizaje, ErrorModelo) as err:
+                except FALLAS as err:
                     _avisar("error", str(err))
             st.rerun()
         if faltan > 0:
@@ -263,7 +277,7 @@ def _comparar(nuevas, vigente, candidata, comparacion, sirve, desfase, declarada
         st.html(diseno.seccion(nombre_version(v), "Espera una decisión."))
         st.warning(f"Se comparó con {nombre_version(candidata['origen'], frase=True)}, pero ahora está en uso {en_uso}. La comparación ya no "
                    "sirve para aprobarla. Se rechaza y se entrena otra: las decisiones siguen disponibles.")
-        _decidir(v, comparacion, sirve)
+        _decidir(candidata, comparacion, sirve)
         return
     st.html(diseno.seccion(f"{nombre_version(v)} frente {'a ' + en_uso if vigente else 'al modelo inicial'}",
                            f"Aprendió de {candidata['n_decisiones']} historias decididas: {candidata['n_nuevas']} son nuevas y "
@@ -283,7 +297,7 @@ def _comparar(nuevas, vigente, candidata, comparacion, sirve, desfase, declarada
     if desfase:
         st.warning(f"Después de entrenarla, {desfase} {_plural(desfase, 'historia de la que aprendió cambió', 'historias de las que aprendió cambiaron')} "
                    f"de decisión, se {_plural(desfase, 'reabrió o se borró', 'reabrieron o se borraron')}. Si se corrigió una decisión, conviene rechazarla y entrenar otra.")
-    _decidir(v, comparacion, sirve)
+    _decidir(candidata, comparacion, sirve)
 
 
 def _cambios(c):
@@ -307,28 +321,31 @@ def _cambios(c):
         st.caption("Si la candidata aprendió de la historia, su cambio no prueba que acierte en otras: para eso son las 400 reservadas.")
 
 
-def _decidir(v, comparacion, sirve):
-    """Formulario con el número de la versión: lo que se pulsa vale solo para la que se está mirando. La tecla Intro no aprueba."""
+def _decidir(candidata, comparacion, sirve):
+    """Formulario con el número y la huella de la versión: lo que se pulsa vale solo para la que se está mirando. La tecla Intro no
+    aprueba."""
+    v, huella = _identidad(candidata)
+    clave = f"{v}_{huella[:12]}"
     peores = ap.empeora(comparacion) if sirve else []
     quien = ("Falta el nombre de quien decide: se escribe en “Revisor”, en la barra lateral" if ap.falta_nombre(_revisor())
              else f"Responsable: {diseno.plano(_revisor())} (se cambia en la barra lateral)")
-    with st.form(f"ap_decision_{v}", enter_to_submit=False):
+    with st.form(f"ap_decision_{clave}", enter_to_submit=False):
         st.markdown(f"**Decisión sobre {nombre_version(v, frase=True)}** · {quien}")
-        nota = st.text_input("Razón de la decisión (obligatoria)", key=f"ap_nota_{v}")
+        nota = st.text_input("Razón de la decisión (obligatoria)", key=f"ap_nota_{clave}")
         enterado = False
         if peores:
             st.warning("Empeora: " + "; ".join(p[0].lower() + p[1:] for p in peores) + ".")
-            enterado = st.checkbox("Se conoce este resultado y, aun así, se aprueba la versión.", key=f"ap_enterado_{v}")
+            enterado = st.checkbox("Se conoce este resultado y, aun así, se aprueba la versión.", key=f"ap_enterado_{clave}")
         c1, c2, _ = st.columns([1.2, 1, 2])
         si = c1.form_submit_button("Aprobar y poner en uso", type="primary", width="stretch", disabled=not sirve)
         no = c2.form_submit_button("Rechazar", width="stretch")
     if si:
-        _hacer(ap.aprobar, v, _revisor(), nota, enterado, exito=f"{nombre_version(v)} en uso desde la próxima carga. Las historias ya "
+        _hacer(ap.aprobar, v, _revisor(), nota, enterado, huella=huella, exito=f"{nombre_version(v)} en uso desde la próxima carga. Las historias ya "
                "cargadas conservan la probabilidad con que se identificaron.")
         st.rerun()
     if no:
-        _hacer(ap.rechazar, v, _revisor(), nota, exito=f"{nombre_version(v)} rechazada. El modelo en uso no cambió, y las decisiones "
-                                                       "siguen disponibles para la próxima candidata.")
+        _hacer(ap.rechazar, v, _revisor(), nota, huella=huella, exito=f"{nombre_version(v)} rechazada. El modelo en uso no cambió, y las "
+               "decisiones siguen disponibles para la próxima candidata.")
         st.rerun()
 
 
@@ -402,22 +419,28 @@ def _versiones(versiones, vigente, historial, seguimiento):
 
 
 def _volver(versiones, vigente):
-    opciones = ([ap.INICIAL] if vigente else []) + versiones[versiones.estado == "anterior"].version.tolist()
+    huellas = {int(f.version): f.sha256 for f in versiones[versiones.estado == "anterior"].itertuples()}
+    opciones = ([ap.INICIAL] if vigente else []) + list(huellas)
     if not opciones:
         st.caption("Ninguna otra versión estuvo en uso.")
         return
-    with st.form("ap_volver_" + "_".join(str(o) for o in opciones), enter_to_submit=False):   # si la lista cambia, se vuelve a elegir
+    lista = hashlib.sha256(repr([(v, huellas.get(v)) for v in opciones]).encode()).hexdigest()[:12]
+    with st.form(f"ap_volver_{lista}", enter_to_submit=False):                   # si la lista cambia, se vuelve a elegir
         v = st.selectbox("Volver a", opciones, format_func=nombre_version)
         nota = st.text_input("Razón (obligatoria)", key="ap_nota_volver")
         if st.form_submit_button("Ponerla en uso"):
-            _hacer(ap.volver, v, _revisor(), nota, exito=f"{nombre_version(v)} en uso otra vez.")
+            _hacer(ap.volver, v, _revisor(), nota, huella=huellas.get(v), exito=f"{nombre_version(v)} en uso otra vez.")
             st.rerun()
 
 
 def _empezar_de_nuevo():
-    n, h, _ = ap.reiniciar()
-    st.session_state["ap_seguro"] = False
     st.session_state.pop("ap_vista", None)
+    try:
+        n, h, _ = ap.reiniciar()
+    except FALLAS as err:
+        _avisar("error", str(err))
+        return
+    st.session_state["ap_seguro"] = False
     _avisar("info", f"Se borraron {n} {_plural(n, 'versión', 'versiones')} y {h} historias de práctica. El modelo inicial está en uso.")
 
 

@@ -11,7 +11,7 @@ import pytest
 from streamlit import config
 from streamlit.testing.v1 import AppTest
 
-from prototipo import almacen, anexo02_texto, diseno, modelo_demo, rutas, vistas_ciclo
+from prototipo import almacen, anexo02_texto, contrato, detector, diseno, modelo_demo, rutas, vistas_ciclo
 from prototipo.entrenar_local import entrenar
 
 APP = Path(diseno.__file__).with_name("app.py")
@@ -142,10 +142,17 @@ def test_los_textos_se_escapan():
     assert not any(re.search(r"<img src=x|<IMG SRC=X", p, re.I) for p in paginas)
 
 
+# lo que Markdown y la biblioteca vuelven enlace, imagen, dibujo o ícono
+CON_FORMATO = re.compile(r"(?<!\\)\[|!\[|https?://|www\.|\w@\w|:[a-z+-][\w/+-]*:", re.I)
+
+
 def test_lo_que_escribe_una_persona_se_muestra_tal_cual(pagina):
     """El servicio y el nombre de quien valida son texto libre: ni enlaces ni imágenes de otro sitio."""
     imagen, enlace = "![x](http://otro.example/x.png)", "[Ana](http://otro.example)"
-    assert diseno.plano(enlace) == r"\[Ana\](http://otro.example)" and diseno.plano("Cirugía 2.º piso") == "Cirugía 2.º piso"
+    assert diseno.plano("Cirugía 2.º piso") == "Cirugía 2.º piso" and diseno.plano("**Ana**") == r"\*\*Ana\*\*"
+    for suelto in (enlace, "Ana https://otro.example", "WWW.otro.example", "ana@otro.example", ":smile:", ":material/home:"):
+        visible = diseno.plano(suelto)
+        assert CON_FORMATO.search(suelto) and not CON_FORMATO.search(visible) and re.sub(r"[\\\u2060]", "", visible) == suelto
     at = pagina.button(key="inicio_demo").click().run()
     with almacen.conexion() as con:
         ide = almacen.identificados(con, ["pendiente"])
@@ -153,8 +160,33 @@ def test_lo_que_escribe_una_persona_se_muestra_tal_cual(pagina):
             almacen.confirmar(con, int(f.id), 202, "Hospitalización", imagen, "2026-12-01", enlace)
     at = at.radio(key="va_vista").set_value("Confirmados").run()
     aviso = next(e.value for e in at.info if "Validó" in e.value)
-    assert not at.exception and diseno.plano(imagen) in aviso and diseno.plano(enlace) in aviso
-    assert "![" not in aviso and not re.search(r"(?<!\\)\[", aviso)
+    assert not at.exception and diseno.plano(imagen) in aviso and diseno.plano(enlace) in aviso and not CON_FORMATO.search(aviso)
+
+
+def test_lo_que_trae_un_archivo_se_muestra_tal_cual(pagina):
+    """El identificador y las variables de un archivo también son texto libre. “www.otro.example” es un identificador válido."""
+    ide, malo = "www.otro.example", "[Ana](http://otro.example)"
+    assert contrato.id_valido(ide)
+    ep = contrato.Epicrisis(ide, "Historia clínica inventada de prueba.", {"servicio": malo})
+    with almacen.conexion() as con:
+        almacen.guardar_epicrisis(con, ep, "lote")
+        con.execute("INSERT INTO identificados (id_epicrisis, id_ev, fuente, creado) VALUES (?, 202, 'texto', '2026-12-24')", (ide,))
+    vistos = detector.categorias_no_vistas(detector.cargar(rutas.ruta_modelo_demo()), [ep])
+    assert len(vistos) == 1 and malo in vistos[0]
+    leido = {"dets": [], "errores": {ide: [malo]}, "omitidas": [ide], "avisos": vistos}
+    informe = dict.fromkeys(("recursos", "hospitalizaciones", "con_texto", "con_resumen_alta_loinc", "con_codigos_cie"), 1)
+    casos = [("Una historia clínica", "res_una", {"errores": [malo]}, 1),
+             ("Lote (CSV)", "res_lote", leido | {"csv": b""}, 2),
+             ("HL7 FHIR R4", "res_fhir", leido | {"informe": informe | {"sin_texto": [ide]}}, 4),
+             ("Base de datos de historias clínicas", "res_bd", leido, 3),
+             ("Base de datos de historias clínicas", "res_bd", {"error": malo}, 1)]
+    at = pagina
+    for modo, clave, resultado, n in casos:
+        at.session_state[clave] = resultado
+        at = at.radio(key="modo_entrada").set_value(modo).run()
+        textos = [e.value for tipo in ("error", "warning", "caption", "info", "markdown") for e in at.get(tipo) if "otro" in e.value]
+        assert not at.exception and len(textos) == n + 1, modo                      # y el título de la historia por validar
+        assert not any(CON_FORMATO.search(t) for t in textos), modo
 
 
 def test_cada_pieza_abre_su_pestana():

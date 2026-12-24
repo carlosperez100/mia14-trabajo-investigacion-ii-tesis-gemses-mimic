@@ -407,13 +407,19 @@ def empeora(comparacion):
         ["Primer Id. de Evento propuesto correcto"] if e and e["lectura"] == "empeora" else [])
 
 
-def aprobar(con, version, responsable, nota, enterado=False):
+def _la_que_se_mira(con, version, huella):
+    """La candidata, si es la que miraba quien decide. Al empezar de nuevo, los números se repiten: la huella las distingue."""
+    f = candidata(con)
+    if f is None or int(f["version"]) != int(version) or huella not in (None, f["sha256"]):
+        raise ErrorAprendizaje("Esa versión ya no espera una decisión.")
+    return f
+
+
+def aprobar(con, version, responsable, nota, enterado=False, huella=None):
     """La candidata pasa a ser la versión en uso. Si alguna medida empeora, se exige que la persona declare que lo sabe."""
     responsable, nota = _exigir(responsable, nota)
     almacen.turno(con)
-    f = candidata(con)
-    if f is None or int(f["version"]) != int(version):
-        raise ErrorAprendizaje("Esa versión ya no espera una decisión.")
+    f = _la_que_se_mira(con, version, huella)
     fila = en_uso(con)
     if (int(fila["version"]) if fila is not None else INICIAL) != int(f["origen"]):
         raise ErrorAprendizaje("La versión en uso cambió después de entrenar la candidata: la comparación ya no vale. Se rechaza y "
@@ -427,28 +433,28 @@ def aprobar(con, version, responsable, nota, enterado=False):
     _anotar(con, version, "aprobada", responsable, nota + (f" (se aprobó aunque empeora: {'; '.join(peores)})" if peores else ""))
 
 
-def rechazar(con, version, responsable, nota):
+def rechazar(con, version, responsable, nota, huella=None):
     responsable, nota = _exigir(responsable, nota)
     almacen.turno(con)
-    f = candidata(con)
-    if f is None or int(f["version"]) != int(version):
-        raise ErrorAprendizaje("Esa versión ya no espera una decisión.")
+    _la_que_se_mira(con, version, huella)
     con.execute("UPDATE versiones_modelo SET estado = 'rechazada' WHERE version = ?", (int(version),))
     _anotar(con, version, "rechazada", responsable, nota)
 
 
-def volver(con, version, responsable, nota):
-    """Vuelve a poner en uso una versión anterior o el modelo inicial (0)."""
+def volver(con, version, responsable, nota, huella=None):
+    """Vuelve a poner en uso una versión anterior o el modelo inicial (0). Si no se puede abrir, no entra en uso."""
     responsable, nota = _exigir(responsable, nota)
     almacen.turno(con)
     version = int(version)
     if version != INICIAL:
         f = con.execute("SELECT * FROM versiones_modelo WHERE version = ? AND estado = 'anterior'", (version,)).fetchone()
-        if f is None:
+        if f is None or huella not in (None, f["sha256"]):
             raise ErrorAprendizaje("Solo se vuelve a una versión que ya estuvo en uso.")
         _abrir(f)
     elif en_uso(con) is None:
         raise ErrorAprendizaje("El modelo inicial ya está en uso.")
+    else:
+        detector.cargar(*como_abrir(None))
     con.execute("UPDATE versiones_modelo SET estado = 'anterior' WHERE estado = 'vigente'")
     con.execute("UPDATE versiones_modelo SET estado = 'vigente' WHERE version = ?", (version,))
     _anotar(con, version, "restituida", responsable, nota)

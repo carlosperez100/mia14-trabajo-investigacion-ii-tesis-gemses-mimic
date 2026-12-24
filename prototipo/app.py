@@ -129,7 +129,7 @@ def _aviso_omitidas(omitidas):
     if not omitidas:
         return ""
     return (f" No se tocaron {len(omitidas)} identificadores que ya existían con datos cargados por un usuario: "
-            + ", ".join(omitidas[:5]) + ("…" if len(omitidas) > 5 else "") + ".")
+            + diseno.plano(", ".join(omitidas[:5])) + ("…" if len(omitidas) > 5 else "") + ".")
 
 
 def _cargar_epicrisis_al_azar():
@@ -180,8 +180,12 @@ def _borrar_demo():
 
 
 def _borrar_todo():
-    versiones, n_e, n_v = aprendizaje.reiniciar(todo=True)   # las versiones aprendidas también guardan historias
     st.session_state.pop("ap_vista", None)
+    try:
+        versiones, n_e, n_v = aprendizaje.reiniciar(todo=True)   # las versiones aprendidas también guardan historias
+    except almacen.BaseOcupada as e:
+        avisar("aviso_lateral", "error", str(e))
+        return
     aprendidas = f"; también {versiones} {'versión aprendida' if versiones == 1 else 'versiones aprendidas'}" if versiones else ""
     avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} historias clínicas y {n_v} eventos{aprendidas}.")
 
@@ -209,8 +213,8 @@ def _detectar_una():
            "variables": extraccion.resumen({}, tomadas)}
     with almacen.conexion() as con:
         if almacen.existe(con, ep.id_epicrisis) and not s.get("f_reemplazar"):
-            res["info"] = (f"La historia clínica {ep.id_epicrisis} ya estaba registrada: la detección se muestra, pero no se guardó. "
-                           "Para guardarla de nuevo y reiniciar su revisión, se marca “Reemplazar”.")
+            res["info"] = (f"La historia clínica {diseno.plano(ep.id_epicrisis)} ya estaba registrada: la detección se muestra, pero "
+                           "no se guardó. Para guardarla de nuevo y reiniciar su revisión, se marca “Reemplazar”.")
             s["res_una"] = res
             return
         ej = ejemplos().set_index("id_epicrisis")          # “demo” solo si es un ejemplo inventado sin cambios
@@ -366,7 +370,7 @@ def formulario_una(det):
         st.form_submit_button("Detectar", type="primary", on_click=_detectar_una)
     res = st.session_state.pop("res_una", None)
     if res and res.get("errores"):
-        st.error("La historia clínica no cumple el contrato de entrada:\n\n" + "\n".join(f"- {e}" for e in res["errores"]))
+        st.error("La historia clínica no cumple el contrato de entrada:\n\n" + "\n".join(f"- {diseno.plano(e)}" for e in res["errores"]))
     elif res:
         if res.get("info"):
             st.info(res["info"])
@@ -392,7 +396,7 @@ def formulario_una(det):
         else:
             st.write("El alta no trae ningún código CIE de evento adverso.")
         for a in res.get("avisos", []):
-            st.warning(a)
+            st.warning(diseno.plano(a))
         if res.get("variables"):
             v = pd.DataFrame(res["variables"])
             n = int((v.Valor != "No consta").sum())
@@ -438,9 +442,9 @@ def formulario_lote(det):
     st.success(f"{len(dets)} historias clínicas procesadas; {sum(d.marca for d in dets)} marcadas; "
                f"{sum(d.marca and d.sin_codigo for d in dets)} marcadas no tienen código CIE de evento en el alta.")
     if res["errores"]:
-        st.error("No cumplen el contrato: " + "; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items()))
+        st.error("No cumplen el contrato: " + diseno.plano("; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items())))
     if res["omitidas"]:
-        st.warning(f"Ya existían y no se reemplazaron: {', '.join(res['omitidas'])}.")
+        st.warning(f"Ya existían y no se reemplazaron: {diseno.plano(', '.join(res['omitidas']))}.")
     st.download_button("Descargar el resultado del lote (CSV, sin texto)", res["csv"], "resultado_lote.csv", "text/csv",
                        on_click="ignore")
 
@@ -458,18 +462,18 @@ def _guardar_importadas(det, eps, origen, reemplazar):
 
 def _mostrar_importadas(res):
     if res.get("error"):
-        st.error(res["error"])
+        st.error(diseno.plano(res["error"]))
         return
     dets = res["dets"]
     n_ev = sum(len(d.eventos_anexo02) for d in dets)
     st.success(f"{len(dets)} historias clínicas procesadas; {sum(d.marca for d in dets)} marcadas; {n_ev} eventos "
                "identificados con su Id. del Anexo N.° 02. Pasan a “2 · Validar”.")
     if res["errores"]:
-        st.error("No cumplen el contrato: " + "; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items()))
+        st.error("No cumplen el contrato: " + diseno.plano("; ".join(f"{k}: {' '.join(v)}" for k, v in res["errores"].items())))
     if res["omitidas"]:
-        st.warning(f"Ya existían y no se reemplazaron: {', '.join(res['omitidas'][:20])}.")
+        st.warning(f"Ya existían y no se reemplazaron: {diseno.plano(', '.join(res['omitidas'][:20]))}.")
     for a in res.get("avisos", [])[:10]:
-        st.caption(a)
+        st.caption(diseno.plano(a))
 
 
 def formulario_fhir(det):
@@ -498,12 +502,12 @@ def formulario_fhir(det):
                      f"{i['con_texto']} (resumen de alta LOINC 18842-5: {i['con_resumen_alta_loinc']}) · con códigos CIE: "
                      f"{i['con_codigos_cie']}.")
             if i["sin_texto"]:
-                st.warning("Sin texto de epicrisis, no se procesan: " + ", ".join(i["sin_texto"][:20]))
+                st.warning("Sin texto de epicrisis, no se procesan: " + diseno.plano(", ".join(i["sin_texto"][:20])))
         _mostrar_importadas(res)
 
 
 def _base_demo():
-    """Base SQLite inventada (tabla «historias») con las 10 historias de ejemplo y 100 al azar."""
+    """Base SQLite inventada (tabla “historias”) con las 10 historias de ejemplo y 100 al azar."""
     ruta = dir_datos() / "historias_demo.sqlite"
     _, eps = modelo_demo.epicrisis_al_azar(semilla=modelo_demo.SEMILLA + 7)
     azar = pd.DataFrame([{"id_epicrisis": e.id_epicrisis.replace("AZAR", "BD"), "texto": e.texto} | e.variables for e in eps])
@@ -517,7 +521,7 @@ def formulario_base(det):
                "SQLite se abre en solo lectura; PostgreSQL, SQL Server, Oracle o MySQL se conectan con una URL de SQLAlchemy "
                "y el controlador del motor instalado.")
     if modo_servidor():
-        st.info("En el servidor de demostración solo se consulta la base inventada de demostración (tabla «historias», con "
+        st.info("En el servidor de demostración solo se consulta la base inventada de demostración (tabla “historias”, con "
                 "las 10 historias de ejemplo y 100 al azar).")
         url = str(_base_demo())
         st.text_input("Base de datos", value="Base inventada de demostración (SQLite)", disabled=True)
@@ -697,7 +701,7 @@ def mostrar_dudosos():
     for f in d.itertuples():
         c1, c2, c3 = st.columns([5, 1, 1])
         motivo = f.motivo_dudoso or ("evento centinela" if f.ersp == "EC" else "sin motivo")
-        c1.write(f"{f.id}. {f.id_epicrisis} · {catalogo.etiqueta(f.id_ev)} · motivo: {motivo}")
+        c1.write(f"{f.id}. {diseno.plano(f.id_epicrisis)} · {catalogo.etiqueta(f.id_ev)} · motivo: {motivo}")
         c2.button("Confirmar", key=f"conf_{f.id}", on_click=_estado_evento, args=(f.id, "confirmado"))
         c3.button("Descartar", key=f"desc_{f.id}", on_click=_estado_evento, args=(f.id, "descartado"))
 

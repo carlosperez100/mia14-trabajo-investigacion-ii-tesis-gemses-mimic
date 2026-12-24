@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+import sqlite3
 import threading
 import time
 from pathlib import Path
@@ -736,7 +737,31 @@ def pagina(etapa, monkeypatch):
 
 
 def _campo(at, clave):
-    return next(x for x in _pestana(at).text_input if x.key == clave)
+    """El campo cuya clave empieza así: la de una versión lleva después su huella."""
+    return next(x for x in _pestana(at).text_input if str(x.key).startswith(clave))
+
+
+def _formularios(bloque):
+    """Si la tecla Intro envía cada formulario, por su nombre."""
+    r = {}
+    for h in getattr(bloque, "children", {}).values():
+        p = getattr(h, "proto", None)
+        if type(p).__name__ == "Block" and p.HasField("form"):
+            r[p.form.form_id] = p.form.enter_to_submit
+        r |= _formularios(h)
+    return r
+
+
+def _otra_version_1(cambios=25):
+    """Alguien empieza de nuevo, decide la misma tanda de otra manera y entrena otra versión, que vuelve a ser la 1."""
+    ap.reiniciar()
+    ap.cargar_practica()
+    ap.simular_decisiones()
+    with almacen.conexion() as con:
+        ide = almacen.identificados(con, practica=True)
+        for i in ide[ide.estado == "confirmado"].id.head(cambios):
+            almacen.no_confirmar(con, int(i), SIN["C1"], "Luis")
+    assert ap.entrenar_candidata("Luis") == 1
 
 
 def _cifra(at, nombre):
@@ -754,6 +779,8 @@ def test_recorrido_completo_en_la_pagina(pagina):
     assert "No las tomó una persona" in _avisos(at)
     at = _boton(at, "Entrenar la versión").click().run()
     assert not at.exception and "Versión 1 entrenada" in _avisos(at)
+    pasos = " ".join(e.proto.body for e in _pestana(at).get("html"))
+    assert "3 medidas mejoran; 2 sin diferencia clara." in pasos                  # las cuatro medidas y la del Id. de Evento
     _campo(at, "ap_nota_1").input("Marca menos por error.")
     at = _boton(at, "Aprobar y poner en uso").click().run()                       # “Revisor 1” no es un nombre
     assert "se escribe en “Revisor”" in _avisos(at) and "se escribe en “Revisor”" in at.toast[0].value
@@ -796,6 +823,104 @@ def test_nadie_aprueba_en_la_pagina_una_version_que_no_vio(pagina):
         ap.aprobar(con, 2, "Luis", "Convence")
         ap.volver(con, 0, "Luis", "Se revisa")
     assert "ya se decidió" in _avisos(at.run())
+
+
+def test_nadie_aprueba_otra_version_que_lleva_el_mismo_numero(pagina):
+    """Ana mira la versión 1. Luis empieza de nuevo y entrena otra, que también es la 1. El botón de Ana no aprueba la de Luis."""
+    at = pagina("candidata")
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_1").input("Marca menos por error.")
+    with almacen.conexion() as con:
+        vista = ap.candidata(con)["sha256"]
+    _otra_version_1()
+    with almacen.conexion() as con:
+        assert ap.candidata(con)["sha256"] != vista
+        for accion in (ap.aprobar, ap.rechazar):                                   # la regla tampoco lo permite
+            with pytest.raises(ap.ErrorAprendizaje, match="ya no espera una decisión"):
+                accion(con, 1, "Ana", "Razón", huella=vista)
+    at = _boton(at, "Aprobar y poner en uso").click().run()
+    with almacen.conexion() as con:
+        assert ap.en_uso(con) is None and ap.candidata(con)["sha256"] != vista
+    assert not at.exception and "Versión 1 ya se decidió o se borró desde otra página" in _avisos(at)
+    _campo(at, "ap_nota_1").input("Ahora sí se miró.")
+    at = _boton(at, "Aprobar y poner en uso").click().run()
+    if "Para aprobarla se marca" in _avisos(at):
+        next(c for c in _pestana(at).checkbox if c.label.startswith("Se conoce este resultado")).check()
+        at = _boton(at, "Aprobar y poner en uso").click().run()
+    with almacen.conexion() as con:
+        assert not at.exception and ap.en_uso(con)["sha256"] != vista
+
+
+def test_nadie_vuelve_a_otra_version_que_lleva_el_mismo_numero(pagina):
+    """Ana elige volver a la versión 1. Antes de que pulse, otra versión 1 reemplaza a la que veía."""
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón")
+        ap.volver(con, 0, "Ana", "Se revisa")
+        vista = con.execute("SELECT sha256 FROM versiones_modelo").fetchone()[0]
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_volver").input("Vuelve la 1.")
+    with almacen.conexion() as con:
+        con.execute("UPDATE versiones_modelo SET sha256 = 'otra'")
+        with pytest.raises(ap.ErrorAprendizaje, match="ya estuvo en uso"):
+            ap.volver(con, 1, "Ana", "Razón", huella=vista)
+    at = _boton(at, "Ponerla en uso").click().run()
+    with almacen.conexion() as con:
+        assert not at.exception and ap.en_uso(con) is None
+
+
+def test_la_tecla_intro_no_decide_nada(pagina):
+    """En la decisión de una versión, en la vuelta atrás y al validar, la tecla Intro no envía el formulario."""
+    at = pagina("candidata")
+    formularios = _formularios(_pestana(at))
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón")
+        ide = almacen.identificados(con, practica=True)
+        almacen.volver_a_pendiente(con, int(ide.id.iloc[0]), "Ana")
+    at = at.run()
+    formularios |= _formularios(_pestana(at)) | _formularios(_pestana(at, "2 · Validar"))
+    assert {n.rsplit("_", 1)[0] for n in formularios} == {"ap_decision_1", "ap_volver", "va_conf", "va_no"}
+    assert not any(formularios.values())
+
+
+@pytest.mark.parametrize("contenido", [b"", b"[]", b"{}", b"\xff\xfe"])
+def test_si_la_ficha_del_modelo_inicial_no_se_lee_la_pagina_sigue(pagina, contenido):
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón")
+    rutas.ruta_modelo_demo().with_suffix(".ficha.json").write_bytes(contenido)
+    at = at.run()
+    assert not at.exception and _boton(at, "Ponerla en uso") and _cifra(at, "Historias que enseñan") == "55"
+
+
+def test_no_se_vuelve_a_un_modelo_inicial_que_no_abre(pagina):
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón")
+    rutas.ruta_modelo_demo().write_bytes(b"x")
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_volver").input("Se revisa.")
+    at = _boton(at, "Ponerla en uso").click().run()
+    with almacen.conexion() as con:
+        assert ap.en_uso(con)["version"] == 1
+    assert not at.exception and _pestana(at).error and "en uso otra vez" not in _avisos(at)
+
+
+def test_si_la_base_esta_ocupada_la_pagina_lo_dice_y_no_borra_nada(pagina, monkeypatch):
+    at = pagina("candidata")
+    monkeypatch.setattr(almacen, "ESPERA", 0.1)
+    otra = sqlite3.connect(almacen.ruta_base())
+    lee = otra.execute("SELECT texto FROM epicrisis")
+    lee.fetchone()                                                                 # otra conexión sigue leyendo
+    at = next(b for b in at.sidebar.button if b.label.startswith("Borrar todo lo cargado")).click().run()
+    assert not at.exception and "no se cambió nada" in " ".join(e.value for e in at.error)
+    with pytest.raises(almacen.BaseOcupada, match="no se pudo reescribir el archivo"):
+        almacen.compactar()
+    lee.close()
+    otra.close()
+    with almacen.conexion() as con:
+        assert len(ap.versiones(con)) == 1 and con.execute("SELECT COUNT(*) FROM epicrisis").fetchone()[0] == 60
+    assert ap.reiniciar(todo=True)[:2] == (1, 60)
 
 
 def test_la_pagina_exige_declarar_que_una_medida_empeora(pagina):

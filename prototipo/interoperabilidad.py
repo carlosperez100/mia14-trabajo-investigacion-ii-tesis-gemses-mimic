@@ -324,7 +324,7 @@ def leer_base(url, consulta, limite=5000, segundos=SEGUNDOS_CONSULTA):
 
 
 def crear_base_demo(ruta, tabla):
-    """Base SQLite inventada de demostración, con una tabla «historias» en el formato del contrato."""
+    """Base SQLite inventada de demostración, con una tabla “historias” en el formato del contrato."""
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     if ruta.exists():

@@ -102,8 +102,10 @@ def nota_fotos():
 
 
 def plano(texto):
-    """Texto que escribió una persona, para mostrarlo tal cual dentro de Markdown: sin enlaces, imágenes ni formato."""
-    return re.sub(r"([\\`*_\[\]!<>$~|#])", r"\\\1", str(texto))
+    """Texto que escribió una persona, para mostrarlo tal cual dentro de Markdown: sin enlaces, imágenes ni formato. Una dirección
+    web o de correo se vuelve enlace aunque lleve signos escapados. Por eso se le intercala un carácter invisible (U+2060)."""
+    escapado = re.sub(r"([\\`*_\[\]!<>$~|#])", r"\\\1", str(texto))
+    return re.sub(r":(?=\S)|@(?=\S)|www(?=\.)", lambda m: m.group() + "\u2060", escapado, flags=re.I)
 
 
 def _img(nombre, alt="", ansiosa=False):

@@ -184,23 +184,32 @@ def _ahora():
     return datetime.now().isoformat(timespec="seconds")
 
 
+class BaseOcupada(Exception):
+    """Otra conexión no soltó la base en el tiempo de espera (ESPERA)."""
+
+
 @contextmanager
 def conexion(ruta=None):
+    """Una acción sobre la base: se guarda entera o, si algo falla, no se guarda nada."""
     con = sqlite3.connect(ruta or ruta_base(), timeout=ESPERA)
-    con.row_factory = sqlite3.Row
-    con.execute("PRAGMA foreign_keys = ON")
-    con.execute("PRAGMA secure_delete = ON")        # lo borrado se sobrescribe con ceros en el archivo de la base
-    habia_identificados = con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'identificados'").fetchone()
-    con.executescript(ESQUEMA)
-    if "motivo" not in {f["name"] for f in con.execute("PRAGMA table_info(cierres)")}:   # bases creadas antes del motivo
-        con.execute("ALTER TABLE cierres ADD COLUMN motivo TEXT")
-    if "eventos_anexo02" not in {f["name"] for f in con.execute("PRAGMA table_info(detecciones)")}:   # contrato 1.0
-        con.execute("ALTER TABLE detecciones ADD COLUMN eventos_anexo02 TEXT NOT NULL DEFAULT '[]'")
-    if not habia_identificados:
-        _migrar_identificados(con)
     try:
+        con.row_factory = sqlite3.Row
+        con.execute("PRAGMA foreign_keys = ON")
+        con.execute("PRAGMA secure_delete = ON")        # lo borrado se sobrescribe con ceros en el archivo de la base
+        habia_identificados = con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'identificados'").fetchone()
+        con.executescript(ESQUEMA)
+        if "motivo" not in {f["name"] for f in con.execute("PRAGMA table_info(cierres)")}:   # bases creadas antes del motivo
+            con.execute("ALTER TABLE cierres ADD COLUMN motivo TEXT")
+        if "eventos_anexo02" not in {f["name"] for f in con.execute("PRAGMA table_info(detecciones)")}:   # contrato 1.0
+            con.execute("ALTER TABLE detecciones ADD COLUMN eventos_anexo02 TEXT NOT NULL DEFAULT '[]'")
+        if not habia_identificados:
+            _migrar_identificados(con)
         yield con
         con.commit()
+    except (sqlite3.OperationalError, pd.errors.DatabaseError) as e:       # pandas envuelve el error de sqlite3
+        if "locked" not in str(e):
+            raise
+        raise BaseOcupada("Otra persona está usando la base y no se cambió nada. Conviene intentarlo de nuevo.") from e
     finally:
         con.close()
 
@@ -210,6 +219,11 @@ def compactar():
     con = sqlite3.connect(ruta_base(), timeout=ESPERA)
     try:
         con.execute("VACUUM")
+    except sqlite3.OperationalError as e:
+        if "locked" not in str(e):
+            raise
+        raise BaseOcupada("Se borró lo pedido, pero otra persona estaba usando la base y no se pudo reescribir el archivo. Conviene "
+                          "borrar otra vez.") from e
     finally:
         con.close()
 

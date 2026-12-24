@@ -448,7 +448,7 @@ def _panel_validacion(f, id_ide, texto_de):
     es_practica = f.origen == almacen.PRACTICA
     col1, col2 = st.columns([3, 2])
     with col1:
-        st.markdown(f"**Historia clínica {html.escape(f.id_epicrisis)}**")
+        st.markdown(f"**Historia clínica {diseno.plano(f.id_epicrisis)}**")
         if ep:
             st.markdown(f'<div class="epicrisis hoja">{html.escape(ep["texto"])}</div>', unsafe_allow_html=True)
             v = ep.get("variables") or {}
@@ -514,7 +514,7 @@ def _panel_validacion(f, id_ide, texto_de):
             if st.button("Agregar a la lista de validación", key=f"va_add_{id_ide}", disabled=nuevo is None):
                 with almacen.conexion() as con:
                     n = almacen.agregar_identificado(con, f.id_epicrisis, nuevo, _revisor())
-                _avisar("validar", "success", f"Se agregó el evento N.° {n} ({_etq(nuevo)}) a la historia {f.id_epicrisis}.")
+                _avisar("validar", "success", f"Se agregó el evento N.° {n} ({_etq(nuevo)}) a la historia {diseno.plano(f.id_epicrisis)}.")
                 st.rerun()
 
 
