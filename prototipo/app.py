@@ -198,11 +198,23 @@ def _prefill_ejemplo():
                             f_reemplazar=False)         # reemplazar borra la revisión: solo si el revisor lo marca
 
 
+def _ejemplo_sin_cambios(ep):
+    """El ejemplo inventado, con los datos de su archivo, si la historia es uno de ellos sin cambios. Se comparan las palabras, porque
+    el navegador puede cambiar los saltos de línea."""
+    for fila in ejemplos().to_dict("records"):
+        if fila["id_epicrisis"] == ep.id_epicrisis and fila["texto"].split() == ep.texto.split():
+            return contrato.desde_fila(fila)
+    return None
+
+
 def _detectar_una():
     det, _ = obtener_detector()
     s = st.session_state
     ep = contrato.Epicrisis(s.get("f_id", "").strip(), s.get("f_texto", ""), {},
                             contrato.leer_codigos(s.get("f_codigos", "")), int(s.get("f_version", 10)))
+    ejemplo = _ejemplo_sin_cambios(ep)
+    if ejemplo:
+        ep.texto = ejemplo.texto
     ep, tomadas = extraccion.completar(ep, det.categorias())        # nadie llena variables a mano: salen del texto
     dets, errores = detector.detectar(det, [ep])
     if errores:
@@ -210,16 +222,15 @@ def _detectar_una():
         return
     res = {"deteccion": dets[0].como_dict(), "avisos": detector.categorias_no_vistas(det, [ep]),
            "variables": extraccion.resumen({}, tomadas)}
+    if ejemplo:
+        res["en_la_demostracion"] = detector.detectar(det, [ejemplo])[0][0].probabilidad
     with almacen.conexion() as con:
         if almacen.existe(con, ep.id_epicrisis) and not s.get("f_reemplazar"):
             res["info"] = (f"La historia clínica {diseno.plano(ep.id_epicrisis)} ya estaba registrada: la detección se muestra, pero "
                            "no se guardó. Para guardarla de nuevo y reiniciar su revisión, se marca “Reemplazar”.")
             s["res_una"] = res
             return
-        ej = ejemplos().set_index("id_epicrisis")          # “demo” solo si es un ejemplo inventado sin cambios
-        es_ejemplo = (ep.id_epicrisis in ej.index                 # el navegador puede cambiar los saltos de línea
-                      and ep.texto.split() == ej.loc[ep.id_epicrisis, "texto"].split())
-        almacen.guardar_epicrisis(con, ep, "demo" if es_ejemplo else "usuario", reemplazar=True)
+        almacen.guardar_epicrisis(con, ep, "demo" if ejemplo else "usuario", reemplazar=True)
         almacen.guardar_deteccion(con, dets[0])
     s["res_una"] = res
 
@@ -379,6 +390,10 @@ def formulario_una(det):
         c2.metric("Marca (corte 0.5)", "Sí" if d["marca"] else "No")
         c3.metric("Código CIE de evento en el alta", "—" if not d["marca"] else "No tiene" if d["sin_codigo"] else "Sí tiene",
                   help="Se refiere a los códigos CIE del alta, no al Id. de Evento del Anexo N.° 02.")
+        otra = f"{res.get('en_la_demostracion', d['probabilidad']):.3f}"
+        if otra != f"{d['probabilidad']:.3f}":
+            st.caption(f"Al cargar la demostración, este ejemplo da {otra}, porque ahí las variables vienen en su archivo. Aquí salen "
+                       "del texto.")
         if d["marca"] and d["sin_codigo"]:
             st.caption("El modelo marcó la historia y el alta no trae ningún código CIE de evento adverso: es un posible "
                        "evento no codificado. El Id. de Evento del Anexo N.° 02 es otra cosa: lo propone el texto.")

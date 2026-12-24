@@ -1086,3 +1086,20 @@ def test_demostracion_igual_en_cualquier_computadora(etapa, monkeypatch):
         puntajes.append({d.id_epicrisis: d.probabilidad for d in dets})
     assert puntajes[0] == puntajes[1]
     assert abs(puntajes[0]["DEMO-02"] - 0.481) < 0.001 and abs(puntajes[0]["DEMO-08"] - 0.996) < 0.001
+
+
+def test_un_ejemplo_detectado_solo_dice_su_puntaje_en_la_demostracion(pagina):
+    """En “1 · Identificar” las variables salen del texto y DEMO-02 da 0.465. La página dice que en la demostración da 0.481. Si el
+    texto cambia, ya no es el ejemplo."""
+    at = pagina("inicial").selectbox(key="ejemplo_sel").select("DEMO-02").run()
+    texto = at.text_area(key="f_texto").value.replace("\r\n", "\n")                  # como lo puede devolver el navegador
+    for agregado, origen in (("", "demo"), ("\nCaída desde la cama el día 3.", "usuario")):
+        at = at.selectbox(key="ejemplo_sel").select("DEMO-02").run()
+        at.text_area(key="f_texto").set_value(texto + agregado)
+        at.checkbox(key="f_reemplazar").check()
+        at = next(b for b in at.button if b.label == "Detectar").click().run()
+        puntaje = next(m.value for m in at.metric if m.label == "Probabilidad")
+        nota = [c.value for c in at.caption if c.value.startswith("Al cargar la demostración, este ejemplo da")]
+        assert not at.exception and (puntaje == "0.465" and "da 0.481," in nota[0] if origen == "demo" else not nota)
+        with almacen.conexion() as con:
+            assert almacen.origen_de(con, "DEMO-02") == origen
