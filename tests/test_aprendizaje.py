@@ -482,6 +482,7 @@ def test_borrar_todo_tambien_borra_las_versiones(pagina):
     with almacen.conexion() as con:
         ap.aprobar(con, 1, "Ana", "Razón")
     at = next(b for b in at.sidebar.button if b.label.startswith("Borrar todo lo cargado")).click().run()
+    assert any("60 historias clínicas y 0 eventos; también 1 versión aprendida" in x.value for x in at.info)
     with almacen.conexion() as con:
         assert not at.exception and ap.versiones(con).empty
         assert con.execute("SELECT COUNT(*) FROM ejemplos_version").fetchone()[0] == 0
@@ -493,3 +494,25 @@ def test_cada_aviso_sale_en_su_pestana(pagina):
     at.session_state["aviso_gestionar"] = ("success", "Avance guardado.")
     at = at.run()
     assert "Avance guardado." in _avisos(at, "4 · Gestionar") and "Avance guardado." not in _avisos(at, "2 · Validar")
+
+
+# ---------------------------------------------------------------- la demostración y la presentación
+def test_demostracion_igual_en_cualquier_computadora(etapa, monkeypatch):
+    """El modelo usa el largo del texto. Con el archivo escrito como en Windows o como en Linux, los puntajes son los mismos,
+    y los dos casos de la presentación que están en la demostración dan 0.481 y 0.996."""
+    etapa("inicial")
+    original = pd.read_csv
+    puntajes = []
+    for salto in ("\r\n", "\n"):
+        def leer(*args, _salto=salto, **kw):
+            t = original(*args, **kw)
+            t["texto"] = t.texto.str.replace("\r\n", "\n", regex=False).str.replace("\n", _salto, regex=False)
+            return t
+        monkeypatch.setattr(modelo_demo.pd, "read_csv", leer)
+        eps = [contrato.desde_fila(f) for f in modelo_demo.tabla_demo().to_dict("records")]
+        monkeypatch.setattr(modelo_demo.pd, "read_csv", original)
+        dets, errores = detector.detectar(ap.detector_en_uso(), eps)
+        assert not errores
+        puntajes.append({d.id_epicrisis: d.probabilidad for d in dets})
+    assert puntajes[0] == puntajes[1]
+    assert abs(puntajes[0]["DEMO-02"] - 0.481) < 0.001 and abs(puntajes[0]["DEMO-08"] - 0.996) < 0.001

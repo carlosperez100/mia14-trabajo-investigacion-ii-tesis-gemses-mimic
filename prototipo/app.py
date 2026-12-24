@@ -31,7 +31,7 @@ if str(RAIZ) not in sys.path:
 
 from prototipo import (almacen, aprendizaje, catalogo, contrato, detector, diseno, extraccion, gemses,  # noqa: E402
                        interoperabilidad, modelo_demo, revision, vista_aprendizaje, vistas_ciclo)
-from prototipo.rutas import DEMO, dir_datos, modo_servidor  # noqa: E402
+from prototipo.rutas import dir_datos, modo_servidor  # noqa: E402
 
 st.set_page_config(page_title="Eventos adversos en la historia clínica · ciclo de gestión", page_icon=str(diseno.EMBLEMA),
                    layout="wide")
@@ -91,7 +91,7 @@ def obtener_detector():
 
 @st.cache_data
 def ejemplos():
-    return pd.read_csv(DEMO / "epicrisis_demo.csv", dtype=str, keep_default_na=False)
+    return modelo_demo.tabla_demo()
 
 
 def avisar(clave, tipo, texto):
@@ -178,10 +178,11 @@ def _borrar_demo():
 
 
 def _borrar_todo():
-    aprendizaje.reiniciar()                 # las versiones aprendidas también guardan historias: se borran con sus archivos
+    versiones, practica = aprendizaje.reiniciar()   # las versiones aprendidas también guardan historias: se borran con sus archivos
     with almacen.conexion() as con:
         n_e, n_v = almacen.borrar_todo(con)
-    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e} historias clínicas y {n_v} eventos.")
+    aprendidas = f"; también {versiones} {'versión aprendida' if versiones == 1 else 'versiones aprendidas'}" if versiones else ""
+    avisar("aviso_lateral", "info", f"Se borró todo lo cargado: {n_e + practica} historias clínicas y {n_v} eventos{aprendidas}.")
 
 
 def _prefill_ejemplo():
@@ -212,7 +213,8 @@ def _detectar_una():
             s["res_una"] = res
             return
         ej = ejemplos().set_index("id_epicrisis")          # “demo” solo si es un ejemplo inventado sin cambios
-        es_ejemplo = ep.id_epicrisis in ej.index and ep.texto == ej.loc[ep.id_epicrisis, "texto"]
+        es_ejemplo = (ep.id_epicrisis in ej.index                 # el navegador puede cambiar los saltos de línea
+                      and ep.texto.split() == ej.loc[ep.id_epicrisis, "texto"].split())
         almacen.guardar_epicrisis(con, ep, "demo" if es_ejemplo else "usuario", reemplazar=True)
         almacen.guardar_deteccion(con, dets[0])
     s["res_una"] = res

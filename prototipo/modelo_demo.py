@@ -332,8 +332,13 @@ def historial_demo(fecha_referencia, meses=24, semilla=SEMILLA):
 
 
 def tabla_demo():
-    """Las 10 historias clínicas inventadas de ejemplo (prototipo/datos_demo/epicrisis_demo.csv)."""
-    return pd.read_csv(Path(__file__).resolve().parent / "datos_demo" / "epicrisis_demo.csv", dtype=str, keep_default_na=False)
+    """Las 10 historias clínicas inventadas de ejemplo (prototipo/datos_demo/epicrisis_demo.csv).
+
+    El modelo usa el largo del texto, y git escribe los saltos de línea del archivo con dos caracteres en Windows y con uno en
+    Linux. Aquí van siempre con dos, para que cada historia tenga el mismo puntaje en cualquier computadora."""
+    t = pd.read_csv(Path(__file__).resolve().parent / "datos_demo" / "epicrisis_demo.csv", dtype=str, keep_default_na=False)
+    t["texto"] = t.texto.str.replace("\r\n", "\n", regex=False).str.replace("\n", "\r\n", regex=False)
+    return t
 
 
 def main():

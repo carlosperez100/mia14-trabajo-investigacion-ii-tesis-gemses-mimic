@@ -41,10 +41,9 @@ def ruta_modelo_demo():
 
 
 def dir_versiones():
-    """Carpeta de las versiones que aprendieron de las validaciones (prototipo/aprendizaje.py)."""
-    d = dir_datos() / "versiones"
-    d.mkdir(exist_ok=True)
-    return d
+    """Carpeta de las versiones que aprendieron de las validaciones (prototipo/aprendizaje.py). Se crea al guardar la
+    primera, no al consultarla."""
+    return dir_datos() / "versiones"
 
 
 def modo_servidor():
