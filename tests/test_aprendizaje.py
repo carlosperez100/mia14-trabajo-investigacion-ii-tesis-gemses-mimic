@@ -903,6 +903,33 @@ def test_volver_al_inicial_no_retira_otra_version_de_mismo_numero(pagina):
         assert not at.exception and ap.en_uso(con) is None
 
 
+def test_volver_no_retira_lo_que_otra_persona_aprueba_en_ese_instante(pagina, monkeypatch):
+    """Ana ya pulsó para volver al modelo inicial. Antes de que le toque el turno, Luis pone en uso otra versión, que ella no vio."""
+    at = pagina("candidata")
+    with almacen.conexion() as con:
+        ap.aprobar(con, 1, "Ana", "Razón", enterado=True)
+    at = at.sidebar.text_input(key="revisor").input("Ana").run()
+    _campo(at, "ap_nota_volver").input("Vuelve el inicial.")
+    exigir, de_luis = ap._exigir, []
+
+    def mientras_tanto(*args):
+        monkeypatch.setattr(ap, "_exigir", exigir)
+        _otra_version_1(solo_el_id=True)
+        with almacen.conexion() as con:
+            ap.aprobar(con, 1, "Luis", "Razón", enterado=True)
+            de_luis.append(ap.identidad(ap.en_uso(con)))
+        return exigir(*args)
+    monkeypatch.setattr(ap, "_exigir", mientras_tanto)
+    at = _boton(at, "Ponerla en uso").click().run()
+    assert not at.exception and "La versión en uso cambió mientras se elegía" in _avisos(at)
+    with almacen.conexion() as con:
+        assert ap.identidad(ap.en_uso(con)) == de_luis[0]
+        with pytest.raises(ap.ErrorAprendizaje, match="cambió mientras se elegía"):
+            ap.volver(con, 0, "Ana", "Razón", desde=ap.identidad(None))              # en la pantalla estaba el modelo inicial
+        ap.volver(con, 0, "Ana", "Ahora sí se miró", desde=de_luis[0])
+        assert ap.en_uso(con) is None
+
+
 def test_la_tecla_intro_no_decide_nada(pagina):
     """En la decisión de una versión, en la vuelta atrás y al validar, la tecla Intro no envía el formulario."""
     at = pagina("candidata")
@@ -1026,6 +1053,11 @@ def test_si_no_se_pueden_guardar_los_archivos_de_la_version_se_dice(etapa, monke
     with almacen.conexion() as con:
         assert ap.versiones(con).empty
     monkeypatch.setattr(ap, "entrenar", guardar)
+    leer = pd.read_sql_query
+    monkeypatch.setattr(ap.pd, "read_sql_query", lambda *args, **kw: leer("SELECT * FROM no_existe", args[1]))
+    with pytest.raises(pd.errors.DatabaseError, match="no_existe"):                # una falla de la base no se anuncia como de archivos
+        ap.entrenar_candidata("Ana")
+    monkeypatch.setattr(ap.pd, "read_sql_query", leer)
     assert ap.entrenar_candidata("Ana") == 1                                       # y después se puede entrenar
 
 

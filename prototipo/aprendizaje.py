@@ -367,6 +367,8 @@ def entrenar_candidata(responsable, declaradas=()):
             _anotar(con, version, "entrenada", responsable, f"Historias decididas: {len(d)}; nuevas: {len(nuevas)}"
                     + (f"; cargadas por usuarios y declaradas inventadas: {n_usuarios}" if n_usuarios else ""))
         return version
+    except pd.errors.DatabaseError:                      # hereda de OSError, pero es una falla de la base y no de los archivos
+        raise
     except OSError as e:
         raise ErrorAprendizaje("No se pudieron guardar los archivos de la versión: otro programa tiene uno en uso o falta espacio en el "
                                "disco. El modelo en uso no cambió.") from e
@@ -412,7 +414,10 @@ def empeora(comparacion):
 
 def identidad(fila):
     """Distingue una versión de otra que lleve el mismo número, porque al empezar de nuevo se repiten. La huella del modelo principal
-    no basta: sale igual si solo cambian los Id. de Evento. Por eso entran también la del segundo modelo, la fecha y quién la entrenó."""
+    no basta: sale igual si solo cambian los Id. de Evento. Por eso entran también la del segundo modelo, la fecha y quién la entrenó.
+    Sin fila, es el modelo inicial y queda vacía."""
+    if not fila:
+        return ""
     return hashlib.sha256(";".join(str(fila[c]) for c in ("version", "sha256", "sha256_anexo02", "fecha", "entreno")).encode()).hexdigest()
 
 
@@ -450,10 +455,13 @@ def rechazar(con, version, responsable, nota, vista=None):
     _anotar(con, version, "rechazada", responsable, nota)
 
 
-def volver(con, version, responsable, nota, vista=None):
-    """Vuelve a poner en uso una versión anterior o el modelo inicial (0). Si no se puede abrir, no entra en uso."""
+def volver(con, version, responsable, nota, vista=None, desde=None):
+    """Vuelve a poner en uso una versión anterior o el modelo inicial (0). Si no se puede abrir, no entra en uso. “vista” es la
+    identidad de la versión elegida y “desde”, la de la que estaba en uso en la pantalla: si ya es otra, no se retira."""
     responsable, nota = _exigir(responsable, nota)
     almacen.turno(con)
+    if desde not in (None, identidad(en_uso(con))):
+        raise ErrorAprendizaje("La versión en uso cambió mientras se elegía. Se mira cuál está en uso y se vuelve a elegir.")
     version = int(version)
     if version != INICIAL:
         f = con.execute("SELECT * FROM versiones_modelo WHERE version = ? AND estado = 'anterior'", (version,)).fetchone()

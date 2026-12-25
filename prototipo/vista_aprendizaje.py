@@ -429,7 +429,8 @@ def _volver(versiones, vigente):
         v = st.selectbox("Volver a", opciones, format_func=nombre_version)
         nota = st.text_input("Razón (obligatoria)", key="ap_nota_volver")
         if st.form_submit_button("Ponerla en uso"):
-            _hacer(ap.volver, v, _revisor(), nota, vista=vistas.get(v), exito=f"{nombre_version(v)} en uso otra vez.")
+            _hacer(ap.volver, v, _revisor(), nota, vista=vistas.get(v), desde=ap.identidad(vigente),
+                   exito=f"{nombre_version(v)} en uso otra vez.")
             st.rerun()
 
 
